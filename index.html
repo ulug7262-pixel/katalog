@@ -848,7 +848,7 @@ function findO(id,tab){ var r=SF.list||{}; var L0=tab==='debt'?r.debt:tab==='don
 function dfStart(o,recv){ var k=engKind(o);
  S.df={o:o,recv:!!recv,step:recv?'pay':(k==='yes'?'photo':k==='no'?'pay':'ask'),photo:null,checks:[],pay:null,se:!recv&&k==='no'}; S.v='dflow'; render(); dfAvans() }
 function dfAvans(){ var F=S.df; if(F.recv||F.step!=='pay'||F.avc) return; F.avc=1;
- post({act:'sa',id:F.o.id,row:F.o.row},function(r){ F.avl=0; if(S.df!==F) return; if(r&&r.ok&&r.auto&&!F.pay&&F.step==='pay'&&!S.ok){ F.pay='avans'; dfFinish(); return } if(r&&r.ok&&r.part&&!S.ok){ F.avp=r.part; if(F.step==='pay') render() } },true) }
+ post({act:'sa',id:F.o.id,row:F.o.row},function(r){ F.avl=0; if(S.df!==F) return; if(r&&r.ok&&r.auto&&!F.pay&&F.step==='pay'&&!S.ok){ F.pay='avans'; if(r.auto&&r.auto.left!=null) F.avLeft=r.auto.left; dfFinish(); return } if(r&&r.ok&&r.part&&!S.ok){ F.avp=r.part; if(F.step==='pay') render() } },true) }
 function dfSteps(){ var F=S.df; return (F.recv?[]:(engKind(F.o)==='yes'||F.photo||F.step==='photo'?['photo']:F.step==='ask'?['ask']:[])).concat(['pay']).concat(F.pay==='card'?['check']:[]) }
 function vDflow(){ var F=S.df, o=F.o, L2=dfSteps(), i=L2.indexOf(F.step)+1;
  var title={ask:L('Gravirovka qilindimi?','Гравировка сделана?'),photo:L('Ish rasmi','Фото работы'),pay:F.recv?L('Pul qabul qilish','Принять оплату'):L('Qanday to‘landi?','Как оплачено?'),check:L('Chek rasmlari','Фото чеков')}[F.step];
@@ -882,7 +882,7 @@ function dfFinish(){ var F=S.df, o=F.o, steps=[], payV={cash:'naxt',card:'karta'
  else { SF.cl=SF.cl||{}; SF.cl[o.id]=Date.now(); dropLocal(o,'open'); if(F.pay==='later'&&r){ var d=Object.assign({},o,{amount:o.full||o.amount,photo:F.photo||''}); r.debt.unshift(d); r.total=(r.total||0)+(+d.amount||0); lsSet('lp_sl',r) } }
  if(F.pay!=='later'&&DL&&DL.list){ var t=new Date(); DL.list.unshift({id:o.id,row:o.row,name:o.name,qty:o.qty,engr:o.engr,date:('0'+t.getDate()).slice(-2)+'.'+('0'+(t.getMonth()+1)).slice(-2)+'.'+t.getFullYear(),sum:o.full||o.amount,pay:payV,pic:o.pic||'',wp:F.photo||'',cust:o.cust,phone:o.phone,company:o.company,fw:o.fw,tgu:o.tgu}) }
  S.df=null; S.v='staff'; var qlk=F.recv?'':readyLinkLocal(o);
- S.ok={ready:F.recv?0:o.id,row:o.row,wait:0,link:qlk,title:F.pay==='later'?L('Qarzga yozildi','Записано в долг'):F.pay==='avans'?L('Avansdan to‘landi','Оплачено с аванса'):F.recv?L('To‘lov qabul qilindi','Оплата принята'):L('Buyurtma yopildi','Заказ закрыт'),sub:'№'+esc(o.id)+(F.pay&&PAYS[F.pay]&&F.pay!=='later'?' · '+L(PAYS[F.pay][0],PAYS[F.pay][1]):'')+(F.avp&&!F.recv?' · '+L('💚 avansdan ','💚 с аванса ')+num(F.avp.av):'')};
+ S.ok={ready:F.recv?0:o.id,row:o.row,wait:0,link:qlk,title:F.pay==='later'?L('Qarzga yozildi','Записано в долг'):F.pay==='avans'?L('Avansdan to‘landi','Оплачено с аванса'):F.recv?L('To‘lov qabul qilindi','Оплата принята'):L('Buyurtma yopildi','Заказ закрыт'),sub:'№'+esc(o.id)+(F.pay&&PAYS[F.pay]&&F.pay!=='later'?' · '+L(PAYS[F.pay][0],PAYS[F.pay][1]):'')+(F.avp&&!F.recv?' · '+L('💚 avansdan ','💚 с аванса ')+num(F.avp.av):'')+(F.pay==='avans'&&F.avLeft!=null?' · '+L('avans qoldig‘i ','остаток аванса ')+num(F.avLeft):'')};
  if(F.recv){ render(); setTimeout(function(){ S.ok=null; render(true) },1600) } else render() }
 
 /* ===== O'zgartirish va bronni tasdiqlash ===== */
