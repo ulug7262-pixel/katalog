@@ -748,10 +748,16 @@ function vSvc(){ var s=S.sv;
  h+='<div class="rcpt"><button class="rr" data-svs="type"><span>'+L('Xizmat','Услуга')+'</span><b>'+(s.type==='UF печать'?'UF':L('Gravirovka','Гравировка'))+'</b><em>›</em></button><button class="rr" data-svs="qty"><span>'+L('Soni','Кол-во')+'</span><b>'+s.qty+'</b><em>›</em></button><button class="rr" data-svs="price"><span>'+L('Narxi','Цена')+'</span><b>'+fmt(s.price)+'</b><em>›</em></button><button class="rr" data-svs="who"><span>'+L('Mijoz','Клиент')+'</span><b>'+esc(s.who&&s.who.nm||'—')+'</b><em>›</em></button><div class="rr tot"><span>'+L('Jami','Итого')+'</span><b>'+fmt(tot)+'</b></div></div>';
  if(s.err) h+='<div class="msg err">'+esc(s.err)+'</div>';
  return h+'<button class="cta cta3" style="margin-top:14px" data-svok="1">'+L('Tasdiqlash','Подтвердить')+'</button></div>' }
-function svcConfirm(){ var s=S.sv; S.ok={title:L('Xizmat qo‘shildi','Услуга добавлена'),sub:'<span class="spin2" style="display:inline-block;width:16px;height:16px"></span>'}; render(); var t0=Date.now();
+function svcConfirm(){ var s=S.sv, saved=s, title=L('Xizmat qo‘shildi','Услуга добавлена');
+ try{ tg&&tg.HapticFeedback&&tg.HapticFeedback.notificationOccurred('success') }catch(e){}
+ S.ok={title:title,sub:esc(s.type||'')+' · '+esc(s.qty||'')+L(' dona',' шт.')+(s.who&&s.who.nm?' · '+esc(s.who.nm):'')}; render();
+ setTimeout(function(){ if(S.ok&&S.ok.title===title) S.ok=null; S.sv=null; if(S.v==='svc'){ S.v='staff'; S.stab='open' } render() },1300);
+ ORDN++; try{ tg&&tg.enableClosingConfirmation&&tg.enableClosingConfirmation() }catch(e){}
  api({act:'svc',d:INIT(),ty:s.type,q:s.qty,p:s.price,w:s.who&&s.who.text||'',wu:s.who&&s.who.uid||'',n:s.nonce},function(r){
-  if(r&&r.ok){ S.ok.sub=esc(r.text||''); render(); setTimeout(function(){ S.ok=null; S.sv=null; S.v='staff'; S.stab='open'; refreshStaff(true); render() },Math.max(0,1300-(Date.now()-t0))+1400); return }
-  S.ok=null; s.err=(r&&r.msg)||L('Aloqa xatosi','Ошибка связи'); render() }) }
+  ORDN=Math.max(0,ORDN-1); try{ if(!ORDN&&!Q.length&&!QRUN) tg&&tg.disableClosingConfirmation&&tg.disableClosingConfirmation() }catch(e){}
+  if(r&&r.ok){ refreshStaff(true); return }
+  toast(L('Xizmat saqlanmadi: ','Услуга не сохранена: ')+((r&&r.msg)||L('aloqa xatosi','ошибка связи')),1);
+  S.sv=saved; saved.err=(r&&r.msg)||''; saved.step='sum'; S.ok=null; S.v='svc'; render() },true) }
 
 
 /* ===== Mening bo'limim ===== */
@@ -782,7 +788,7 @@ function vMy(){
 /* ===== Panel ===== */
 var SF={list:lsGet('lp_sl')}, DL=lsGet('lp_dl');
 function refreshStaff(quiet){ if(!isStaff()||!INIT()) return; if(Q.length||QRUN) return; var my=SF.seq=(SF.seq||0)+1;
- sapi('sl',{},function(r){ if(my!==SF.seq||Q.length||QRUN) return; if(r&&r.ok){ SF.list=r; lsSet('lp_sl',r); if(S.v==='staff'&&!S.ok&&!S.cx&&!S.cxa) softRender() } },quiet!==false) }
+ sapi('sl',{},function(r){ if(my!==SF.seq||Q.length||QRUN) return; if(r&&r.ok){ var cl=SF.cl||{}, nw=Date.now(); if(r.open) r.open=r.open.filter(function(x){ return !(cl[x.id]&&nw-cl[x.id]<120000) }); SF.list=r; lsSet('lp_sl',r); if(S.v==='staff'&&!S.ok&&!S.cx&&!S.cxa) softRender() } },quiet!==false) }
 function loadDone(force){ if(!isStaff()||!INIT()) return; if(DL&&!force&&DL._t&&Date.now()-DL._t<60000) return;
  sapi('dl',{},function(r){ if(r&&r.ok){ DL={list:r.list,_t:Date.now()}; lsSet('lp_dl',DL); if(S.v==='staff'&&S.stab==='done') softRender() } },true) }
 function softRender(){ var a=document.activeElement; if(a&&a.tagName==='INPUT') { updRes(); return } render(true) }
@@ -801,7 +807,7 @@ function sCard(o,tab){
  if(!brak){ var c=contactInfo(o), ph=fmtPhone(c.tel||o.phone);
   h+='<div class="cl2"><span style="flex:1;min-width:0"><b>'+esc(o.cust||'—')+(o.company&&String(o.cust||'').indexOf(o.company)<0?' · '+esc(o.company):'')+'</b>'+(c.tel?'<button class="sm phl" data-tel="'+esc(c.tel)+'">'+esc(ph)+'</button>':'')+'</span>'+(c.tg?'<button class="cbtn tg" data-tgo="'+esc(c.tg)+'" aria-label="Telegram">'+ICON.tg+'</button>':'')+(c.tel?'<button class="cbtn ph" data-tel="'+esc(c.tel)+'" aria-label="'+L('Qo‘ng‘iroq','Позвонить')+'">'+ICON.phone+'</button>':'')+'</div>' }
  if(tab==='open'){
-  if(k==='book') h+='<div class="acts"><button class="go" data-sbk="'+esc(o.id)+'">'+L('Bronni tasdiqlash','Подтвердить бронь')+'</button><button class="sq r" aria-label="'+L('Bekor qilish','Отменить')+'" data-scx="'+esc(o.id)+'">'+ICON.x+'</button></div>';
+  if(k==='book') h+='<div class="acts"><button class="go" data-sbk="'+esc(o.id)+'">'+L('Bronni tasdiqlash','Подтвердить бронь')+'</button><button class="sq" aria-label="'+L('O‘zgartirish','Изменить')+'" data-bed="'+esc(o.id)+'">'+ICON.pen+'</button><button class="sq r" aria-label="'+L('Bekor qilish','Отменить')+'" data-scx="'+esc(o.id)+'">'+ICON.x+'</button></div>';
   else h+='<div class="acts"><button class="go" data-done="'+esc(o.id)+'">'+L('Bajarildi','Выполнено')+'</button>'+(o.ed?'<button class="sq" aria-label="'+L('O‘zgartirish','Изменить')+'" data-sed="'+esc(o.id)+'">'+ICON.pen+'</button>':'')+'<button class="sq r" aria-label="'+L('Bekor qilish','Отменить')+'" data-scx="'+esc(o.id)+'">'+ICON.x+'</button></div>' }
  else if(tab==='debt') h+='<div class="acts"><button class="go" data-dpay="'+esc(o.id)+'">'+L('Pul qabul qilish · ','Принять оплату · ')+fmt(o.amount)+'</button></div>';
  return h+'</div>' }
@@ -871,32 +877,32 @@ function dfFinish(){ var F=S.df, o=F.o, steps=[], payV={cash:'naxt',card:'karta'
  qpush({id:o.id,steps:steps,done:function(){ loadDone(true) }});
  var r=SF.list;
  if(F.recv){ dropLocal(o,'debt') }
- else { dropLocal(o,'open'); if(F.pay==='later'&&r){ var d=Object.assign({},o,{amount:o.full||o.amount,photo:F.photo||''}); r.debt.unshift(d); r.total=(r.total||0)+(+d.amount||0); lsSet('lp_sl',r) } }
+ else { SF.cl=SF.cl||{}; SF.cl[o.id]=Date.now(); dropLocal(o,'open'); if(F.pay==='later'&&r){ var d=Object.assign({},o,{amount:o.full||o.amount,photo:F.photo||''}); r.debt.unshift(d); r.total=(r.total||0)+(+d.amount||0); lsSet('lp_sl',r) } }
  if(F.pay!=='later'&&DL&&DL.list){ var t=new Date(); DL.list.unshift({id:o.id,row:o.row,name:o.name,qty:o.qty,engr:o.engr,date:('0'+t.getDate()).slice(-2)+'.'+('0'+(t.getMonth()+1)).slice(-2)+'.'+t.getFullYear(),sum:o.full||o.amount,pay:payV,pic:o.pic||'',wp:F.photo||'',cust:o.cust,phone:o.phone,company:o.company,fw:o.fw,tgu:o.tgu}) }
  S.df=null; S.v='staff'; var qlk=F.recv?'':readyLinkLocal(o);
  S.ok={ready:F.recv?0:o.id,row:o.row,wait:0,link:qlk,title:F.pay==='later'?L('Qarzga yozildi','Записано в долг'):F.pay==='avans'?L('Avansdan to‘landi','Оплачено с аванса'):F.recv?L('To‘lov qabul qilindi','Оплата принята'):L('Buyurtma yopildi','Заказ закрыт'),sub:'№'+esc(o.id)+(F.pay&&PAYS[F.pay]&&F.pay!=='later'?' · '+L(PAYS[F.pay][0],PAYS[F.pay][1]):'')};
  if(F.recv){ render(); setTimeout(function(){ S.ok=null; render(true) },1600) } else render() }
 
 /* ===== O'zgartirish va bronni tasdiqlash ===== */
-function edStart(o,bron){ var n=String(o.name||'').trim().toLowerCase(), pr=DATA&&DATA.products.filter(function(x){return String(x.name).trim().toLowerCase()===n})[0];
+function edStart(o,bron,bk){ var n=String(o.name||'').trim().toLowerCase(), pr=DATA&&DATA.products.filter(function(x){return String(x.name).trim().toLowerCase()===n})[0];
  var q0=+o.qty||0, unit=q0?Math.round((+o.full||0)/q0):0, yes=engKind(o)==='yes';
  var q={ok:true,qty:q0,yes:yes,pn:pr?(pr.price||pr.priceE):unit,py:pr?(pr.priceE||pr.price):unit,ost:pr?pr.qty:0};
  if(!pr&&unit){ if(yes) q.pn=unit; else q.py=unit }
- S.ed={o:o,bron:bron,load:0,q:q,qty:String(q0||''),ty:bron?null:(yes?'yes':'no'),price:''}; S.v='edit'; render() }
-function edCalc(){ var E=S.ed, o=E.o, q=E.q, n=parseInt(E.qty,10)||0, max=E.bron?(+q.qty||0)+(+q.ost||0):0, bad=!!(E.bron&&max&&n>max);
+ S.ed={o:o,bron:bron,bk:!!bk,load:0,q:q,qty:String(q0||''),ty:bron?null:bk?'book':(yes?'yes':'no'),price:''}; S.v='edit'; render() }
+function edCalc(){ var E=S.ed, o=E.o, q=E.q, n=parseInt(E.qty,10)||0, max=(E.bron||E.bk)?(+q.qty||0)+(+q.ost||0):0, bad=!!((E.bron||E.bk)&&max&&n>max);
  var cur=q.qty?Math.round((+o.full||0)/(+q.qty)):0; if(!cur) cur=q.yes?+q.py:+q.pn;
- var sameTy=(E.ty==='yes')===!!q.yes, def=sameTy?cur:(E.ty==='yes'?+q.py:+q.pn), u=E.price!==''&&E.price!=null?(parseInt(E.price,10)||0):def;
+ var sameTy=E.bk||(E.ty==='yes')===!!q.yes, def=sameTy?cur:(E.ty==='yes'?+q.py:+q.pn), u=E.price!==''&&E.price!=null?(parseInt(E.price,10)||0):def;
  var ch=E.bron?!!E.ty:(n!==+q.qty||!sameTy||u!==cur);
  return {n:n,bad:bad,max:max,cur:cur,u:u,ch:ch&&n>0&&!bad&&(E.bron||u>0)} }
 function edBtnTxt(c){ var E=S.ed; return E.bron?(E.ty?L('Tasdiqlash','Подтвердить'):L('Turini tanlang','Выберите вариант')):(c.ch?L('Saqlash','Сохранить'):L('O‘zgarish yo‘q','Без изменений')) }
 function edUpd(){ var c=edCalc(), t=$('edtot'); if(t) t.innerHTML='<span>'+c.n+' × '+num(c.u)+'</span><b>'+fmt(c.n*c.u)+'</b>'; var bx=$('qbx'); if(bx) bx.className='qbox'+(c.bad?' bad':''); var sb=$('esave'); if(sb){ sb.disabled=!c.ch; sb.textContent=edBtnTxt(c) } }
 function vEdit(){ var E=S.ed, o=E.o;
- var h='<div class="scr nonav">'+hdr(E.bron?L('Bronni tasdiqlash','Подтверждение брони'):L('O‘zgartirish','Изменение'),'№'+esc(o.id)+' · '+esc(o.name)+' · '+esc(o.cust||''),0,0,'edb');
+ var h='<div class="scr nonav">'+hdr(E.bron?L('Bronni tasdiqlash','Подтверждение брони'):E.bk?L('Bronni o‘zgartirish','Изменить бронь'):L('O‘zgartirish','Изменение'),'№'+esc(o.id)+' · '+esc(o.name)+' · '+esc(o.cust||''),0,0,'edb');
  var q=E.q, c=edCalc();
- h+='<div class="edwas" style="margin-top:6px">'+(E.bron?L('Bron: ','Бронь: ')+'<b>'+q.qty+L(' dona',' шт.')+'</b> · '+L('omborda yana ','на складе ещё ')+(q.ost||0)+' · '+L('turini tanlang','выберите вариант'):L('Hozir: ','Сейчас: ')+'<b>'+q.qty+L(' dona',' шт.')+' · '+(q.yes?L('Gravirovka bilan','С гравировкой'):L('Gravirovkasiz','Без гравировки'))+' · '+num(c.cur)+' × '+q.qty+' = '+fmt(c.cur*(+q.qty))+'</b>')+'</div>';
+ h+='<div class="edwas" style="margin-top:6px">'+(E.bron?L('Bron: ','Бронь: ')+'<b>'+q.qty+L(' dona',' шт.')+'</b> · '+L('omborda yana ','на складе ещё ')+(q.ost||0)+' · '+L('turini tanlang','выберите вариант'):L('Hozir: ','Сейчас: ')+'<b>'+q.qty+L(' dona',' шт.')+' · '+(E.bk?L('Bron','Бронь'):q.yes?L('Gravirovka bilan','С гравировкой'):L('Gravirovkasiz','Без гравировки'))+' · '+num(c.cur)+' × '+q.qty+' = '+fmt(c.cur*(+q.qty))+'</b>')+'</div>';
  h+='<div class="qrow"><label class="qbox'+(c.bad?' bad':'')+'" id="qbx"><input id="en" class="qin2" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" placeholder="0" value="'+esc(E.qty)+'"><span class="qu">'+L('dona','шт.')+'</span></label></div>';
  if(c.bad) h+='<div class="qmsg bad">'+L('Ko‘pi bilan ','Максимум ')+c.max+'</div>';
- h+='<div class="pills two" style="margin-top:12px">'+[['yes',L('Gravirovka bilan','С гравировкой')],['no',L('Gravirovkasiz','Без гравировки')]].map(function(t){return '<button data-ety="'+t[0]+'" class="'+(E.ty===t[0]?'on':'')+'">'+t[1]+'</button>'}).join('')+'</div>';
+ if(!E.bk) h+='<div class="pills two" style="margin-top:12px">'+[['yes',L('Gravirovka bilan','С гравировкой')],['no',L('Gravirovkasiz','Без гравировки')]].map(function(t){return '<button data-ety="'+t[0]+'" class="'+(E.ty===t[0]?'on':'')+'">'+t[1]+'</button>'}).join('')+'</div>';
  if(!E.bron){
   h+='<label class="box" style="display:flex;align-items:center;gap:10px;padding:10px 14px"><span style="flex:1"><b style="display:block;font-size:14px">'+L('1 dona narxi','Цена за 1 шт.')+'</b><span class="sm">'+L('Chegirma bersangiz — o‘zgartiring','Для скидки — измените')+'</span></span><input id="epr" class="fi" style="width:140px;margin:0;text-align:right;font:700 18px var(--f-head)" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" value="'+(E.price!==''&&E.price!=null?esc(E.price):c.u)+'"></label>';
   h+='<div class="edtot" style="margin-top:12px" id="edtot"><span>'+c.n+' × '+num(c.u)+'</span><b>'+fmt(c.n*c.u)+'</b></div>' }
@@ -906,12 +912,12 @@ function edSave(){ var E=S.ed, o=E.o, c=edCalc(), n=c.n;
  if(E.bron){ qpush({id:o.id,steps:[{act:'sb',id:o.id,row:o.row,e:E.ty==='yes'?1:0,q:n}]}); o.book=false; o.engr=E.ty==='yes'?'С гравировкой':'Без гравировки'; o.qty=n; lsSet('lp_sl',SF.list);
   S.ed=null; S.v='staff'; S.ok={title:L('Bron tasdiqlandi','Бронь подтверждена'),sub:'№'+esc(o.id)+' · '+n+L(' dona',' шт.')}; render(); setTimeout(function(){S.ok=null;render(true)},1600); return }
  var st={act:'sc',id:o.id,row:o.row,q:n,g:E.ty}; if(c.u!==c.cur||E.price!=='') st.pr=c.u; qpush({id:o.id,steps:[st]});
- o.qty=n; o.engr=E.ty==='yes'?'С гравировкой':'Без гравировки'; o.full=n*c.u; o.amount=o.full; lsSet('lp_sl',SF.list);
+ o.qty=n; if(!E.bk) o.engr=E.ty==='yes'?'С гравировкой':'Без гравировки'; o.full=n*c.u; o.amount=o.full; lsSet('lp_sl',SF.list);
  S.ed=null; S.v='staff'; render(true); toast('№'+o.id+' '+L('o‘zgartirildi · ','изменён · ')+n+L(' dona × ',' шт. × ')+num(c.u)) }
 
 /* ===== Bekor qilish ===== */
 function cxYes(){ var c=S.cx; S.cx=null; S.cxa=c; render(true);
- if(c.who==='staff'){ dropLocal(c.o,'both'); qpush({id:c.o.id,steps:[{act:'sx',id:c.o.id,row:c.o.row}]}) }
+ if(c.who==='staff'){ SF.cl=SF.cl||{}; SF.cl[c.o.id]=Date.now(); dropLocal(c.o,'both'); qpush({id:c.o.id,steps:[{act:'sx',id:c.o.id,row:c.o.row}]}) }
  else { api({act:'bx',d:INIT(),row:c.o.row,id:c.o.id},function(r){ if(!(r&&r.ok)){ toast((r&&r.msg)||L('Bekor qilinmadi','Не отменено'),1); loadMe() } },true);
   if(ME&&ME.orders){ ME.orders=ME.orders.filter(function(x){return String(x.id)!==String(c.o.id)}); ME.cx=[{id:c.o.id,name:c.o.name,qty:c.o.qty,date:c.o.date,st:'cx'}].concat(ME.cx||[]); if(ME_KEY) lsSet(ME_KEY,ME) } }
  setTimeout(function(){ S.cxa=null; render(true) },1500) }
@@ -1102,6 +1108,7 @@ document.addEventListener('click',function(e){
  if(d.done){ var od=findO(d.done,'open'); if(od) dfStart(od,false); return }
  if(d.dpay){ var op=findO(d.dpay,'debt'); if(op) dfStart(op,true); return }
  if(d.sed){ var oe=findO(d.sed,'open'); if(oe) edStart(oe,false); return }
+ if(d.bed){ var obe=findO(d.bed,'open'); if(obe) edStart(obe,false,true); return }
  if(d.sbk){ var ob=findO(d.sbk,'open'); if(ob) edStart(ob,true); return }
  if(d.scx){ var ox=findO(d.scx,'open'); if(ox){ S.cx={who:'staff',o:ox}; render(true) } return }
  if(d.cxn){ S.cx=null; render(true); return }
