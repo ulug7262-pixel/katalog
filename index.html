@@ -691,7 +691,8 @@ function orderBack(){ var o=S.o;
  var L2=oSteps(), i=L2.indexOf(o.step);
  if(i>0&&o.step!=='err'&&o.step!=='reg'&&o.step!=='load'){ o.step=L2[i-1]; o.err=''; if(o.step==='who') o.pk={mode:null}; render(); return }
  S.o=null; S.v='prod'; render() }
-function orderConfirm(){ var o=S.o, n=parseInt(o.qty,10)||0, br=!!(o.who&&o.who.brak), g=br?'no':o.g, st=!!(o.c&&o.c.staff);
+function wAsk(){ try{ if(tg&&tg.requestWriteAccess&&!lsGet('lp_wa')) tg.requestWriteAccess(function(ok){ if(ok) lsSet('lp_wa',1) }) }catch(e){} }
+function orderConfirm(){ var o=S.o, n=parseInt(o.qty,10)||0, br=!!(o.who&&o.who.brak), g=br?'no':o.g, st=!!(o.c&&o.c.staff); if(!st&&!isStaff()) wAsk();
  var title=br?L('Brak yozildi','Брак записан'):g==='book'?L('Bron qilindi','Забронировано'):L('Buyurtma qabul qilindi','Заказ принят');
  var sub=br?esc(o.x.name)+' · '+n+L(' ta',' шт.'):st?esc(o.who&&o.who.nm||'')+L(' uchun',' — для клиента'):g==='book'?esc(o.x.name)+' · '+n+L(' ta',' шт.'):L('Menejer tez orada bog‘lanadi','Менеджер скоро свяжется');
  try{ tg&&tg.HapticFeedback&&tg.HapticFeedback.notificationOccurred('success') }catch(e){}
@@ -1080,7 +1081,7 @@ document.addEventListener('click',function(e){
  if(d.order){ orderStart(S.prod); return }
  if(d.ob){ orderBack(); return }
  if(d.botgo){ try{ var url='https://t.me/'+((DATA&&DATA.bot)||'laserpointzakazbot')+'?start='+encodeURIComponent(S.o.x.id); openTg(url) }catch(x){} return }
- if(d.regok){ var o=S.o, r=o.reg, vals={}, ok=true; r.fields.forEach(function(f,i){ var v=($('rf'+i).value||'').trim(); if(!v) ok=false; vals[f.k]=v }); if(!ok){ o.err=r.bad||L('Hammasini to‘ldiring','Заполните все поля'); render(true); return }
+ if(d.regok){ wAsk(); var o=S.o, r=o.reg, vals={}, ok=true; r.fields.forEach(function(f,i){ var v=($('rf'+i).value||'').trim(); if(!v) ok=false; vals[f.k]=v }); if(!ok){ o.err=r.bad||L('Hammasini to‘ldiring','Заполните все поля'); render(true); return }
   api({act:'reg',d:INIT(),id:o.x.id,f:JSON.stringify(vals)},function(z){ if(z&&z.ok){ orderStart(o.x) } else { o.err=(z&&z.msg)||L('Aloqa xatosi','Ошибка связи'); render(true) } }); return }
  if(d.ostep){ S.o.step=d.ostep; S.o.err=''; if(d.ostep==='who') S.o.pk={mode:null}; render(); return }
  if(d.og){ S.o.g=d.og; render(true); var nb=document.querySelector('.nxt'); if(nb) nb.scrollIntoView({block:'nearest',behavior:'smooth'}); return }
