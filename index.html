@@ -447,6 +447,8 @@ h4{margin:16px 0 6px;font:700 15px var(--f-head)}
 .okv.still,.okv.still *{animation:none!important}.okv.still b,.okv.still span{opacity:1}.okv.still .okc,.okv.still .okp{stroke-dashoffset:0}
 .okv .cta,.okv .sec2{flex:none;min-height:54px}
 
+.avbox{background:rgba(61,240,47,.08);border:1px solid rgba(61,240,47,.35);border-radius:14px;padding:10px 12px;margin:0 0 12px}.avbox>div{display:flex;justify-content:space-between;gap:10px;padding:2px 0}.avbox b.g{color:#3DF02F}.avbox .sm{display:block;margin-top:4px}
+
 </style></head><body>
 <div id="app"><div class="scr"><div class="load"><span class="spin2"></span></div></div></div>
 <div id="pbar"></div><div id="zoom"></div>
@@ -846,7 +848,7 @@ function findO(id,tab){ var r=SF.list||{}; var L0=tab==='debt'?r.debt:tab==='don
 function dfStart(o,recv){ var k=engKind(o);
  S.df={o:o,recv:!!recv,step:recv?'pay':(k==='yes'?'photo':k==='no'?'pay':'ask'),photo:null,checks:[],pay:null,se:!recv&&k==='no'}; S.v='dflow'; render(); dfAvans() }
 function dfAvans(){ var F=S.df; if(F.recv||F.step!=='pay'||F.avc) return; F.avc=1;
- post({act:'sa',id:F.o.id,row:F.o.row},function(r){ F.avl=0; if(S.df!==F) return; if(r&&r.ok&&r.auto&&!F.pay&&F.step==='pay'&&!S.ok){ F.pay='avans'; dfFinish(); return } },true) }
+ post({act:'sa',id:F.o.id,row:F.o.row},function(r){ F.avl=0; if(S.df!==F) return; if(r&&r.ok&&r.auto&&!F.pay&&F.step==='pay'&&!S.ok){ F.pay='avans'; dfFinish(); return } if(r&&r.ok&&r.part&&!S.ok){ F.avp=r.part; if(F.step==='pay') render() } },true) }
 function dfSteps(){ var F=S.df; return (F.recv?[]:(engKind(F.o)==='yes'||F.photo||F.step==='photo'?['photo']:F.step==='ask'?['ask']:[])).concat(['pay']).concat(F.pay==='card'?['check']:[]) }
 function vDflow(){ var F=S.df, o=F.o, L2=dfSteps(), i=L2.indexOf(F.step)+1;
  var title={ask:L('Gravirovka qilindimi?','Гравировка сделана?'),photo:L('Ish rasmi','Фото работы'),pay:F.recv?L('Pul qabul qilish','Принять оплату'):L('Qanday to‘landi?','Как оплачено?'),check:L('Chek rasmlari','Фото чеков')}[F.step];
@@ -859,7 +861,7 @@ function vDflow(){ var F=S.df, o=F.o, L2=dfSteps(), i=L2.indexOf(F.step)+1;
  else {
   if(F.avl){ h+='<div class="load" style="min-height:200px"><span class="spin2"></span></div></div>' }
   else { var amt=F.recv?o.amount:(o.full||o.amount);
-   h+='<div class="sum0">'+num(amt)+' <i>'+L('so‘m','сум')+'</i></div>'+(F.recv&&o.part>0?'<div class="sm" style="margin:-6px 0 12px">'+L('oldin to‘langan ','уже оплачено ')+num(o.part)+'</div>':'')+'<div class="paylist">'+['cash','card','transfer'].concat(F.recv?[]:['later']).map(function(k){var P=PAYS[k];return '<button data-dpm="'+k+'" class="'+(F.pay===k?'on':'')+(k==='later'?' dbt':'')+'"><span class="pgi">'+ICON[P[2]]+'</span><span style="flex:1;text-align:left"><b>'+L(P[0],P[1])+'</b><span class="sm">'+(k==='card'?L('Keyin chek rasmi so‘raladi','Потом фото чека'):k==='later'?L('Keyinroq to‘laydi','Оплатит позже'):k==='cash'?L('Naqd pul','Наличными'):L('Bank orqali','Через банк'))+'</span></span><span class="rdo"></span></button>'}).join('')+'</div></div>';
+   h+='<div class="sum0">'+num(amt)+' <i>'+L('so‘m','сум')+'</i></div>'+(F.recv&&o.part>0?'<div class="sm" style="margin:-6px 0 12px">'+L('oldin to‘langan ','уже оплачено ')+num(o.part)+'</div>':'')+(F.avp&&!F.recv?'<div class="avbox"><div><span>'+L('💚 Avansdan','💚 С аванса')+'</span><b class="g">− '+num(F.avp.av)+'</b></div><div><span>'+L('Qolgani','Остаток')+'</span><b>'+num(F.avp.rest)+'</b></div><div class="sm">'+L('Avans to‘liq ishlatiladi. Qolgani qanday to‘lanadi?','Аванс спишется полностью. Как оплачен остаток?')+'</div></div>':'')+'<div class="paylist">'+['cash','card','transfer'].concat(F.recv?[]:['later']).map(function(k){var P=PAYS[k];return '<button data-dpm="'+k+'" class="'+(F.pay===k?'on':'')+(k==='later'?' dbt':'')+'"><span class="pgi">'+ICON[P[2]]+'</span><span style="flex:1;text-align:left"><b>'+L(P[0],P[1])+'</b><span class="sm">'+(k==='card'?L('Keyin chek rasmi so‘raladi','Потом фото чека'):k==='later'?L('Keyinroq to‘laydi','Оплатит позже'):k==='cash'?L('Naqd pul','Наличными'):L('Bank orqali','Через банк'))+'</span></span><span class="rdo"></span></button>'}).join('')+'</div></div>';
    if(F.pay) h+=F.pay==='card'?'<button class="cta cta3" data-dfn="check">'+L('Keyingi →','Далее →')+'</button>':'<button class="cta cta3" data-dfin="1">✓ '+(F.recv?L('Qabul qilish','Принять'):L('Yopish','Закрыть'))+'</button>' }
  }
  h+='</div>';
@@ -880,7 +882,7 @@ function dfFinish(){ var F=S.df, o=F.o, steps=[], payV={cash:'naxt',card:'karta'
  else { SF.cl=SF.cl||{}; SF.cl[o.id]=Date.now(); dropLocal(o,'open'); if(F.pay==='later'&&r){ var d=Object.assign({},o,{amount:o.full||o.amount,photo:F.photo||''}); r.debt.unshift(d); r.total=(r.total||0)+(+d.amount||0); lsSet('lp_sl',r) } }
  if(F.pay!=='later'&&DL&&DL.list){ var t=new Date(); DL.list.unshift({id:o.id,row:o.row,name:o.name,qty:o.qty,engr:o.engr,date:('0'+t.getDate()).slice(-2)+'.'+('0'+(t.getMonth()+1)).slice(-2)+'.'+t.getFullYear(),sum:o.full||o.amount,pay:payV,pic:o.pic||'',wp:F.photo||'',cust:o.cust,phone:o.phone,company:o.company,fw:o.fw,tgu:o.tgu}) }
  S.df=null; S.v='staff'; var qlk=F.recv?'':readyLinkLocal(o);
- S.ok={ready:F.recv?0:o.id,row:o.row,wait:0,link:qlk,title:F.pay==='later'?L('Qarzga yozildi','Записано в долг'):F.pay==='avans'?L('Avansdan to‘landi','Оплачено с аванса'):F.recv?L('To‘lov qabul qilindi','Оплата принята'):L('Buyurtma yopildi','Заказ закрыт'),sub:'№'+esc(o.id)+(F.pay&&PAYS[F.pay]&&F.pay!=='later'?' · '+L(PAYS[F.pay][0],PAYS[F.pay][1]):'')};
+ S.ok={ready:F.recv?0:o.id,row:o.row,wait:0,link:qlk,title:F.pay==='later'?L('Qarzga yozildi','Записано в долг'):F.pay==='avans'?L('Avansdan to‘landi','Оплачено с аванса'):F.recv?L('To‘lov qabul qilindi','Оплата принята'):L('Buyurtma yopildi','Заказ закрыт'),sub:'№'+esc(o.id)+(F.pay&&PAYS[F.pay]&&F.pay!=='later'?' · '+L(PAYS[F.pay][0],PAYS[F.pay][1]):'')+(F.avp&&!F.recv?' · '+L('💚 avansdan ','💚 с аванса ')+num(F.avp.av):'')};
  if(F.recv){ render(); setTimeout(function(){ S.ok=null; render(true) },1600) } else render() }
 
 /* ===== O'zgartirish va bronni tasdiqlash ===== */
