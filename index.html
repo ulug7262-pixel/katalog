@@ -597,11 +597,8 @@ function card(x){ var out=x.qty<=0, low=x.qty>0&&x.qty<=5, pc=discPct(x), media=
  return '<button class="card'+(out?' dis':'')+'" data-p="'+esc(x.id)+'"><span class="ph">'+(x.photos&&x.photos[0]?'<img loading="lazy" src="'+esc(x.photos[0])+'" alt="">':ICON.cup(40))+(pc>0?'<span class="bd sale">−'+pc+'%</span>':'')+(x.isNew?'<span class="bd nw'+(pc>0?' two':'')+'">'+L('Yangi','Новинка')+'</span>':'')+(out?'<span class="soldout">'+L('Tugagan','Нет в наличии')+'</span>':'')+(media>1?'<span class="mc">'+(x.video?'▶ ':'▣ ')+media+'</span>':'')+'</span><span class="in"><span class="nm">'+esc(x.name)+'</span>'+pp(x)+'<span class="stk'+(low?' low':'')+'">'+(out?L('Hozircha qolmagan','Сейчас нет'):low?L('Oxirgi ','Последние ')+x.qty+L(' ta',' шт.'):L('Mavjud: ','В наличии: ')+x.qty+L(' ta',' шт.'))+'</span></span></button>' }
 function logo3d(){ var h=''; for(var i=0;i<7;i++) h+='<img alt="" src="'+LOGO_SRC+'" style="transform:translateZ(-'+(i*0.55).toFixed(1)+'px);filter:brightness('+(1-i*0.09).toFixed(2)+')">'; return '<div class="logo lp3" role="img" aria-label="Laser Point"><div class="spin">'+h+'</div></div>' }
 function srch(id,val,ph,dk,extra){ return '<label class="search'+(dk?' dk':'')+'"'+(extra||'')+'>'+ICON.search+'<input id="'+id+'" type="search" enterkeyhint="done" autocomplete="off" placeholder="'+esc(ph)+'" value="'+esc(val||'')+'"><button class="sqx" data-clr="'+id+'" aria-label="'+L('Tozalash','Очистить')+'"'+(val?'':' hidden')+'>✕</button></label>' }
-function vHome(){
- if(!DATA) return '<div class="scr"><div class="load"><span class="spin2"></span>'+L('Yuklanmoqda…','Загрузка…')+'</div></div>';
- var st=isStaff();
- var h='<div class="scr" style="padding-top:0"><div class="htop"><div class="row">'+logo3d()+'<div style="flex:1;min-width:0"><div class="hl">'+L('Xush kelibsiz','Добро пожаловать')+(USERNAME?',':'')+'</div><div class="hn">'+esc(USERNAME||'Laser Point')+'</div></div><button class="ib dk call" data-call="1" aria-label="'+L('Qo‘ng‘iroq','Позвонить')+'">'+ICON.phone+'</button><button class="ib dk tgb" data-tgo="https://t.me/laser_point_uz" aria-label="Telegram">'+ICON.tg+'</button><button class="ib dk igb" data-ext="https://www.instagram.com/laser_point.uz" aria-label="Instagram">'+ICON.ig+'</button>'+langBtn(1)+'</div></div><div class="hero2">';
- h+=srch('q',S.q,L('Tovar qidirish','Поиск товара'),1,' style="margin-top:0"')+'</div>';
+function homeLow(){ var st=isStaff(), h='';
+ if(String(S.q||'').trim()) return folderRes();
  var act=((ME&&ME.orders)||[]).filter(function(o){return o.st==='new'||o.st==='book'}), last=act[0], ds=ME&&ME.debt>0?ME.debt:0;
  if((last||ds)&&!st){
   var stx=last?(last.st==='book'?'<span class="sdot bk"></span>'+L('Bron','Бронь')+(last.until?' · '+esc(last.until)+L(' gacha',''):''):'<span class="sdot"></span>'+L('Qabul qilindi','Принят')):'';
@@ -614,6 +611,13 @@ function vHome(){
  if(st){ h+='<div class="lbl">'+L('Xodimlar uchun','Для сотрудников')+'</div><div class="folders"><button class="folder" data-go="staff"><span class="fic">'+ICON.clip+'</span><span><b>'+L('Menejer paneli','Панель менеджера')+'</b><span class="n">'+L('Ochiq · To‘lanmagan','Открытые · Неоплач.')+'</span></span></button><button class="folder" data-go="svc"><span class="fic">'+ICON.wrench+'</span><span><b>'+L('Xizmat buyurtmasi','Заказ услуги')+'</b><span class="n">'+L('Gravirovka · UF','Гравировка · UF')+'</span></span></button>';
   if(isAdm()) h+='<button class="folder" data-go="co"><span class="fic red">'+ICON.hands+'</span><span><b>'+L('Qarzdorlar','Должники')+'</b><span class="n">'+L('kompaniyalar bo‘yicha','по компаниям')+'</span></span></button><button class="folder" data-go="stats"><span class="fic">'+ICON.chart+'</span><span><b>'+L('Statistika','Статистика')+'</b><span class="n">'+L('mijozlar · foyda · tovarlar','клиенты · прибыль · товары')+'</span></span></button>';
   h+='</div>' }
+ return h }
+function vHome(){
+ if(!DATA) return '<div class="scr"><div class="load"><span class="spin2"></span>'+L('Yuklanmoqda…','Загрузка…')+'</div></div>';
+ var st=isStaff();
+ var h='<div class="scr" style="padding-top:0"><div class="htop"><div class="row">'+logo3d()+'<div style="flex:1;min-width:0"><div class="hl">'+L('Xush kelibsiz','Добро пожаловать')+(USERNAME?',':'')+'</div><div class="hn">'+esc(USERNAME||'Laser Point')+'</div></div><button class="ib dk call" data-call="1" aria-label="'+L('Qo‘ng‘iroq','Позвонить')+'">'+ICON.phone+'</button><button class="ib dk tgb" data-tgo="https://t.me/laser_point_uz" aria-label="Telegram">'+ICON.tg+'</button><button class="ib dk igb" data-ext="https://www.instagram.com/laser_point.uz" aria-label="Instagram">'+ICON.ig+'</button>'+langBtn(1)+'</div></div><div class="hero2">';
+ h+=srch('q',S.q,L('Tovar qidirish','Поиск товара'),1,' style="margin-top:0"')+'</div>';
+ h+='<div id="res">'+homeLow()+'</div>';
  return h+'</div>'+nav();
 }
 function folderItems(){ var q=S.q.trim().toLowerCase(), qn=qsN(); if(qn) return qsItems(qn); return vis().filter(function(x){return q?(x.name+' '+x.id).toLowerCase().indexOf(q)>=0:inFolder(x,S.cat)}) }
@@ -1101,6 +1105,7 @@ function render(keep){ var sc=document.querySelector('#app .scr'), y=keep&&sc?sc
  if(f&&!S.ok){ var el=$(f); if(el){ try{ el.focus({preventScroll:true}); var v=el.value; el.setSelectionRange(v.length,v.length) }catch(e){} } }
 }
 function updRes(){ var r=$('res'); if(!r) return;
+ if(S.v==='home'){ r.innerHTML=homeLow(); return }
  if(S.v==='folder'){ r.innerHTML=folderRes(); var c=$('fcnt'); if(c) c.textContent=folderItems().length+L(' ta tovar',' товаров') }
  else if(S.v==='staff') r.innerHTML=staffRes();
  else if(S.v==='co') r.innerHTML=coRes();
@@ -1110,7 +1115,7 @@ function go(v){ S.v=v; S.cx=null; S.sheet=null; render() }
 
 /* ===== Yozish (input) ===== */
 document.addEventListener('input',function(e){ var el=e.target, id=el.id, v=el.value;
- if(id==='q'){ S.q=v; clrBtn('q',v); if(S.v==='home'&&v.trim()){ S.cat='@all'; S.v='folder'; render(); return } if(S.v==='folder'&&!v&&S.cat==='@all'&&!S.catFix){ S.cat=null; S.v='home'; render(); return } updRes(); return }
+ if(id==='q'){ S.q=v; clrBtn('q',v); if(S.v==='home'){ updRes(); return } /* bosh sahifada natija shu yerda: input qayta chizilmaydi, klaviatura harfga qaytmaydi */ if(S.v==='folder'&&!v&&S.cat==='@all'&&!S.catFix){ S.cat=null; S.v='home'; render(); return } updRes(); return }
  if(id==='qsc'){ S.qs=S.qs||{}; S.qs.cq=v; var qr=$('qsres'); if(qr) qr.innerHTML=qsCliRes(); return }
  if(id==='sq'){ S.sq=v; clrBtn('sq',v); updRes(); return }
  if(id==='coq'){ S.coq=v; clrBtn('coq',v); updRes(); return }
