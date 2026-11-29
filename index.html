@@ -449,6 +449,18 @@ h4{margin:16px 0 6px;font:700 15px var(--f-head)}
 
 .avbox{background:rgba(61,240,47,.08);border:1px solid rgba(61,240,47,.35);border-radius:14px;padding:10px 12px;margin:0 0 12px}.avbox>div{display:flex;justify-content:space-between;gap:10px;padding:2px 0}.avbox b.g{color:#3DF02F}.avbox .sm{display:block;margin-top:4px}
 
+/* 📦 qoldiq bo'yicha qidiruv / yuborish */
+.qsh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;font:600 13px var(--f-body);color:var(--accent)}
+.qsall{flex:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:7px 11px;font:600 12.5px var(--f-body)}
+.qsless{display:inline-block;align-self:flex-start;margin-top:3px;padding:2px 7px;border-radius:7px;background:rgba(244,185,58,.15);color:var(--book);font:600 11px var(--f-body)}
+.card.qsc{outline:2px solid transparent;transition:outline-color .15s}
+.card.qsc.on{outline-color:var(--accent)}
+.qsck{position:absolute;right:8px;top:8px;z-index:2;width:26px;height:26px;border-radius:8px;border:2px solid rgba(255,255,255,.75);background:rgba(11,16,22,.55);display:grid;place-items:center;color:var(--accent-ink);font:800 15px var(--f-body)}
+.card.qsc.on .qsck{background:var(--accent);border-color:var(--accent)}
+.qsbar{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:7;height:54px;border:0;border-radius:15px;background:var(--accent);color:var(--accent-ink);font:700 16px var(--f-head);box-shadow:0 8px 24px rgba(61,240,47,.25)}
+.qssh{max-height:88vh;overflow:auto}
+.qsl{max-height:46vh;overflow:auto;margin-top:4px}
+
 </style></head><body>
 <div id="app"><div class="scr"><div class="load"><span class="spin2"></span></div></div></div>
 <div id="pbar"></div><div id="zoom"></div>
@@ -604,8 +616,8 @@ function vHome(){
   h+='</div>' }
  return h+'</div>'+nav();
 }
-function folderItems(){ var q=S.q.trim().toLowerCase(); return vis().filter(function(x){return q?(x.name+' '+x.id).toLowerCase().indexOf(q)>=0:inFolder(x,S.cat)}) }
-function folderRes(){ var list=folderItems(); return list.length?'<div class="grid" style="margin-top:12px">'+list.map(card).join('')+'</div>':'<div class="empty">'+L('Hech narsa topilmadi','Ничего не найдено')+'</div>' }
+function folderItems(){ var q=S.q.trim().toLowerCase(), qn=qsN(); if(qn) return qsItems(qn); return vis().filter(function(x){return q?(x.name+' '+x.id).toLowerCase().indexOf(q)>=0:inFolder(x,S.cat)}) }
+function folderRes(){ var list=folderItems(), qn=qsN(); if(qn) return qsRes(list,qn); return list.length?'<div class="grid" style="margin-top:12px">'+list.map(card).join('')+'</div>':'<div class="empty">'+L('Hech narsa topilmadi','Ничего не найдено')+'</div>' }
 function vFolder(){
  var fo=folderList().filter(function(f){return f.id===S.cat})[0], q=S.q.trim();
  var h='<div class="scr"><div class="row tstk"><button class="back" data-home="1" aria-label="'+L('Orqaga','Назад')+'">'+ICON.back+'</button><div style="flex:1;min-width:0"><h1>'+esc(q?L('Qidiruv','Поиск'):(fo?fo.name:L('Barcha tovarlar','Все товары')))+'</h1><div class="sm" id="fcnt">'+folderItems().length+L(' ta tovar',' товаров')+'</div></div>'+langBtn()+'</div>';
@@ -1015,6 +1027,56 @@ function readyLinkLocal(o){ var ci=contactInfo(o), tl=ci.tg; if(!tl) return '';
  var msg='✅ №'+id+' buyurtmangiz tayyor\n'+nm+' · '+q+' dona\nOlib ketishingiz mumkin.\n\n✅ Ваш заказ №'+id+' готов\n'+nm+' · '+q+' шт.\nМожно забирать.\n\nLaser Point';
  return tl+'?text='+encodeURIComponent(msg) }
 
+/* ===== 📦 Qoldiq bo'yicha qidiruv (faqat son) + xodim: tanlab mijozga yuborish ===== */
+function qsN(){ var q=String(S.q||'').trim(); return /^\d{1,6}$/.test(q)?parseInt(q,10):0 }
+function qsItems(n){ return DATA.products.filter(function(x){return x.qty>0&&x.qty>=n-2}).sort(function(a,b){return a.qty-b.qty||String(a.name).localeCompare(String(b.name))}) }
+function qsSel(){ return S.qsel||(S.qsel={}) }
+function qsIds(){ var s=qsSel(); return Object.keys(s).filter(function(i){return s[i]}) }
+function qsCard(x,n,on,st){ var c=card(x), less=n-x.qty;
+ if(less>0) c=c.replace('<span class="stk','<span class="qsless">'+less+L(' ta kam',' шт меньше')+'</span><span class="stk');
+ if(st){ c=c.replace('data-p="','data-qs="').replace('class="card','class="card qsc'+(on?' on':'')).replace('<span class="ph">','<span class="ph"><span class="qsck">'+(on?'✓':'')+'</span>') }
+ return c }
+function qsRes(list,n){ var st=isStaff(), s=qsSel(), ids={};
+ list.forEach(function(x){ ids[x.id]=1 }); for(var i in s){ if(!ids[i]) delete s[i] }
+ var k=qsIds().length;
+ var h='<div class="qsh"><span>📦 '+n+L(' dona va undan ko‘p — ',' шт и больше — ')+list.length+L(' ta',' шт.')+'</span>'+(st&&list.length?'<button class="qsall" data-qsall="1">'+(k&&k===list.length?L('Tozalash','Снять все'):L('✓ Hammasini tanlash','✓ Выбрать все'))+'</button>':'')+'</div>';
+ if(!list.length) return h+'<div class="empty">'+L('Bunday qoldiqli tovar yo‘q','Нет товаров с таким остатком')+'</div>';
+ h+='<div class="grid" style="margin-top:10px">'+list.map(function(x){ return qsCard(x,n,st&&!!s[x.id],st) }).join('')+'</div>';
+ if(st&&k) h+='<div style="height:74px"></div><button class="qsbar" data-qsgo="1">📤 '+k+L(' ta — Mijozga yuborish',' — Отправить клиенту')+'</button>';
+ return h }
+function qsCliRes(){ if(!USERS) return '<div class="load" style="min-height:100px"><span class="spin2"></span></div>';
+ var q=String((S.qs&&S.qs.cq)||'').trim().toLowerCase(), qd=q.replace(/\D/g,'');
+ var L2=USERS.filter(function(u){ return !q||(u.name+' '+(u.company||'')+' '+(u.username||'')).toLowerCase().indexOf(q.replace(/^@/,''))>=0||(qd.length>=3&&String(u.phone||'').replace(/\D/g,'').indexOf(qd)>=0) });
+ if(!L2.length) return '<div class="empty" style="padding:20px 10px">'+L('Hech kim topilmadi','Никого не найдено')+'</div>';
+ return L2.slice(0,80).map(function(u){ return '<button class="cli" data-qscl="'+esc(u.id)+'"><span class="av sm2">'+esc((u.name||'?').charAt(0).toUpperCase())+'</span><span style="flex:1;min-width:0;text-align:left"><b>'+esc(u.name)+(u.company?' · '+esc(u.company):'')+'</b><span class="sm">'+esc([u.phone,u.username?'@'+u.username:''].filter(Boolean).join(' · '))+'</span></span></button>' }).join('') }
+function qsSheet(){ var Q=S.qs||(S.qs={}), k=qsIds().length, h;
+ if(Q.mode==='cl'){
+  h='<h3>'+L('👤 Mijozni tanlang','👤 Выберите клиента')+'</h3><div class="sm">'+L('Bot ','Бот перешлёт ')+k+L(' ta kanal postini forward qiladi',' постов из канала')+'</div>'
+   +'<label class="search" style="margin-top:12px">'+ICON.search+'<input id="qsc" type="search" enterkeyhint="done" autocomplete="off" placeholder="'+esc(L('Ism, @username yoki telefon','Имя, @username или телефон'))+'" value="'+esc(Q.cq||'')+'"></label>'
+   +'<div id="qsres" class="qsl">'+qsCliRes()+'</div><button class="cancel" data-qsm="back">'+L('Orqaga','Назад')+'</button>';
+ } else if(Q.mode==='ok'){
+  h='<h3>'+L('Yuborilsinmi?','Отправить?')+'</h3><div class="sm" style="margin:6px 0 14px"><b style="color:var(--ink)">'+esc(Q.nm)+'</b> — '+k+L(' ta post (bot orqali)',' постов (через бота)')+'</div>'
+   +'<div style="display:flex"><button class="cta" data-qssend="1">✅ '+L('Yuborish','Отправить')+'</button></div><button class="cancel" data-qsm="cl">'+L('Orqaga','Назад')+'</button>';
+ } else {
+  h='<h3>📤 '+k+L(' ta tovarni yuborish',' товаров — отправить')+'</h3><div class="sm">'+L('Kimga?','Кому?')+'</div>'
+   +'<button class="pchoice" data-qsm="cl"><span class="pci">'+ICON.user+'</span><span style="flex:1;text-align:left"><b>'+L('Botdagi mijozga','Клиенту в боте')+'</b><span class="sm">'+L('Bot kanal postlarini mijozga forward qiladi','Бот перешлёт посты канала клиенту')+'</span></span></button>'
+   +'<button class="pchoice" data-qsm="me"><span class="pci">'+ICON.tg+'</span><span style="flex:1;text-align:left"><b>'+L('Menga yuborish','Прислать мне')+'</b><span class="sm">'+L('Postlar bot chatingizga keladi — mijozga o‘zingiz forward qilasiz','Посты придут в ваш чат с ботом — перешлёте клиенту сами')+'</span></span></button>'
+   +'<button class="cancel" data-close="1">'+L('Bekor qilish','Отмена')+'</button>';
+ }
+ return '<div class="sheet" data-close="1"><div class="qssh">'+h+'</div></div>' }
+function qsSend(to,nm){ var ids=qsIds(); if(!ids.length) return; S.sheet=null; S.qs=null; render(true);
+ post({act:'qs',ids:ids.join(','),to:String(to),nm:String(nm||'')},function(r){
+  if(r&&r.ok){ S.qsel={}; updRes(); toast((to==='me'?L('Bot chatingizga yuborildi: ','Отправлено вам в бот: '):L('Yuborildi: ','Отправлено: '))+r.sent+L(' ta',' шт.')); if(to==='me') setTimeout(function(){ openTg('https://t.me/'+((DATA&&DATA.bot)||'laserpointzakazbot')) },800) }
+  else toast((r&&r.msg)||L('Yuborilmadi','Не отправлено'),true) }) }
+function qsClick(d){
+ if(d.qs){ var s=qsSel(); s[d.qs]=!s[d.qs]; updRes(); return true }
+ if(d.qsall){ var L3=folderItems(), s2=qsSel(), all=L3.length&&L3.every(function(x){return s2[x.id]}); S.qsel={}; if(!all) L3.forEach(function(x){ S.qsel[x.id]=true }); updRes(); return true }
+ if(d.qsgo){ S.qs={mode:null}; S.sheet='qs'; render(true); return true }
+ if(d.qsm){ if(d.qsm==='me'){ qsSend('me',''); return true } S.qs=S.qs||{}; S.qs.mode=d.qsm==='back'?null:d.qsm; render(true); if(d.qsm==='cl') loadUsers(function(){ var r=$('qsres'); if(r) r.innerHTML=qsCliRes() }); return true }
+ if(d.qscl){ var u=(USERS||[]).filter(function(x){return String(x.id)===d.qscl})[0]; if(u){ S.qs.mode='ok'; S.qs.uid=u.id; S.qs.nm=u.name+(u.company?' · '+u.company:''); render(true) } return true }
+ if(d.qssend){ qsSend(S.qs.uid,S.qs.nm); return true }
+ return false }
+
 
 /* ===== Ustki qatlamlar ===== */
 function okv(){ if(!S.ok) return ''; var c=S.ok.red?'#FF7154':'#2BD91F', o=S.ok, st=o._s?' still':''; if(!o._s) setTimeout(function(){ o._s=1 },1400);
@@ -1023,7 +1085,7 @@ function cxv(){
  if(S.cx){ var c=S.cx, o=c.o; return '<div class="sheet c"><div class="cbox"><span class="cxi">'+ICON.x+'</span><b>№'+esc(o.id)+(c.who==='client'?L(' bronni bekor qilasizmi?',' — отменить бронь?'):L(' bekor qilinsinmi?',' — отменить заказ?'))+'</b><span class="sm">'+esc(o.name)+' · '+esc(o.qty)+L(' dona',' шт.')+'<br>'+L('Soni omborga qaytadi','Количество вернётся на склад')+(c.who==='staff'?L(', buyurtma jadvaldan o‘chadi.',', заказ удалится из таблицы.'):'.')+'</span><button class="cyes" data-cxy="1">'+L('Ha, bekor qilish','Да, отменить')+'</button><button class="cno" data-cxn="1">'+L('Yo‘q, orqaga','Нет, назад')+'</button></div></div>' }
  if(S.cxa) return '<div class="okv cxa"><svg width="120" height="120" viewBox="0 0 120 120"><circle class="okc" cx="60" cy="60" r="52" fill="none" stroke="#FF7154" stroke-width="6" stroke-linecap="round"/><path class="xl1" d="M42 42l36 36" fill="none" stroke="#FF7154" stroke-width="8" stroke-linecap="round"/><path class="xl2" d="M78 42 42 78" fill="none" stroke="#FF7154" stroke-width="8" stroke-linecap="round"/></svg><b>'+L('Bekor qilindi','Отменено')+'</b><span>№'+esc(S.cxa.o.id)+L(' · soni omborga qaytdi',' · количество вернулось на склад')+'</span></div>';
  return '' }
-function sheetv(){ if(S.sheet!=='call') return '';
+function sheetv(){ if(S.sheet==='qs') return qsSheet(); if(S.sheet!=='call') return '';
  return '<div class="sheet" data-close="1"><div><h3>'+L('Menejerga qo‘ng‘iroq','Позвонить менеджеру')+'</h3><div class="sm">'+L('Raqamni tanlang','Выберите номер')+'</div>'+[['+998 99 989 88 82','998999898882'],['+998 33 998 88 82','998339988882']].map(function(n){return '<button class="tel" style="width:100%;border:0" data-tel="'+n[1]+'"><span class="ti">'+ICON.phone+'</span><span style="flex:1;text-align:left"><b>'+n[0]+'</b><br><span class="sm">Laser Point · '+L('menejer','менеджер')+'</span></span><span class="go2">'+L('Qo‘ng‘iroq','Позвонить')+'</span></button>'}).join('')+'<button class="cancel" data-close="1">'+L('Bekor qilish','Отмена')+'</button></div></div>' }
 function toast(t,err){ S.toast=t; S.toastErr=err?1:0; var el=$('toast'); if(!el){ el=document.createElement('div'); el.id='toast'; document.body.appendChild(el) } el.className='toast'+(err?' err':''); el.innerHTML='<span style="color:'+(err?'#fff':'var(--accent)')+'">'+(err?'!':'✓')+'</span><span>'+esc(t)+'</span>'; el.style.display='flex'; clearTimeout(toast.t); toast.t=setTimeout(function(){ el.style.display='none' },err?4000:2400) }
 
@@ -1049,6 +1111,7 @@ function go(v){ S.v=v; S.cx=null; S.sheet=null; render() }
 /* ===== Yozish (input) ===== */
 document.addEventListener('input',function(e){ var el=e.target, id=el.id, v=el.value;
  if(id==='q'){ S.q=v; clrBtn('q',v); if(S.v==='home'&&v.trim()){ S.cat='@all'; S.v='folder'; render(); return } if(S.v==='folder'&&!v&&S.cat==='@all'&&!S.catFix){ S.cat=null; S.v='home'; render(); return } updRes(); return }
+ if(id==='qsc'){ S.qs=S.qs||{}; S.qs.cq=v; var qr=$('qsres'); if(qr) qr.innerHTML=qsCliRes(); return }
  if(id==='sq'){ S.sq=v; clrBtn('sq',v); updRes(); return }
  if(id==='coq'){ S.coq=v; clrBtn('coq',v); updRes(); return }
  if(id==='cq'){ pkCtx().pk.cq=v; clrBtn('cq',v); updRes(); return }
@@ -1081,6 +1144,7 @@ document.addEventListener('click',function(e){
  if(d.tel){ callPhone(d.tel); if(S.sheet){ S.sheet=null; render(true) } return }
  if(d.tgo){ openTg(d.tgo); return }
  if(d.ext){ openExt(d.ext); return }
+ if(qsClick(d)) return;
  if(d.p){ var x=DATA.products.filter(function(p){return String(p.id)===d.p})[0]; if(!x) return; S.prod=x; S.descOpen=false; S.from=S.v; lg('Tovar korildi',(x.name||'')+' ['+x.id+']'); go('prod'); return }
  if(d.pback){ go(S.from==='home'?'home':S.cat||S.q?'folder':'home'); return }
  if(d.more){ S.descOpen=!S.descOpen; render(true); return }
