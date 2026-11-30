@@ -1303,9 +1303,12 @@ function dkSheet(){ var A=S.dk; if(!A) return ''; var h;
    +'<button class="sec2" style="width:100%;margin-top:10px" data-dkshare="1">✈ '+L('O‘zim yuboraman','Отправлю сам')+'</button>' }
   h+='<button class="cancel" data-close="1">'+L('Bekor qilish','Отмена')+'</button>' }
  return '<div class="sheet" data-close="1"><div class="qssh">'+h+'</div></div>' }
+function dkNoteText(lb,bal){ var d=new Date(), ds=('0'+d.getDate()).slice(-2)+'.'+('0'+(d.getMonth()+1)).slice(-2)+'.'+d.getFullYear(), sm=num(bal);
+ return '🔔 Laser Point · eslatma\n\nAssalomu alaykum, '+lb+'!\n'+ds+' holatiga hisobingizda '+sm+' so‘m qarzdorlik mavjud.\nSavollar bo‘lsa, menejerimizga yozing. Hamkorligingiz uchun rahmat! 🤝\n\n———\n\nЗдравствуйте, '+lb+'!\nПо состоянию на '+ds+' за вами числится задолженность '+sm+' сум.\nЕсли есть вопросы, напишите нашему менеджеру. Спасибо за сотрудничество! 🤝' }
 function dkOpen(t,c){ S.dk={t:t,key:c.key,label:c.label,bal:c.bal,arc:c.arc||0,old:c.arc||0,v:c.arc?String(c.arc):'',per:'all',lang:'ru',nl:(COD[c.key]&&COD[c.key].nl)||c.nl||''}; S.sheet='dk'; render(true);
  if(t==='arc') setTimeout(function(){ var el=$('dkarc'); if(el){ try{ el.focus() }catch(e){} } },80);
- if(t==='note'){ var k=c.key; post({act:'dnote',k:k},function(r){ if(S.dk&&S.dk.key===k&&S.dk.t==='note'){ S.dk.r=r||{ok:false,msg:L('Aloqa xatosi','Ошибка связи')}; render(true) } },true) } }
+ if(t==='note'){ var k=c.key, cd=COD[k]; if(cd&&cd.tn&&c.bal>0){ S.dk.r={ok:true,text:dkNoteText(c.label,c.bal),to:cd.tn,n:cd.tn.length}; render(true); return }
+  post({act:'dnote',k:k},function(r){ if(S.dk&&S.dk.key===k&&S.dk.t==='note'){ S.dk.r=r||{ok:false,msg:L('Aloqa xatosi','Ошибка связи')}; render(true) } },true) } }
 function dkAkt(){ var A=S.dk, r=dkRange(A.per), lbl=A.label; S.sheet=null; S.dk=null;
  S.ok={title:L('Akt tayyorlanmoqda…','Акт готовится…'),sub:esc(lbl)+'<br>'+L('PDF bot chatingizga keladi','PDF придёт в чат с ботом')}; render();
  setTimeout(function(){ if(S.ok&&S.ok.sub&&S.ok.sub.indexOf(esc(lbl))===0){ S.ok=null; render(true) } },2200);
