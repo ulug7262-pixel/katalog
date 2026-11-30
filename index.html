@@ -840,7 +840,7 @@ function vMy(){
   var step=o.st==='new'?1:(o.st==='debt'||(o.st==='done'&&!o.pd))?2:0;
   h+='<div class="oc'+(o.st==='cx'?' dim':'')+'"><div class="tp2">'+thumbHtml(picOf(o.name),o.wp,'№'+o.id)+'<span style="flex:1;min-width:0"><span class="sm">№'+esc(o.id)+' · '+esc(o.date)+'</span><br><b>'+esc(o.name)+'</b><br><span class="sm">'+esc(o.qty)+L(' dona',' шт.')+(o.engr?' · '+esc(engLbl(o.engr)):'')+(o.sum?' · '+fmt(o.sum):'')+'</span>'+(o.by&&!o.mine?'<span class="sm" style="display:block">👤 '+esc(o.by)+'</span>':'')+(o.wp?'<span class="wpl" data-zimg="'+esc(o.wp)+'">'+L('Tayyor ish rasmi · bosib ko‘ring','Фото работы · нажмите')+'</span>':(o.ew&&o.st==='new'?'<span class="sm" style="display:block;margin-top:3px">⏳ '+L('Ish rasmi tayyor bo‘lganda shu yerda chiqadi','Фото работы появится здесь')+'</span>':''))+'</span><span class="ch '+ch[0]+'">'+ch[1]+'</span></div>';
   if(step) h+='<div class="steps">'+[L('Qabul qilindi','Принят'),L('Bajarildi','Выполнен'),L('To‘landi','Оплачен')].map(function(t,i){return '<div class="'+(i<step?'on':'')+'"><i></i>'+t+'</div>'}).join('')+'</div>';
-  if(o.st==='new'&&o.pre>0) h+='<div class="prebx" style="cursor:default">💵 '+L('Oldindan to‘langan: ','Предоплата: ')+'<b>'+shK(o.pre)+'</b>'+(o.sum?' · '+L('qoldi ','осталось ')+'<b>'+shK(Math.max(o.sum-o.pre,0))+'</b>':'')+'</div>';
+  if(o.st==='new'&&o.pre>0) h+='<div class="prebx" style="cursor:default"><span style="flex:1;min-width:0">💵 '+L('Oldindan to‘langan: ','Предоплата: ')+'<b>'+fmt(o.pre)+'</b>'+(o.sum?'<br><span class="sm">'+L('Qoldi: ','Осталось: ')+fmt(Math.max(o.sum-o.pre,0))+'</span>':'')+'</span></div>';
   if(o.st==='book') h+='<div class="bk"><span>'+L('Siz uchun ','Держим до ')+esc(o.until||'')+L(' gacha ushlab turiladi','')+'</span>'+(o.mine&&o.row?'<button data-ccx="'+esc(o.id)+'">'+L('Bekor qilish','Отменить')+'</button>':'')+'</div>';
   h+='</div>' });
  return h+'</div>'+nav() }
@@ -1208,7 +1208,7 @@ function hbHtml(){ var h=hbNow(); if(!h) return ''; var p='';
 function shK(n){ n=Math.round(+n||0); var a=Math.abs(n); if(a>=1e6) return (Math.round(n/1e5)/10)+'M'; if(a>=1e3) return (Math.round(n/100)/10)+'K'; return String(n) }
 function preFind(id){ var L0=(SF.list&&SF.list.open)||[]; return L0.filter(function(x){ return String(x.id)===String(id) })[0] }
 function preRow(o){ var tot=Math.round(o.full||o.amount||0), p=Math.round(o.part||0);
- if(p>0) return '<button class="prebx" data-pre="'+esc(o.id)+'">💵 '+L('Oldindan to‘lov: ','Предоплата: ')+'<b>'+shK(p)+'</b> · '+L('qoldi ','остаток ')+'<b>'+shK(Math.max(tot-p,0))+'</b><span class="prepen">'+ICON.pen+'</span></button>';
+ if(p>0) return '<button class="prebx" data-pre="'+esc(o.id)+'"><span style="flex:1;min-width:0">💵 '+L('Oldindan to‘lov: ','Предоплата: ')+'<b>'+fmt(p)+'</b><br><span class="sm">'+L('Qoldi: ','Остаток: ')+fmt(Math.max(tot-p,0))+'</span></span><span class="prepen">'+ICON.pen+'</span></button>';
  return '<button class="prebtn" data-pre="'+esc(o.id)+'">💵 '+L('Oldindan to‘lov','Предоплата')+'</button>' }
 function preOpen(id){ var o=preFind(id); if(!o){ toast(L('Zakaz topilmadi','Заказ не найден'),true); return false }
  var tot=Math.round(o.full||o.amount||0), p=Math.round(o.part||0);
@@ -1216,7 +1216,7 @@ function preOpen(id){ var o=preFind(id); if(!o){ toast(L('Zakaz topilmadi','За
 function preFocus(){ setTimeout(function(){ var el=$('prein'); if(el){ try{ el.focus(); var v=el.value; el.setSelectionRange(v.length,v.length) }catch(e){} } },80) }
 function preInfo(){ var P=S.pre, n=+P.v||0; if(!n) return '<span class="sm">'+L('Summani yozing','Введите сумму')+'</span>';
  if(n>P.tot) return '<span style="color:#FF7154">'+L('Jami summadan ko‘p','Больше суммы заказа')+'</span>';
- return '<b>= '+shK(n)+'</b> · '+L('qoladi ','останется ')+shK(P.tot-n) }
+ return L('Qoladi: ','Останется: ')+'<b>'+fmt(P.tot-n)+'</b>' }
 function preSheet(){ var P=S.pre; if(!P) return ''; var n=+P.v||0, h;
  if(P.step==='amt'){
   h='<h3>💵 '+L('Oldindan to‘lov','Предоплата')+'</h3><div class="sm">№'+esc(P.id)+' · '+esc(P.name)+' · '+L('jami ','всего ')+fmt(P.tot)+'</div>'
@@ -1226,14 +1226,14 @@ function preSheet(){ var P=S.pre; if(!P) return ''; var n=+P.v||0, h;
    +(P.old?'<button class="cancel" data-predel="1" style="color:#FF7154">'+L('Oldindan to‘lovni o‘chirish','Удалить предоплату')+'</button>':'')
    +'<button class="cancel" data-close="1">'+L('Bekor qilish','Отмена')+'</button>';
  } else {
-  h='<h3>'+L('To‘lov turi','Способ оплаты')+'</h3><div class="sm">💵 '+shK(n)+' · №'+esc(P.id)+'</div><div class="prepay">'+['cash','card','transfer'].map(function(k){ return '<button data-pretype="'+k+'" class="'+(P.type===k?'on':'')+'">'+L(PAYS[k][0],PAYS[k][1])+'</button>' }).join('')+'</div>'
+  h='<h3>'+L('To‘lov turi','Способ оплаты')+'</h3><div class="sm">💵 '+fmt(n)+' · №'+esc(P.id)+'</div><div class="prepay">'+['cash','card','transfer'].map(function(k){ return '<button data-pretype="'+k+'" class="'+(P.type===k?'on':'')+'">'+L(PAYS[k][0],PAYS[k][1])+'</button>' }).join('')+'</div>'
    +'<button class="cta" style="width:100%;flex:none" data-presave="1"'+(P.type?'':' disabled')+'>✓ '+L('Saqlash','Сохранить')+'</button><button class="cancel" data-prestep="1">'+L('Orqaga','Назад')+'</button>';
  }
  return '<div class="sheet" data-close="1"><div class="qssh">'+h+'</div></div>' }
 function preSave(amt,type){ var P=S.pre; if(!P) return; var o=preFind(P.id), prev=o?o.part:0, id=P.id, tot=P.tot;
  if(o) o.part=amt; S.sheet=null; S.pre=null;
  var title=amt?L('Oldindan to‘lov yozildi','Предоплата записана'):L('Oldindan to‘lov o‘chirildi','Предоплата удалена');
- S.ok={title:title,sub:'№'+esc(id)+(amt?' · '+L(PAYS[type][0],PAYS[type][1])+' · '+shK(amt)+' · '+L('qoldi ','остаток ')+shK(Math.max(tot-amt,0)):'')}; render();
+ S.ok={title:title,sub:'№'+esc(id)+(amt?' · '+L(PAYS[type][0],PAYS[type][1])+' · '+fmt(amt)+' · '+L('qoldi ','остаток ')+fmt(Math.max(tot-amt,0)):'')}; render();
  setTimeout(function(){ if(S.ok&&S.ok.title===title){ S.ok=null; render(true) } },1600);
  post({act:'pre',id:String(id),row:P.row,amt:amt,type:type||''},function(r){
   if(r&&r.ok){ if(o&&r.part!=null) o.part=r.part; if(S.v==='staff'&&!S.ok&&!S.sheet) render(true); return }
