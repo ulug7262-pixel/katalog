@@ -1212,14 +1212,20 @@ function toast(t,err){ S.toast=t; S.toastErr=err?1:0; var el=$('toast'); if(!el)
 var VIEWS={kp:vKp,home:vHome,folder:vFolder,prod:vProd,order:vOrder,my:vMy,staff:vStaff,dflow:vDflow,edit:vEdit,svc:vSvc,co:vCo,codet:vCoDet,stats:vStats};
 function render(keep){ var sc=document.querySelector('#app .scr'), y=keep&&sc?sc.scrollTop:0, ae=document.activeElement, keepId=ae&&ae.tagName==='INPUT'&&ae.type!=='file'&&ae.id?ae.id:'';
  if(!VIEWS[S.v]) S.v='home';
+ var pool=imgPool($('app'));
  $('app').innerHTML=VIEWS[S.v]()+okv()+cxv()+sheetv();
+ imgReuse($('app'),pool);
  var n=document.querySelector('#app .scr'); if(n) n.scrollTop=keep?y:0;
  if(S.v==='prod') bindGallery();
  var f=S.v==='edit'&&S.ed&&!S.ed.load?'en':S.v==='order'&&S.o&&S.o.step==='qty'?'qn':S.v==='svc'&&S.sv&&(S.sv.step==='qty'||S.sv.step==='price')?'svn':(S.v==='order'||S.v==='svc')&&pkCtx()&&pkCtx().pk&&pkCtx().pk.mode==='free'?'fw':'';
  if(!f&&keepId&&!S.ok&&$(keepId)) f=keepId; // yozib turgan maydon qayta chizilsa — klaviatura yopilmasin
  if(f&&!S.ok){ var el=$(f); if(el){ try{ el.focus({preventScroll:true}); var v=el.value; el.setSelectionRange(v.length,v.length) }catch(e){} } }
 }
-function updRes(){ var r=$('res'); if(!r) return;
+/* qayta chizishda allaqachon yuklangan rasmlarni qayta ishlatamiz — rasm o'chib-yonmasin */
+function imgPool(root){ var m={}; if(!root) return m; Array.prototype.forEach.call(root.querySelectorAll('img'),function(i){ var k=i.getAttribute('src'); if(k&&i.complete&&i.naturalWidth) (m[k]=m[k]||[]).push(i) }); return m }
+function imgReuse(root,m){ if(!root) return; Array.prototype.forEach.call(root.querySelectorAll('img'),function(i){ var a=m[i.getAttribute('src')]; if(!a||!a.length) return; var o=a.shift(); o.className=i.className; var st=i.getAttribute('style'); if(st==null) o.removeAttribute('style'); else o.setAttribute('style',st); i.parentNode.replaceChild(o,i) }) }
+function updRes(){ var r=$('res'); if(!r) return; var pool=imgPool(r); updRes0(r); imgReuse(r,pool) }
+function updRes0(r){
  if(S.v==='home'){ r.innerHTML=homeLow(); return }
  if(S.v==='kp'&&S.kp&&S.kp.step==='pick'){ r.innerHTML=kpPickRes(); return }
  if(S.v==='folder'){ r.innerHTML=folderRes(); var c=$('fcnt'); if(c) c.textContent=folderItems().length+L(' ta tovar',' товаров') }
