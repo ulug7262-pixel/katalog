@@ -1339,14 +1339,15 @@ function dkInput(id,v,el){ if(id!=='dkarc'||!S.dk) return false;
  var dg=v.replace(/\D/g,'').replace(/^0+/,'').slice(0,11); S.dk.v=dg; var f=dg?num(+dg):''; if(el.value!==f){ el.value=f; try{ el.setSelectionRange(f.length,f.length) }catch(e){} } return true }
 
 /* ===== 📲 Bosh ekranga qo'shish (B varianti: tepada kichik ikonka). Telegram Bot API 8.0+ ===== */
-var HS=0;
+var HS=0, HSST='';
 ICON.hs='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 8v6M9 11h6"/><path d="M11 18.5h2"/></svg>';
 function hsBtn(){ return HS?'<button class="ib dk hsb" data-hs="1" aria-label="'+L('Ekranga qo‘shish','На экран «Домой»')+'">'+ICON.hs+'</button>':'' }
 function hsInit(){ try{ if(!(tg&&tg.addToHomeScreen&&tg.checkHomeScreenStatus&&(!tg.isVersionAtLeast||tg.isVersionAtLeast('8.0')))) return;
-  tg.checkHomeScreenStatus(function(s){ var n=(s==='added'||s==='unsupported')?0:1; if(n!==HS){ HS=n; if(S.v==='home'&&!S.sheet&&!S.ok) render(true) } });
+  HS=1;
+  tg.checkHomeScreenStatus(function(s){ HSST=s; var n=(s==='added')?0:1; if(n!==HS){ HS=n; if(S.v==='home'&&!S.sheet&&!S.ok) render(true) } });
   tg.onEvent('homeScreenAdded',function(){ HS=0; toast(L('Ekranga qo‘shildi','Добавлено на экран')); if(S.v==='home') render(true) });
  }catch(e){} }
-function hsClick(d){ if(!d.hs) return false; try{ tg.addToHomeScreen() }catch(e){ toast(L('Bu telefonda ishlamaydi','Не поддерживается'),true) } return true }
+function hsClick(d){ if(!d.hs) return false; if(HSST==='unsupported'){ toast(L('Telegram’ni yangilang — bu versiyada ishlamaydi','Обновите Telegram — эта версия не поддерживает'),true); return true } try{ tg.addToHomeScreen() }catch(e){ toast(L('Bu telefonda ishlamaydi','Не поддерживается'),true) } return true }
 hsInit();
 
 
