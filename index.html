@@ -1178,7 +1178,7 @@ var HB=[
  {k:'us',m:10,d:1,n:0,bg:'linear-gradient(120deg,#5b3a12,#8a5a1c 60%,#b7832f)',fx:'spark',t:['Ustoz va murabbiylar kuni muborak!','С Днём учителя и наставника!'],s:['Bilim ulashganlarga rahmat','Спасибо тем, кто дарит знания']},
  {k:'ko',m:12,d:8,n:0,bg:'linear-gradient(120deg,#0f1c3f,#1e3a8a 60%,#2c4fb8)',fx:'shine',t:['Konstitutsiya kuni muborak!','С Днём Конституции!'],s:['Yurtimiz farovon bo‘lsin','Благополучия нашей стране']}];
 function hbNow(){ var t=Date.now()+5*36e5, y=new Date(t).getUTCFullYear();
- for(var i=0;i<HB.length;i++){ var h=HB[i]; for(var yy=y-1;yy<=y;yy++){ var a=Date.UTC(yy,h.m-1,h.d,9,30), b=Date.UTC(yy,h.m-1,h.d+h.n,23,50); if(t>=a&&t<b) return h } }
+ for(var i=0;i<HB.length;i++){ var h=HB[i]; for(var yy=y-1;yy<=y;yy++){ var a=Date.UTC(yy,h.m-1,h.d,0,10), b=Date.UTC(yy,h.m-1,h.d+h.n,23,50); if(t>=a&&t<b) return h } }
  return null }
 var HBI={
  ny:'<svg viewBox="-50 -58 100 112" class="hbn-ic"><polygon points="0,-46 18,-22 -18,-22" fill="#3fa36a"/><polygon points="0,-30 26,0 -26,0" fill="#36935e"/><polygon points="0,-12 34,22 -34,22" fill="#2f8553"/><rect x="-5" y="22" width="10" height="10" fill="#7a5236"/><circle class="hbn-tw" cx="-8" cy="-24" r="3" fill="#ff5a5a"/><circle class="hbn-tw d1" cx="8" cy="-8" r="3" fill="#ffd54f"/><circle class="hbn-tw d2" cx="-12" cy="6" r="3" fill="#64b5f6"/><circle class="hbn-tw" cx="14" cy="14" r="3" fill="#fff"/><circle class="hbn-tw d1" cx="-20" cy="16" r="3" fill="#ff5a5a"/><polygon class="hbn-st" points="0,-56 3,-49 10,-49 4.5,-44.5 6.5,-37.5 0,-41.5 -6.5,-37.5 -4.5,-44.5 -10,-49 -3,-49" fill="#ffd54f"/></svg>',
