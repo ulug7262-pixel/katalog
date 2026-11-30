@@ -1433,4 +1433,11 @@ load(); loadMe(); if(isStaff()){ refreshStaff(true); loadDone() }
  document.addEventListener('focusin',function(e){ if(isIn(e.target)) document.body.classList.add('kbd') });
  document.addEventListener('focusout',function(){ setTimeout(function(){ if(!isIn(document.activeElement)) document.body.classList.remove('kbd') },60) }) })();
 
+/* Tepadan pastga tortib yig'ish (minimize): faqat ekranning tepa qismidan boshlangan tortishda yoqiladi, ro'yxat ichida — yo'q */
+(function(){ if(!tg||!tg.enableVerticalSwipes||!tg.disableVerticalSwipes) return; var on=false, t=null, TOP=170;
+ function set(v){ if(v===on) return; on=v; try{ v?tg.enableVerticalSwipes():tg.disableVerticalSwipes() }catch(e){} }
+ document.addEventListener('touchstart',function(e){ clearTimeout(t); var y=e.touches&&e.touches[0]?e.touches[0].clientY:999; set(y<TOP&&!S.sheet&&!S.ok) },{passive:true,capture:true});
+ document.addEventListener('touchend',function(){ clearTimeout(t); t=setTimeout(function(){ set(false) },350) },{passive:true,capture:true});
+ document.addEventListener('touchcancel',function(){ clearTimeout(t); t=setTimeout(function(){ set(false) },350) },{passive:true,capture:true}) })();
+
 </script></body></html>
