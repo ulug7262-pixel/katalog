@@ -1283,8 +1283,10 @@ function dkRange(p){ var n=new Date(), y=n.getFullYear(), m=n.getMonth();
 function dkSheet(){ var A=S.dk; if(!A) return ''; var h;
  if(A.t==='akt'){ var r=dkRange(A.per);
   h='<h3>📄 '+L('Akt sverka','Акт сверки')+'</h3><div class="sm">'+esc(A.label)+'</div>'
-   +'<div class="lbl" style="margin-top:14px">'+L('Davr','Период')+'</div><div class="dkch">'+DK_PER.map(function(p){ return '<button data-dkper="'+p[0]+'" class="'+(A.per===p[0]?'on':'')+'">'+L(p[1],p[2])+'</button>' }).join('')+'</div>'
-   +'<div class="sm" style="margin-top:6px">'+(A.per==='all'?L('Boshidan · ','С начала · ')+dkD(r[1]):dkD(r[0])+' — '+dkD(r[1]))+'</div>'
+   +'<div class="lbl" style="margin-top:14px">'+L('Akt turi','Тип акта')+'</div><div class="dkch"><button data-dkmode="debt" class="'+(A.mode==='debt'?'on':'')+'">💰 '+L('Faqat qarz bo‘yicha','Только по долгу')+'</button><button data-dkmode="full" class="'+(A.mode!=='debt'?'on':'')+'">📚 '+L('To‘liq tarix','Полная история')+'</button></div>'
+   +(A.mode==='debt'?'<div class="sm" style="margin-top:6px">'+L('To‘lanmagan zakazlar + arxiv qarz, to‘lov sanalari bilan · ','Неоплаченные заказы + архивный долг, с датами оплат · ')+dkD(new Date())+L(' holatiga','')+'</div>'
+   :'<div class="lbl" style="margin-top:14px">'+L('Davr','Период')+'</div><div class="dkch">'+DK_PER.map(function(p){ return '<button data-dkper="'+p[0]+'" class="'+(A.per===p[0]?'on':'')+'">'+L(p[1],p[2])+'</button>' }).join('')+'</div>'
+   +'<div class="sm" style="margin-top:6px">'+(A.per==='all'?L('Boshidan · ','С начала · ')+dkD(r[1]):dkD(r[0])+' — '+dkD(r[1]))+'</div>')
    +'<div class="lbl" style="margin-top:14px">'+L('Til','Язык')+'</div><div class="dkch"><button data-dklang="ru" class="'+(A.lang==='ru'?'on':'')+'">Русский</button><button data-dklang="uz" class="'+(A.lang==='uz'?'on':'')+'">O‘zbekcha</button></div>'
    +(A.arc?'<div class="dkwarn">⚠️ '+L('Arxiv qarz aktda alohida qator bo‘lib, izoh bilan chiqadi: ','Архивный долг будет отдельной строкой со сноской: ')+fmt(A.arc)+'</div>':'')
    +'<button class="dktg" data-dktg="ph"><span>📷 '+L('Rasmlar bilan','С фото')+'<small>'+L('tayyor ish rasmi / belgi','фото работы / значок')+'</small></span><i class="'+(A.ph?'on':'')+'"></i></button>'
@@ -1312,14 +1314,14 @@ function dkSheet(){ var A=S.dk; if(!A) return ''; var h;
  return '<div class="sheet" data-close="1"><div class="qssh">'+h+'</div></div>' }
 function dkNoteText(lb,bal){ var d=new Date(), ds=('0'+d.getDate()).slice(-2)+'.'+('0'+(d.getMonth()+1)).slice(-2)+'.'+d.getFullYear(), sm=num(bal);
  return '🔔 Laser Point · eslatma\n\nAssalomu alaykum, '+lb+'!\n'+ds+' holatiga hisobingizda '+sm+' so‘m qarzdorlik mavjud.\nSavollar bo‘lsa, menejerimizga yozing. Hamkorligingiz uchun rahmat! 🤝\n\n———\n\nЗдравствуйте, '+lb+'!\nПо состоянию на '+ds+' за вами числится задолженность '+sm+' сум.\nЕсли есть вопросы, напишите нашему менеджеру. Спасибо за сотрудничество! 🤝' }
-function dkOpen(t,c){ S.dk={t:t,key:c.key,label:c.label,bal:c.bal,arc:c.arc||0,old:c.arc||0,v:c.arc?String(c.arc):'',per:'all',lang:'ru',ph:1,cl:0,tn:c.tn||(COD[c.key]&&COD[c.key].tn)||[],nl:(COD[c.key]&&COD[c.key].nl)||c.nl||''}; S.sheet='dk'; render(true);
+function dkOpen(t,c){ S.dk={t:t,key:c.key,label:c.label,bal:c.bal,arc:c.arc||0,old:c.arc||0,v:c.arc?String(c.arc):'',per:'all',mode:c.bal>0?'debt':'full',lang:'ru',ph:1,cl:0,tn:c.tn||(COD[c.key]&&COD[c.key].tn)||[],nl:(COD[c.key]&&COD[c.key].nl)||c.nl||''}; S.sheet='dk'; render(true);
  if(t==='arc') setTimeout(function(){ var el=$('dkarc'); if(el){ try{ el.focus() }catch(e){} } },80);
  if(t==='note'){ var k=c.key, cd=COD[k]; if(cd&&cd.tn&&c.bal>0){ S.dk.r={ok:true,text:dkNoteText(c.label,c.bal),to:cd.tn,n:cd.tn.length}; render(true); return }
   post({act:'dnote',k:k},function(r){ if(S.dk&&S.dk.key===k&&S.dk.t==='note'){ S.dk.r=r||{ok:false,msg:L('Aloqa xatosi','Ошибка связи')}; render(true) } },true) } }
 function dkAkt(){ var A=S.dk, r=dkRange(A.per), lbl=A.label; S.sheet=null; S.dk=null;
  S.ok={title:L('Akt tayyorlanmoqda…','Акт готовится…'),sub:esc(lbl)+'<br>'+L('PDF bot chatingizga keladi','PDF придёт в чат с ботом')}; render();
  setTimeout(function(){ if(S.ok&&S.ok.sub&&S.ok.sub.indexOf(esc(lbl))===0){ S.ok=null; render(true) } },2200);
- post({act:'akt',k:A.key,from:dkD(r[0]),to:dkD(r[1]),lang:A.lang,ph:A.ph?1:0,cl:A.cl&&A.tn&&A.tn.length?1:0},function(x){ if(x&&x.ok) toast(L('Akt № ','Акт № ')+x.no+L(' botga yuborildi',' отправлен в бот')+(x.n?L(' · mijozga: ',' · клиенту: ')+x.sent+'/'+x.n:''),0); else toast((x&&x.msg)||L('Akt yaratilmadi','Акт не создан'),true) },true) }
+ post({act:'akt',k:A.key,from:dkD(r[0]),to:dkD(r[1]),lang:A.lang,mode:A.mode,ph:A.ph?1:0,cl:A.cl&&A.tn&&A.tn.length?1:0},function(x){ if(x&&x.ok) toast(L('Akt № ','Акт № ')+x.no+L(' botga yuborildi',' отправлен в бот')+(x.n?L(' · mijozga: ',' · клиенту: ')+x.sent+'/'+x.n:''),0); else toast((x&&x.msg)||L('Akt yaratilmadi','Акт не создан'),true) },true) }
 function dkArcSave(amt){ var A=S.dk, k=A.key; S.sheet=null; S.dk=null;
  var fix=function(a){ if(SF.co&&SF.co.list) SF.co.list.forEach(function(it){ if(it.key===k){ it.bal=it.bal+(a-(it.arc||0)); it.arc=a } }); if(COD[k]){ COD[k].bal=COD[k].bal+(a-(COD[k].arc||0)); COD[k].debt=(COD[k].debt||0)+(a-(COD[k].arc||0)); COD[k].arc=a; lsSet('lp_cod',COD) } if(S.cod&&S.cod.key===k&&COD[k]) S.cod.r=COD[k] };
  var prev=A.old; fix(amt); S.ok={title:L('Arxiv qarz saqlandi','Архивный долг сохранён'),sub:esc(A.label)+' · '+fmt(amt)}; render();
@@ -1336,6 +1338,7 @@ function dkClick(d){
  if(d.dkarced!==undefined){ dkOpen('arc',dkCo('d')); return true }
  if(d.dktg){ S.dk[d.dktg]=S.dk[d.dktg]?0:1; render(true); return true }
  if(d.dkal!==undefined){ var it=SF.akl&&SF.akl.list?akRes0()[+d.dkal]:null; if(it) dkOpen('akt',it); return true }
+ if(d.dkmode){ S.dk.mode=d.dkmode; render(true); return true }
  if(d.dkper){ S.dk.per=d.dkper; render(true); return true }
  if(d.dklang){ S.dk.lang=d.dklang; render(true); return true }
  if(d.dkgo){ dkAkt(); return true }
