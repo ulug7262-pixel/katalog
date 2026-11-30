@@ -508,6 +508,7 @@ body.kbd .qsbar{display:none}
 .dkch{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.dkch button{height:38px;padding:0 14px;border-radius:19px;border:1.5px solid rgba(255,255,255,.14);background:var(--surface);color:var(--ink);font:600 14px var(--f-body)}.dkch button.on{border-color:var(--accent);background:rgba(61,240,47,.12)}
 .dkwarn{margin-top:12px;padding:9px 11px;border-radius:10px;background:rgba(253,230,138,.1);border:1px solid rgba(253,230,138,.3);color:#fde68a;font:500 13px var(--f-body)}
 .dkmsg{margin-top:12px;white-space:pre-wrap;text-align:left;background:var(--card,#18212B);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:10px 12px;max-height:38vh;overflow:auto;font:400 13.5px/1.45 var(--f-body)}
+.hsb{color:var(--accent)!important;box-shadow:inset 0 0 0 1.5px rgba(61,240,47,.55)}
 
 </style></head><body>
 <div id="app"><div class="scr"><div class="load"><span class="spin2"></span></div></div></div>
@@ -665,7 +666,7 @@ function homeLow(){ var st=isStaff(), h='';
 function vHome(){
  if(!DATA) return '<div class="scr"><div class="load"><span class="spin2"></span>'+L('Yuklanmoqda…','Загрузка…')+'</div></div>';
  var st=isStaff();
- var h='<div class="scr" style="padding-top:0"><div class="htop"><div class="row">'+logo3d()+'<div style="flex:1;min-width:0"><div class="hl">'+L('Xush kelibsiz','Добро пожаловать')+(USERNAME?',':'')+'</div><div class="hn">'+esc(USERNAME||'Laser Point')+'</div></div><button class="ib dk call" data-call="1" aria-label="'+L('Qo‘ng‘iroq','Позвонить')+'">'+ICON.phone+'</button><button class="ib dk tgb" data-tgo="https://t.me/laser_point_uz" aria-label="Telegram">'+ICON.tg+'</button><button class="ib dk igb" data-ext="https://www.instagram.com/laser_point.uz" aria-label="Instagram">'+ICON.ig+'</button>'+langBtn(1)+'</div></div><div class="hero2">';
+ var h='<div class="scr" style="padding-top:0"><div class="htop"><div class="row">'+logo3d()+'<div style="flex:1;min-width:0"><div class="hl">'+L('Xush kelibsiz','Добро пожаловать')+(USERNAME?',':'')+'</div><div class="hn">'+esc(USERNAME||'Laser Point')+'</div></div>'+hsBtn()+'<button class="ib dk call" data-call="1" aria-label="'+L('Qo‘ng‘iroq','Позвонить')+'">'+ICON.phone+'</button><button class="ib dk tgb" data-tgo="https://t.me/laser_point_uz" aria-label="Telegram">'+ICON.tg+'</button><button class="ib dk igb" data-ext="https://www.instagram.com/laser_point.uz" aria-label="Instagram">'+ICON.ig+'</button>'+langBtn(1)+'</div></div><div class="hero2">';
  h+=srch('q',S.q,L('Tovar qidirish','Поиск товара'),1,' style="margin-top:0"')+'</div>';
  h+='<div id="res">'+homeLow()+'</div>';
  return h+'</div>'+nav();
@@ -1334,6 +1335,17 @@ function dkClick(d){
 function dkInput(id,v,el){ if(id!=='dkarc'||!S.dk) return false;
  var dg=v.replace(/\D/g,'').replace(/^0+/,'').slice(0,11); S.dk.v=dg; var f=dg?num(+dg):''; if(el.value!==f){ el.value=f; try{ el.setSelectionRange(f.length,f.length) }catch(e){} } return true }
 
+/* ===== 📲 Bosh ekranga qo'shish (B varianti: tepada kichik ikonka). Telegram Bot API 8.0+ ===== */
+var HS=0;
+ICON.hs='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 8v6M9 11h6"/><path d="M11 18.5h2"/></svg>';
+function hsBtn(){ return HS?'<button class="ib dk hsb" data-hs="1" aria-label="'+L('Ekranga qo‘shish','На экран «Домой»')+'">'+ICON.hs+'</button>':'' }
+function hsInit(){ try{ if(!(tg&&tg.addToHomeScreen&&tg.checkHomeScreenStatus&&(!tg.isVersionAtLeast||tg.isVersionAtLeast('8.0')))) return;
+  tg.checkHomeScreenStatus(function(s){ var n=(s==='added'||s==='unsupported')?0:1; if(n!==HS){ HS=n; if(S.v==='home'&&!S.sheet&&!S.ok) render(true) } });
+  tg.onEvent('homeScreenAdded',function(){ HS=0; toast(L('Ekranga qo‘shildi','Добавлено на экран')); if(S.v==='home') render(true) });
+ }catch(e){} }
+function hsClick(d){ if(!d.hs) return false; try{ tg.addToHomeScreen() }catch(e){ toast(L('Bu telefonda ishlamaydi','Не поддерживается'),true) } return true }
+hsInit();
+
 
 /* ===== Ustki qatlamlar ===== */
 function okv(){ if(!S.ok) return ''; var c=S.ok.red?'#FF7154':'#2BD91F', o=S.ok, st=o._s?' still':''; if(!o._s) setTimeout(function(){ o._s=1 },1400);
@@ -1416,6 +1428,7 @@ document.addEventListener('click',function(e){
  if(kpClick(d)) return;
  if(preClick(d)) return;
  if(dkClick(d)) return;
+ if(hsClick(d)) return;
  if(qsClick(d)) return;
  if(d.p){ var x=DATA.products.filter(function(p){return String(p.id)===d.p})[0]; if(!x) return; S.prod=x; S.descOpen=false; S.from=S.v; lg('Tovar korildi',(x.name||'')+' ['+x.id+']'); go('prod'); return }
  if(d.pback){ go(S.from==='home'?'home':S.cat||S.q?'folder':'home'); return }
