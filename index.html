@@ -1657,9 +1657,8 @@ function cartConfirm(){
  var failed=[], k=0, fin=function(){ ORDN=Math.max(0,ORDN-1); try{ if(!ORDN&&!Q.length&&!QRUN) tg&&tg.disableClosingConfirmation&&tg.disableClosingConfirmation() }catch(e){}
    if(failed.length){ failed.forEach(function(f){ var p=cartProd(f); if(p) p.qty+=f.q; CART.push(f) }); cartSave(); if(st) CWHO=who; toast(L('Saqlanmadi: ','Не сохранено: ')+failed.map(function(f){return f.name}).join(', ')+' — '+L('savatda qoldi','остались в корзине'),1) }
    if(st) refreshStaff(true); else loadMe(); setTimeout(load,500); render(true) };
- var next=function(){ var it=items[k++]; if(!it){ fin(); return }
-  api({act:'ord',d:INIT(),id:it.id,q:it.q,g:it.g,n:n0+'_'+k,w:(who?who.text:''),wu:(who?who.uid||'':''),br:'',cg:cg,ci:k,cn:items.length},function(r){ if(!(r&&r.ok&&r.done)){ it.err=(r&&r.msg)||''; failed.push(it) } next() },true) };
- next() }
+ api({act:'ordc',d:INIT(),items:JSON.stringify(items.map(function(it){return {id:it.id,q:it.q,g:it.g}})),n:n0,w:(who?who.text:''),wu:(who?who.uid||'':''),cg:cg},function(r){
+  var R=(r&&r.res)||[]; items.forEach(function(it,i){ var x=R[i]; if(!(x&&x.ok)){ it.err=(x&&x.msg)||(r&&r.msg)||''; failed.push(it) } }); fin() },true) }
 function cartWho(){ S.o={x:{name:L('Savat','Корзина'),id:''},cartco:1,step:'who',c:{staff:true,rules:{}},pk:{mode:null},who:null}; S.v='order'; render(); if(isStaff()) loadUsers(function(){}) }
 
 /* ----- Panel: savat guruhi ----- */
