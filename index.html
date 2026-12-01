@@ -547,6 +547,8 @@ body.kbd .cartbar{display:none}
 .gl.gp .sq{width:46px;height:46px}.gl.gp .sq svg{width:22px;height:22px}
 .gtot{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--muted)}.gtot b{font:700 17px var(--f-head);color:var(--good)}
 
+.toast.bt{top:auto;bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+
 </style></head><body>
 <div id="app"><div class="scr"><div class="load"><span class="spin2"></span></div></div></div>
 <div id="pbar"></div><div id="zoom"></div>
@@ -1761,7 +1763,8 @@ function cxv(){
  return '' }
 function sheetv(){ if(S.sheet==='qs') return qsSheet(); if(S.sheet==='pre') return preSheet(); if(S.sheet==='dk') return dkSheet(); if(S.sheet!=='call') return '';
  return '<div class="sheet" data-close="1"><div><h3>'+L('Menejerga qo‘ng‘iroq','Позвонить менеджеру')+'</h3><div class="sm">'+L('Raqamni tanlang','Выберите номер')+'</div>'+[['+998 99 989 88 82','998999898882'],['+998 33 998 88 82','998339988882']].map(function(n){return '<button class="tel" style="width:100%;border:0" data-tel="'+n[1]+'"><span class="ti">'+ICON.phone+'</span><span style="flex:1;text-align:left"><b>'+n[0]+'</b><br><span class="sm">Laser Point · '+L('menejer','менеджер')+'</span></span><span class="go2">'+L('Qo‘ng‘iroq','Позвонить')+'</span></button>'}).join('')+'<button class="cancel" data-close="1">'+L('Bekor qilish','Отмена')+'</button></div></div>' }
-function toast(t,err){ S.toast=t; S.toastErr=err?1:0; var el=$('toast'); if(!el){ el=document.createElement('div'); el.id='toast'; document.body.appendChild(el) } el.className='toast'+(err?' err':''); el.innerHTML='<span style="color:'+(err?'#fff':'var(--accent)')+'">'+(err?'!':'✓')+'</span><span>'+esc(t)+'</span>'; el.style.display='flex'; clearTimeout(toast.t); toast.t=setTimeout(function(){ el.style.display='none' },err?4000:2400) }
+var FCS={id:'',t:0}; document.addEventListener('focusout',function(e){ var x=e.target; if(x&&x.tagName==='INPUT'&&x.id){ FCS={id:x.id,t:Date.now()} } },true);
+function toast(t,err){ S.toast=t; S.toastErr=err?1:0; var el=$('toast'); if(!el){ el=document.createElement('div'); el.id='toast'; document.body.appendChild(el) } el.className='toast'+(err?' err':'')+(S.v==='prod'?' bt':''); el.innerHTML='<span style="color:'+(err?'#fff':'var(--accent)')+'">'+(err?'!':'✓')+'</span><span>'+esc(t)+'</span>'; el.style.display='flex'; clearTimeout(toast.t); toast.t=setTimeout(function(){ el.style.display='none' },err?4000:2400) }
 
 /* ===== Chizish ===== */
 var VIEWS={kp:vKp,home:vHome,folder:vFolder,prod:vProd,order:vOrder,my:vMy,staff:vStaff,dflow:vDflow,cart:vCart,gflow:vGflow,edit:vEdit,svc:vSvc,co:vCo,codet:vCoDet,akl:vAkl,stats:vStats};
@@ -1828,7 +1831,7 @@ document.addEventListener('click',function(e){
  if(d.gohome!==undefined){ go('home'); return }
  if(d.cat){ S.cat=d.cat; S.q=''; S.catFix=1; go('folder'); return }
  if(d.home){ S.cat=null; S.q=''; S.catFix=0; go('home'); return }
- if(d.clr){ var inp=$(d.clr); if(inp){ inp.value=''; inp.dispatchEvent(new Event('input',{bubbles:true})); var n2=$(d.clr); if(n2) n2.focus() } return }
+ if(d.clr){ var inp=$(d.clr); if(inp){ var hadF=document.activeElement===inp||(FCS.id===d.clr&&Date.now()-FCS.t<600); inp.value=''; inp.dispatchEvent(new Event('input',{bubbles:true})); var n2=$(d.clr); if(n2){ if(hadF) n2.focus(); else n2.blur() } } return }
  if(d.call){ S.sheet='call'; render(true); return }
  if(d.tel){ callPhone(d.tel); if(S.sheet){ S.sheet=null; render(true) } return }
  if(d.tgo){ openTg(d.tgo); return }
