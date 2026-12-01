@@ -1667,7 +1667,7 @@ function cartWho(){ S.o={x:{name:L('Savat','Корзина'),id:''},cartco:1,ste
 function gList(cg){ var r=SF.list||{}; return (r.open||[]).filter(function(o){return o.cg===cg&&engKind(o)!=='book'}) }
 function gCard(os){
  var o0=os[0], tot=0; os.forEach(function(o){ tot+=Math.max((+o.full||+o.amount||0),0) });
- var h='<div class="oc gcard"><div class="tp2"><span style="flex:1;min-width:0"><span class="sm">№'+os.map(function(o){return esc(o.id)}).join(', ')+' · '+esc(o0.date)+'</span><br><b>'+L('Savat · ','Корзина · ')+os.length+L(' ta tovar',' тов.')+'</b></span><span class="ch gch">'+ICON.bag+'</span></div><div class="gls">';
+ var h='<div class="oc gcard"><div class="tp2"><span style="flex:1;min-width:0"><span class="sm">№'+esc(gNo(os))+' · '+esc(o0.date)+'</span><br><b>'+L('Savat · ','Корзина · ')+os.length+L(' ta tovar',' тов.')+'</b></span><span class="ch gch">'+ICON.bag+'</span></div><div class="gls">';
  os.forEach(function(o){ h+='<div class="gl">'+thumbHtml(o.pic||'','','')+'<span style="flex:1;min-width:0"><b>'+esc(o.name)+' · '+esc(o.qty)+L(' dona',' шт.')+'</b><span class="sm" style="white-space:nowrap">'+esc(engLbl(o.engr)||'—')+' · '+num(o.full||o.amount)+'</span></span>'+(o.ed?'<button class="sq s" aria-label="'+L('O‘zgartirish','Изменить')+'" data-sed="'+esc(o.id)+'">'+ICON.pen+'</button>':'')+'<button class="sq s r" aria-label="'+L('Bekor qilish','Отменить')+'" data-scx="'+esc(o.id)+'">'+ICON.x+'</button></div>' });
  h+='</div><div class="gtot"><span>'+L('Jami','Итого')+'</span><b>'+fmt(tot)+'</b></div>';
  var c=contactInfo(o0), ph=fmtPhone(c.tel||o0.phone);
@@ -1765,6 +1765,8 @@ function cartCollage(items,cg){ if(!items||items.length<2) return;
    var im=new Image(); im.onload=function(){ var k=Math.max(C/im.width,C/im.height), w=im.width*k, h=im.height*k; x.save(); x.beginPath(); x.rect(cx+2,cy+2,C-4,C-4); x.clip(); x.drawImage(im,cx+(C-w)/2,cy+(C-h)/2,w,h); x.restore(); lab(); done() };
    im.onerror=function(){ lab(); done() }; im.src=s });
  },true) }
+
+function gNo(os){ var b=String(os[0].id).split('/')[0]; return os.every(function(o){return String(o.id).split('/')[0]===b})?b:os.map(function(o){return o.id}).join(', ') }
 
 
 /* ===== Ustki qatlamlar ===== */
