@@ -1745,6 +1745,11 @@ function cartClick(d){
  if(d.gpm){ F.pay=d.gpm; render(true); return true }
  if(d.gfin){ gfFinish(); return true }
  return false }
+/* bot tugmasi: ?g=<savat> → savatni bitta qilib yopish ekrani */
+function cartBoot(){ var g=''; try{ g=new URLSearchParams(location.search).get('g')||'' }catch(e){} if(!g) return; var n=0;
+ var t=setInterval(function(){ n++; if(n>80){ clearInterval(t); return } if(!ME||!isStaff()||!INIT()) return; clearInterval(t);
+  sapi('sl',{},function(r){ if(r&&r.ok){ SF.list=r; lsSet('lp_sl',r) } var os=gList(g); if(os.length>=2) gfStart(g); else if(os.length===1) dfStart(os[0]); else { S.v='staff'; render(); toast(L('Bu savat allaqachon yopilgan','Эта корзина уже закрыта')) } },true) },400) }
+cartBoot();
 
 
 /* ===== Ustki qatlamlar ===== */
