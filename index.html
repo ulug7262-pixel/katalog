@@ -1685,9 +1685,11 @@ function gfSteps(){ var F=S.gf; return (F.os.some(function(o){return engKind(o)!
 function gfNeed(){ var F=S.gf; return F.os.filter(function(o){return engKind(o)==='yes'&&!F.ph[o.id]}).length }
 function gfAmt(o){ var F=S.gf, a=F.av[o.id]; if(a&&a.auto) return 0; if(a&&a.part) return Math.max(+a.part.rest||0,0); return Math.max((+o.full||+o.amount||0)-(+o.part||0),0) }
 function gfTot(){ var s=0; S.gf.os.forEach(function(o){ s+=gfAmt(o) }); return s }
-function gfAvans(){ var F=S.gf; if(F.avc) return; F.avc=1; F.avl=1; render(true); var i=0;
+function gfAvans(){ var F=S.gf; if(F.avc) return; F.avc=1; F.avl=1; render(true); var i=0, first=true;
  var next=function(){ var o=F.os[i++]; if(S.gf!==F) return; if(!o){ F.avl=0; if(F.os.every(function(x){return F.av[x.id]&&F.av[x.id].auto})){ F.pay='avans'; gfFinish(); return } render(true); return }
-  post({act:'sa',id:o.id,row:o.row},function(r){ if(r&&r.ok&&r.auto) F.av[o.id]={auto:1,left:r.auto.left}; else if(r&&r.ok&&r.part) F.av[o.id]={part:r.part}; next() },true) };
+  post({act:'sa',id:o.id,row:o.row},function(r){ if(r&&r.ok&&r.auto) F.av[o.id]={auto:1,left:r.auto.left}; else if(r&&r.ok&&r.part) F.av[o.id]={part:r.part};
+   if(first){ first=false; if(r&&r.ok&&!r.auto&&!r.part){ F.avl=0; render(true); return } }   // bitta mijoz: avans yo'q bo'lsa qolganlarini tekshirmaymiz
+   next() },true) };
  next() }
 function vGflow(){ var F=S.gf, L2=gfSteps(), i=L2.indexOf(F.step)+1;
  var title={photo:L('Ish rasmlari','Фото работ'),pay:L('Qanday to‘landi?','Как оплачено?'),check:L('Chek rasmlari','Фото чеков')}[F.step];
@@ -1710,17 +1712,15 @@ function vGflow(){ var F=S.gf, L2=gfSteps(), i=L2.indexOf(F.step)+1;
 function gfFiles(files){ var F=S.gf; if(!F) return; var fs=Array.prototype.slice.call(files||[]); if(!fs.length) return;
  if(F.step==='photo'){ var id=F.tgt; F.ch=null; F.tgt=null; if(!id) return; shrink(fs[0],function(u){ F.ph[id]=u; render(true) }); return }
  var go2=function(){ var f=fs.shift(); if(!f){ render(true); return } shrink(f,function(u){ F.checks.push(u); go2() }) }; go2() }
-function gfFinish(){ var F=S.gf, r=SF.list, payV={cash:'naxt',card:'karta',transfer:'perch',later:'dolg',avans:'avans'}[F.pay], t=new Date(), ds=('0'+t.getDate()).slice(-2)+'.'+('0'+(t.getMonth()+1)).slice(-2)+'.'+t.getFullYear();
+function gfFinish(){ var GS=[], GI=[], F=S.gf, r=SF.list, payV={cash:'naxt',card:'karta',transfer:'perch',later:'dolg',avans:'avans'}[F.pay], t=new Date(), ds=('0'+t.getDate()).slice(-2)+'.'+('0'+(t.getMonth()+1)).slice(-2)+'.'+t.getFullYear();
  F.os.forEach(function(o){ var k=engKind(o), ph=F.ph[o.id]||'', a=F.av[o.id]||{}, steps=[];
-  if(ph) steps.push({act:'sw',id:o.id,row:o.row,img:ph});
-  if(k==='no'||(k!=='yes'&&!ph)) steps.push({act:'se',id:o.id,row:o.row});
-  if(!a.auto&&F.pay!=='avans'){ steps.push({act:'sp',id:o.id,row:o.row,p:F.pay}); F.checks.forEach(function(u){ steps.push({act:'sk',id:o.id,row:o.row,img:u}) }) }
-  steps.push({act:'sd',id:o.id,row:o.row});
-  qpush({id:o.id,steps:steps,done:function(){ loadDone(true) }});
+  if(ph) GS.push({act:'sw',id:o.id,row:o.row,img:ph});
+  GI.push({id:o.id,row:o.row,se:(k==='no'||(k!=='yes'&&!ph))?1:0,p:(!a.auto&&F.pay!=='avans')?F.pay:''});
   SF.cl=SF.cl||{}; SF.cl[o.id]=Date.now(); dropLocal(o,'open');
   var later=F.pay==='later'&&!a.auto;
   if(later&&r){ var d=Object.assign({},o,{amount:o.full||o.amount,photo:ph}); r.debt.unshift(d); r.total=(r.total||0)+(+d.amount||0); lsSet('lp_sl',r) }
   if(!later&&DL&&DL.list) DL.list.unshift({id:o.id,row:o.row,name:o.name,qty:o.qty,engr:o.engr,date:ds,sum:o.full||o.amount,pay:a.auto?'avans':payV,pic:o.pic||'',wp:ph,cust:o.cust,phone:o.phone,company:o.company,fw:o.fw,tgu:o.tgu}) });
+ GS.push({act:'gclose',items:JSON.stringify(GI),checks:JSON.stringify(F.checks||[])}); qpush({id:F.os[0].id,steps:GS,done:function(){ loadDone(true) }});   // bitta so'rovda hammasi yopiladi
  S.gf=null; S.v='staff';
  var title=F.pay==='later'?L('Qarzga yozildi','Записано в долг'):L('Savat yopildi','Корзина закрыта'); S.ok={title:title,sub:F.os.length+L(' ta tovar',' тов.')+(F.pay&&PAYS[F.pay]&&F.pay!=='later'?' · '+L(PAYS[F.pay][0],PAYS[F.pay][1]):'')};
  render(); setTimeout(function(){ if(S.ok&&S.ok.title===title){ S.ok=null; render(true) } },1700) }
