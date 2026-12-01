@@ -518,6 +518,34 @@ body.kbd .qsbar{display:none}
 #app{z-index:1}
 body.bgfx{background:#05080b}body.bgfx #app{background:transparent}body.bgfx .scr{background:transparent}
 body.bgfx .folder,body.bgfx .stcard{background-color:rgba(24,33,43,.66);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+/* savat */
+.ctac{flex:none;height:54px;padding:0 14px;border-radius:15px;border:1.5px solid var(--accent);background:transparent;color:var(--accent);font:700 15px var(--f-head);display:flex;align-items:center;gap:7px}
+.ctac svg{width:20px;height:20px}
+.cartb{position:fixed;right:max(14px,env(safe-area-inset-right,0px));top:calc(14px + env(safe-area-inset-top,0px));z-index:8;width:44px;height:44px;border-radius:22px;background:rgba(15,21,28,.8);border:1px solid rgba(255,255,255,.15);display:grid;place-items:center;color:var(--ink)}
+.cartb svg{width:22px;height:22px}
+.cartb i{position:absolute;top:-4px;right:-4px;min-width:19px;height:19px;padding:0 4px;border-radius:10px;background:var(--accent);color:var(--accent-ink);font:700 11px var(--f-head);font-style:normal;display:grid;place-items:center}
+.cartbar{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:6;height:52px;padding:0 14px;border-radius:15px;border:1.5px solid var(--accent);background:var(--accent-soft);color:var(--ink);display:flex;align-items:center;gap:10px;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.cartbar b{font:700 15px var(--f-head)}.cartbar>b{color:var(--accent)}
+.cartbar .cbi{display:grid;place-items:center;color:var(--accent)}.cartbar .cbi svg{width:22px;height:22px}
+.scr:has(.qsbar)~.cartbar{bottom:calc(146px + env(safe-area-inset-bottom,0px))}
+body.kbd .cartbar{display:none}
+.cit{margin-top:10px}.cit .csum{color:var(--good);font:700 15px var(--f-head)}
+.cst{display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;gap:10px;align-self:stretch}
+.cx1{width:30px;height:30px;border:0;background:transparent;color:var(--sale);display:grid;place-items:center}
+.stp2{display:flex;align-items:center;gap:2px;background:var(--bg);border-radius:11px;border:1px solid var(--line)}
+.stp2 button{width:36px;height:36px;border:0;background:transparent;color:var(--ink);font:700 20px var(--f-head)}
+.stp2 b{min-width:26px;text-align:center;font:700 15px var(--f-head)}
+.cadd2{width:100%;margin-top:10px;height:48px;border-radius:14px;border:1.5px dashed var(--line);background:transparent;color:var(--muted);font-weight:600}
+.gcard .gch{background:var(--book);color:#2B1D00;display:grid;place-items:center;padding:4px 8px}.gcard .gch svg{width:16px;height:16px}
+.gls{display:flex;flex-direction:column}
+.gl{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.gl:last-child{border-bottom:0}
+.gl .th,.gl .th img{width:44px;height:44px;border-radius:10px}
+.gl b{display:block;font:600 14.5px var(--f-body)}.gl .sm{display:block}
+.gl .sq{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;flex:none;color:var(--ink)}
+.gl .sq.r{border-color:#F2B8AA}.gl .sq svg{width:17px;height:17px}
+.gl .sq.need{border-color:var(--sale);color:var(--sale)}
+.gl.gp .sq{width:46px;height:46px}.gl.gp .sq svg{width:22px;height:22px}
+.gtot{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--muted)}.gtot b{font:700 17px var(--f-head);color:var(--good)}
 
 </style></head><body>
 <div id="app"><div class="scr"><div class="load"><span class="spin2"></span></div></div></div>
@@ -679,7 +707,7 @@ function vHome(){
  var h='<div class="scr" style="padding-top:0"><div class="htop"><div class="row">'+logo3d()+'<div style="flex:1;min-width:0"><div class="hl">'+L('Xush kelibsiz','Добро пожаловать')+(USERNAME?',':'')+'</div><div class="hn">'+esc(USERNAME||'Laser Point')+'</div></div>'+hsBtn()+'<button class="ib dk call" data-call="1" aria-label="'+L('Qo‘ng‘iroq','Позвонить')+'">'+ICON.phone+'</button><button class="ib dk tgb" data-tgo="https://t.me/laser_point_uz" aria-label="Telegram">'+ICON.tg+'</button><button class="ib dk igb" data-ext="https://www.instagram.com/laser_point.uz" aria-label="Instagram">'+ICON.ig+'</button>'+langBtn(1)+'</div></div><div class="hero2">';
  h+=srch('q',S.q,L('Tovar qidirish','Поиск товара'),1,' style="margin-top:0"')+'</div>';
  h+='<div id="res">'+homeLow()+'</div>';
- return h+'</div>'+nav();
+ return h+'</div>'+cartBar()+nav();
 }
 function folderItems(){ var q=S.q.trim().toLowerCase(), qn=qsN(); if(qn) return qsItems(qn); return vis().filter(function(x){return q?(x.name+' '+x.id).toLowerCase().indexOf(q)>=0:inFolder(x,S.cat)}) }
 function folderRes(){ var list=folderItems(), qn=qsN(); if(qn) return qsRes(list,qn); return list.length?'<div class="grid" style="margin-top:12px">'+list.map(card).join('')+'</div>':'<div class="empty">'+L('Hech narsa topilmadi','Ничего не найдено')+'</div>' }
@@ -687,17 +715,17 @@ function vFolder(){
  var fo=folderList().filter(function(f){return f.id===S.cat})[0], q=S.q.trim();
  var h='<div class="scr"><div class="row tstk"><button class="back" data-home="1" aria-label="'+L('Orqaga','Назад')+'">'+ICON.back+'</button><div style="flex:1;min-width:0"><h1>'+esc(q?L('Qidiruv','Поиск'):(fo?fo.name:L('Barcha tovarlar','Все товары')))+'</h1><div class="sm" id="fcnt">'+folderItems().length+L(' ta tovar',' товаров')+'</div></div>'+langBtn()+'</div>';
  h+=srch('q',S.q,L('Tovar qidirish','Поиск товара'))+'<div id="res">'+folderRes()+'</div>';
- return h+'</div>'+nav();
+ return h+'</div>'+cartBar()+nav();
 }
 /* tovar sahifasi */
 function vidHtml(x){ return '<div class="vph" data-pv="https://drive.google.com/file/d/'+esc(x.video)+'/preview"'+(x.photos[0]?' style="background-image:url(\''+esc(x.photos[0])+'\')"':'')+'><span class="play"></span></div>' }
 function vProd(){ var x=S.prod, out=x.qty<=0, low=x.qty>0&&x.qty<=5, pc=discPct(x);
  var sl=(x.photos||[]).map(function(u){return {t:'img',u:u}}); if(x.video) sl.push({t:'vid'}); S.slides=sl;
- var h='<div class="scr" style="padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))"><div class="gal">'+(sl.length?'<div class="track" id="track">'+sl.map(function(s,i){return '<div class="slide" data-zi="'+i+'">'+(s.t==='img'?'<span class="bg" style="background-image:url(\''+esc(s.u)+'\')"></span><img src="'+esc(s.u)+'" alt="">':vidHtml(x)+'<span class="vtag">VIDEO</span>')+'</div>'}).join('')+'</div>':'<div class="slide">'+ICON.cup(90)+'</div>')+(sl.length>1?'<span class="gcnt" id="gcnt">1/'+sl.length+'</span><div class="dots" id="gdots">'+sl.map(function(_,i){return '<i class="'+(i?'':'on')+'"></i>'}).join('')+'</div>':'')+'<button class="back" data-pback="1" aria-label="'+L('Orqaga','Назад')+'">'+ICON.back+'</button></div>';
+ var h='<div class="scr" style="padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))"><div class="gal">'+(sl.length?'<div class="track" id="track">'+sl.map(function(s,i){return '<div class="slide" data-zi="'+i+'">'+(s.t==='img'?'<span class="bg" style="background-image:url(\''+esc(s.u)+'\')"></span><img src="'+esc(s.u)+'" alt="">':vidHtml(x)+'<span class="vtag">VIDEO</span>')+'</div>'}).join('')+'</div>':'<div class="slide">'+ICON.cup(90)+'</div>')+(sl.length>1?'<span class="gcnt" id="gcnt">1/'+sl.length+'</span><div class="dots" id="gdots">'+sl.map(function(_,i){return '<i class="'+(i?'':'on')+'"></i>'}).join('')+'</div>':'')+'<button class="back" data-pback="1" aria-label="'+L('Orqaga','Назад')+'">'+ICON.back+'</button>'+cartBtn()+'</div>';
  h+='<div style="margin-top:14px;display:flex;gap:6px;flex-wrap:wrap">'+(out?'<span class="bd out" style="position:static">'+L('Tugagan','Нет в наличии')+'</span>':'<span class="bd '+(low?'low':'ok')+'" style="position:static">'+(low?L('Kam qoldi: ','Мало: '):L('Omborda: ','На складе: '))+x.qty+'</span>')+(pc?'<span class="bd sale" style="position:static">−'+pc+'%</span>':'')+(x.isNew?'<span class="bd nw" style="position:static">'+L('Yangi','Новинка')+'</span>':'')+'</div><h1 style="font-size:23px;margin-top:8px">'+esc(x.name)+'</h1>';
  h+=pp(x,true)+(x.min>1?'<div class="note">'+L('Minimal buyurtma: ','Мин. заказ: ')+x.min+L(' ta',' шт.')+'</div>':'');
  if(x.desc) h+='<div class="desc">'+esc(x.desc)+'</div>';
- h+='</div><div class="foot">'+(out?'<button class="cta" disabled>'+L('Tugagan','Нет в наличии')+'</button>':'<button class="cta" data-order="1">'+L('Buyurtma berish','Заказать')+'</button>')+'</div>';
+ h+='</div><div class="foot">'+(out?'<button class="cta" disabled>'+L('Tugagan','Нет в наличии')+'</button>':'<button class="ctac" data-cadd0="1">'+ICON.bag+L('Savatga','В корзину')+'</button><button class="cta" data-order="1">'+L('Buyurtma berish','Заказать')+'</button>')+'</div>';
  return h }
 function playIn(box,idx){ Array.prototype.forEach.call(box.querySelectorAll('.vph'),function(v){ var p=v.parentNode, mine=p&&+p.dataset.zi===idx, f=v.querySelector('iframe'); if(mine&&!f){ f=document.createElement('iframe'); f.src=v.dataset.pv; f.allow='autoplay; fullscreen'; f.setAttribute('allowfullscreen',''); v.appendChild(f) } else if(!mine&&f){ v.removeChild(f) } }) }
 function trackIdx(tr){ return Math.round(tr.scrollLeft/Math.max(tr.clientWidth,1)) }
@@ -718,7 +746,7 @@ function hdr(title,sub,step,tot,back){
  var h='<div class="tstk"><div class="row" style="gap:10px"><button class="back" data-'+(back||'ob')+'="1" aria-label="'+L('Orqaga','Назад')+'">'+ICON.back+'</button><span style="flex:1;min-width:0"><b style="display:block;font:700 18px var(--f-head)">'+title+'</b>'+(sub?'<span class="sm">'+sub+'</span>':'')+'</span>'+(tot?'<span class="stp">'+step+'/'+tot+'</span>':'')+'</div>';
  if(tot) h+='<div class="pbar"><i style="width:'+Math.round(step/tot*100)+'%"></i></div>';
  return h+'</div>' }
-function oSteps(){ var o=S.o, st=o.c&&o.c.staff; return (st?['who']:[]).concat(['qty']).concat(o.who&&o.who.brak?[]:['type']).concat(['sum']) }
+function oSteps(){ var o=S.o, st=o.c&&o.c.staff; if(o.cart) return ['qty','type']; return (st?['who']:[]).concat(['qty']).concat(o.who&&o.who.brak?[]:['type']).concat(['sum']) }
 function oHdr(title){ var o=S.o, L2=oSteps(), i=L2.indexOf(o.step)+1; return hdr(title,esc(o.x.name)+(o.c?' · '+L('omborda ','на складе ')+o.c.ostatok+L(' ta',' шт.'):''),i,L2.length) }
 function priceOf(g){ var x=S.o.x; return g==='yes'?(x.priceE||x.price):(x.price||x.priceE) }
 function tLabel(g){ return {yes:L('Gravirovka bilan','С гравировкой'),no:L('Gravirovkasiz','Без гравировки'),book:L('Bron · 48 soat','Бронь · 48 часов')}[g]||'—' }
@@ -741,16 +769,16 @@ function vOrder(){ var o=S.o;
   return '<div class="scr nonav">'+oHdr(L('Nechta kerak?','Сколько нужно?'))+whoChip()+'<div class="qrow"><label class="qbox'+(er?' bad':'')+'" id="qbx"><input id="qn" class="qin2" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" placeholder="0" value="'+esc(o.qty)+'"><span class="qu">'+L('dona','шт.')+'</span></label></div><div class="qmsg'+(er?' bad':'')+'" id="qmsg">'+(er||L('Sonini yozing','Введите количество')+(o.c.min>1?' · '+L('minimal ','мин. ')+o.c.min:''))+'</div><button class="cta cta3" id="qnext" data-ostep="'+(o.who&&o.who.brak?'sum':'type')+'" '+(n>0&&!er?'':'disabled')+' style="margin-top:14px">'+L('Keyingi →','Далее →')+'</button></div>' }
  if(o.step==='type'){ var n2=parseInt(o.qty,10)||0;
   var h2='<div class="scr nonav">'+oHdr(L('Qaysi tur?','Какой вариант?'))+whoChip()+'<div class="sm" style="margin:12px 2px 0">'+n2+L(' dona uchun · birini tanlang',' шт. · выберите вариант')+'</div><div class="tcards">';
-  ['yes','no','book'].forEach(function(g){ var u=priceOf(g); h2+='<button class="tcard'+(o.g===g?' on':'')+'" data-og="'+g+'"><span class="tic">'+(g==='yes'?ICON.pen:g==='no'?ICON.cup(14):ICON.clock)+'</span><span style="flex:1;text-align:left"><b>'+tLabel(g).replace(' · 48 soat','').replace(' · 48 часов','')+'</b><span class="sm">'+(g==='book'?L('Tovar 48 soat ushlab turiladi','Товар держим 48 часов'):fmt(u)+' / '+L('dona','шт.'))+'</span></span><span class="tsum">'+(g!=='book'?num(u*n2):'')+'</span></button>' });
-  return h2+'</div>'+(o.g?'<button class="cta cta3 nxt" data-ostep="sum">'+L('Keyingi →','Далее →')+'</button>':'')+'</div>' }
+  (o.cart?['yes','no']:['yes','no','book']).forEach(function(g){ var u=priceOf(g); h2+='<button class="tcard'+(o.g===g?' on':'')+'" data-og="'+g+'"><span class="tic">'+(g==='yes'?ICON.pen:g==='no'?ICON.cup(14):ICON.clock)+'</span><span style="flex:1;text-align:left"><b>'+tLabel(g).replace(' · 48 soat','').replace(' · 48 часов','')+'</b><span class="sm">'+(g==='book'?L('Tovar 48 soat ushlab turiladi','Товар держим 48 часов'):fmt(u)+' / '+L('dona','шт.'))+'</span></span><span class="tsum">'+(g!=='book'?num(u*n2):'')+'</span></button>' });
+  return h2+'</div>'+(o.g?(o.cart?'<button class="cta cta3 nxt" data-cadd="1">'+L('Savatga qo‘shish','Добавить в корзину')+'</button>':'<button class="cta cta3 nxt" data-ostep="sum">'+L('Keyingi →','Далее →')+'</button>'):'')+'</div>' }
  // sum
  var n3=parseInt(o.qty,10)||0, br=o.who&&o.who.brak, g3=br?'no':o.g, u3=priceOf(g3);
  var h3='<div class="scr nonav">'+oHdr(L('Tekshiring','Проверьте'))+'<div class="rcpt">'+(o.c.staff&&o.who?'<button class="rr" data-ostep="who"><span>'+L('Kim uchun','Для кого')+'</span><b'+(br?' style="color:var(--sale)"':'')+'>'+esc(br?L('Brak','Брак'):o.who.nm)+'</b><em>›</em></button>':'')+'<div class="rr"><span>'+L('Tovar','Товар')+'</span><b>'+esc(o.x.name)+'</b></div><button class="rr" data-ostep="qty"><span>'+L('Soni','Кол-во')+'</span><b>'+n3+L(' dona',' шт.')+'</b><em>›</em></button>'+(br?'':'<button class="rr" data-ostep="type"><span>'+L('Turi','Вариант')+'</span><b>'+tLabel(g3)+'</b><em>›</em></button>')+(br?'<div class="rr tot"><span>'+L('Tan narxda hisoblanadi','Считается по себестоимости')+'</span><b style="color:var(--sale)">—</b></div>':g3!=='book'?'<div class="rr tot"><span>'+L('Jami','Итого')+'</span><b>'+fmt(n3*u3)+'</b></div>':'')+'</div>';
  if(o.err) h3+='<div class="msg err">'+esc(o.err)+'</div>';
  h3+='<button class="cta cta3" style="margin-top:14px'+(br?';background:var(--sale);color:#fff':'')+'" data-oconf="1">'+(br?L('Brakni tasdiqlash · ','Подтвердить брак · ')+n3+L(' ta',' шт.'):g3==='book'?L('Bron qilish · ','Забронировать · ')+n3+L(' ta',' шт.'):L('Tasdiqlash · ','Подтвердить · ')+fmt(n3*u3))+'</button>';
  return h3+'</div>' }
-function orderStart(x){
- S.o={x:x,step:'load',qty:'',g:null,who:null,nonce:String(Date.now())+Math.random().toString(36).slice(2,8)}; S.v='order';
+function orderStart(x,cart){
+ S.o={x:x,cart:cart?1:0,step:'load',qty:'',g:null,who:null,nonce:String(Date.now())+Math.random().toString(36).slice(2,8)}; S.v='order';
  if(!INIT()){ S.o.step='err'; S.o.err=L('Buyurtma berish uchun botda bir marta ro‘yxatdan o‘ting.','Чтобы заказать, зарегистрируйтесь в боте.'); S.o.bot=1; render(); return }
  // oldingi tekshiruv saqlangan bo'lsa — darrov keyingi qadam, server orqada tekshiradi
  var kc=lsGet('lp_chk'), quick=!!(kc&&kc.ok);
@@ -764,8 +792,9 @@ function orderStart(x){
 }
 function orderGot(c){ var o=S.o;
  if(!c||!c.ok){ if(c&&c.code==='reg'&&c.fields&&c.fields.length){ o.step='reg'; o.reg=c; render(); return } o.step='err'; o.err=(c&&(c.code==='reg'||c.code==='admin'||c.code==='auth'))?L('Buyurtma berish uchun botda bir marta ro‘yxatdan o‘ting.','Чтобы заказать, один раз зарегистрируйтесь в боте.'):((c&&c.msg)||L('Aloqa xatosi','Ошибка связи')); o.bot=c&&(c.code==='reg'||c.code==='admin'||c.code==='auth'); render(); return }
- o.c=c; o.step=c.staff?'who':'qty'; o.pk={mode:null}; render() }
+ o.c=c; o.step=(c.staff&&!o.cart)?'who':'qty'; o.pk={mode:null}; render() }
 function orderBack(){ var o=S.o;
+ if(o.cartco){ if(o.pk&&o.pk.mode){ o.pk.mode=null; render(); return } S.o=null; S.v='cart'; render(); return }
  if(o.step==='who'&&o.pk&&o.pk.mode){ o.pk.mode=null; render(); return }
  var L2=oSteps(), i=L2.indexOf(o.step);
  if(i>0&&o.step!=='err'&&o.step!=='reg'&&o.step!=='load'){ o.step=L2[i-1]; o.err=''; if(o.step==='who') o.pk={mode:null}; render(); return }
@@ -804,7 +833,7 @@ function picker(){ var ctx=pkCtx(), P=ctx.pk||(ctx.pk={mode:null}), svc=S.v==='s
  if(!P.mode){
   h+='<button class="pchoice" data-pm="free"><span class="pci">'+ICON.pen+'</span><span style="flex:1;text-align:left"><b>'+L('Erkin yozish','Ввести вручную')+'</b><span class="sm">'+L('Mijoz ro‘yxatda yo‘q — ismi yoki telefonini yozasiz','Клиента нет в списке — впишите имя или телефон')+'</span></span><span class="chev">›</span></button>';
   h+='<button class="pchoice" data-pm="list"><span class="pci">'+ICON.user+'</span><span style="flex:1;text-align:left"><b>'+L('Ro‘yxatdagi mijozlar','Клиенты из списка')+'</b><span class="sm">'+L('ko‘p buyurtma beruvchilar tepada','частые заказчики сверху')+'</span></span><span class="chev">›</span></button>';
-  if(!svc) h+='<button class="pchoice" data-pm="brak" style="border-color:rgba(255,113,84,.45)"><span class="pci" style="background:var(--sale-soft);color:var(--sale)">'+ICON.x+'</span><span style="flex:1;text-align:left"><b style="color:var(--sale)">'+L('Brak','Брак')+'</b><span class="sm">'+L('Shikastlangan tovar · to‘lov so‘ralmaydi','Испорченный товар · без оплаты')+'</span></span><span class="chev">›</span></button>';
+  if(ctx.cartco){} else if(!svc) h+='<button class="pchoice" data-pm="brak" style="border-color:rgba(255,113,84,.45)"><span class="pci" style="background:var(--sale-soft);color:var(--sale)">'+ICON.x+'</span><span style="flex:1;text-align:left"><b style="color:var(--sale)">'+L('Brak','Брак')+'</b><span class="sm">'+L('Shikastlangan tovar · to‘lov so‘ralmaydi','Испорченный товар · без оплаты')+'</span></span><span class="chev">›</span></button>';
   else h+='<button class="sec2" data-pm="skip">'+L('O‘tkazib yuborish','Пропустить')+'</button>';
   return h+'</div>' }
  if(P.mode==='free'){
@@ -813,7 +842,7 @@ function picker(){ var ctx=pkCtx(), P=ctx.pk||(ctx.pk={mode:null}), svc=S.v==='s
   return h+'<button class="cta" id="fwok" style="width:100%;margin-top:14px;height:52px" data-fwok="1" '+((P.fw||'').trim()?'':'disabled')+'>✓ '+L('Tayyor','Готово')+'</button></div>' }
  h+=srch('cq',P.cq,L('Qidirish: ism, kompaniya, telefon','Поиск: имя, компания, телефон'))+'<div id="res">'+pickerRes()+'</div>';
  return h+'</div>' }
-function pickDone(w){ var ctx=pkCtx(); ctx.who=w; ctx.pk={mode:null}; if(S.v==='svc'){ ctx.step='sum' } else { ctx.step='qty' } render() }
+function pickDone(w){ var ctx=pkCtx(); if(ctx.cartco){ CWHO=w; S.o=null; S.v='cart'; render(); return } ctx.who=w; ctx.pk={mode:null}; if(S.v==='svc'){ ctx.step='sum' } else { ctx.step='qty' } render() }
 function fwDone(){ var P=pkCtx().pk, v=(P.fw||'').trim(); if(!v) return; var ph=(v.match(/\+?\d[\d\s-]{6,}\d/)||[''])[0].trim(), nm=v.replace(ph,'').trim()||ph; pickDone({text:v,uid:'',nm:nm,sub:ph||L('qo‘lda yozilgan','вписан вручную'),manual:1}) }
 /* ===== Xizmat buyurtmasi ===== */
 function vSvc(){ var s=S.sv;
@@ -908,6 +937,7 @@ function staffRes(){
   h+='<button class="crumb" data-dmo="">'+ICON.back+'<span>'+S.dy+'</span><b>'+monN(+S.dmo)+'</b><em>'+Ls.length+L(' ta',' шт.')+'</em></button>';
  }
  if(!Ls.length) return h+'<div class="empty">'+L('Bu yerda hozircha hech narsa yo‘q','Здесь пока пусто')+'</div>';
+ if(tab==='open') return h+gGroup(Ls.slice(0,400)).map(function(e){return e.g?gCard(e.g):sCard(e.o,tab)}).join('');
  return h+Ls.slice(0,400).map(function(o){return sCard(o,tab)}).join('') }
 function vStaff(){
  if(!isStaff()) { S.v='home'; return vHome() }
@@ -1588,6 +1618,136 @@ function motif(T){var m=CF.m,i;
  BG.raf=requestAnimationFrame(f) }
 
 
+/* ===== Savat (bir nechta tovar — bitta buyurtma) ===== */
+var CART=lsGet('lp_cart')||[], CWHO=null;
+function cartSave(){ lsSet('lp_cart',CART) }
+function cartProd(it){ return DATA&&DATA.products?DATA.products.filter(function(p){return String(p.id)===String(it.id)})[0]:null }
+function cartU(it){ var p=cartProd(it); if(!p) return it.u||0; return it.g==='yes'?(p.priceE||p.price):(p.price||p.priceE) }
+function cartSum(){ var s=0; CART.forEach(function(it){ s+=cartU(it)*it.q }); return s }
+function cartBtn(){ return CART.length?'<button class="cartb" data-cart="1" aria-label="'+L('Savat','Корзина')+'">'+ICON.bag+'<i>'+CART.length+'</i></button>':'' }
+function cartBar(){ if(!CART.length||S.ok) return ''; return '<button class="cartbar" data-cart="1"><span class="cbi">'+ICON.bag+'</span><span style="flex:1;text-align:left"><b>'+L('Savat','Корзина')+' · '+CART.length+L(' ta tovar',' тов.')+'</b></span><b>'+num(cartSum())+' ›</b></button>' }
+function cartAdd(){ var o=S.o, n=parseInt(o.qty,10)||0; if(!(n>0)||!o.g) return;
+ var ex=CART.filter(function(it){return String(it.id)===String(o.x.id)&&it.g===o.g})[0];
+ if(ex){ ex.q=Math.min(ex.q+n,Number(o.x.qty)||ex.q+n) } else CART.push({id:String(o.x.id),name:o.x.name,q:n,g:o.g,u:priceOf(o.g)});
+ cartSave(); try{ tg&&tg.HapticFeedback&&tg.HapticFeedback.notificationOccurred('success') }catch(e){}
+ var nm=o.x.name; S.o=null; S.v='prod'; render(); toast(L('Savatga qo‘shildi: ','Добавлено в корзину: ')+nm+' · '+n+L(' dona',' шт.')) }
+function cartOpen(){ S.cfrom=(S.v==='cart'||S.v==='order')?(S.cfrom||'home'):S.v; S.cerr=''; go('cart') }
+function vCart(){
+ var st=isStaff(), h='<div class="scr nonav">'+hdr(L('Savat','Корзина'),CART.length+L(' ta tovar',' тов.'),0,0,'cartx');
+ if(!CART.length) return h+'<div class="empty" style="padding:60px 10px">'+L('Savat bo‘sh','Корзина пуста')+'</div><button class="cta cta3" data-go="home">'+L('Katalogga o‘tish','В каталог')+'</button></div>';
+ CART.forEach(function(it,i){ var p=cartProd(it), pic=p&&p.photos&&p.photos[0]||'', left=p?Number(p.qty)||0:0, bad=p?it.q>left:false;
+  h+='<div class="oc cit"><div class="tp2">'+thumbHtml(pic,'','')+'<span style="flex:1;min-width:0"><b>'+esc(it.name)+'</b><br><span class="sm">'+tLabel(it.g)+'</span><br><b class="csum">'+fmt(cartU(it)*it.q)+'</b>'+(bad?'<span class="sm" style="display:block;color:var(--sale)">'+L('Omborda faqat ','На складе только ')+left+'</span>':'')+'</span><span class="cst"><button class="cx1" data-cdel="'+i+'" aria-label="✕">'+ICON.x+'</button><span class="stp2"><button data-cq="'+i+':-1">−</button><b>'+it.q+'</b><button data-cq="'+i+':1">+</button></span></span></div></div>' });
+ h+='<button class="cadd2" data-go="home">＋ '+L('Yana tovar qo‘shish','Добавить ещё товар')+'</button>';
+ h+='<div class="rcpt" style="margin-top:12px">'+(st?'<button class="rr" data-cwho="1"><span>'+L('Kim uchun','Для кого')+'</span><b'+(CWHO?'':' style="color:var(--sale)"')+'>'+esc(CWHO?CWHO.nm:L('Tanlang','Выберите'))+'</b><em>›</em></button>':'')+'<div class="rr tot"><span>'+L('Jami','Итого')+'</span><b>'+fmt(cartSum())+'</b></div></div>';
+ if(S.cerr) h+='<div class="msg err">'+esc(S.cerr)+'</div>';
+ h+='<button class="cta cta3" style="margin-top:14px" data-cconf="1" '+(st&&!CWHO?'disabled':'')+'>'+L('Buyurtma berish · ','Заказать · ')+fmt(cartSum())+'</button><button class="sec2" data-cclr="1">'+L('Savatni tozalash','Очистить корзину')+'</button>';
+ return h+'</div>' }
+function cartConfirm(){
+ if(!CART.length) return; var st=isStaff();
+ if(!INIT()){ S.cerr=L('Buyurtma berish uchun botda bir marta ro‘yxatdan o‘ting.','Чтобы заказать, зарегистрируйтесь в боте.'); render(true); return }
+ for(var i=0;i<CART.length;i++){ var p=cartProd(CART[i]); if(p&&CART[i].q>(Number(p.qty)||0)){ S.cerr=CART[i].name+': '+L('omborda faqat ','на складе только ')+(Number(p.qty)||0); render(true); return } }
+ if(st&&!CWHO){ return } if(!st) wAsk();
+ var items=CART.slice(), who=CWHO, sum=cartSum(), cg='S'+Date.now().toString(36), n0=String(Date.now())+Math.random().toString(36).slice(2,6);
+ CART=[]; cartSave(); CWHO=null; S.cerr='';
+ try{ tg&&tg.HapticFeedback&&tg.HapticFeedback.notificationOccurred('success') }catch(e){}
+ items.forEach(function(it){ var p=cartProd(it); if(p) p.qty=Math.max(0,p.qty-it.q) });
+ var title=L('Buyurtma qabul qilindi','Заказ принят'); S.ok={title:title,sub:items.length+L(' ta tovar · ',' тов. · ')+fmt(sum)}; S.v='home'; render();
+ setTimeout(function(){ if(S.ok&&S.ok.title===title) S.ok=null; render() },1500);
+ ORDN++; try{ tg&&tg.enableClosingConfirmation&&tg.enableClosingConfirmation() }catch(e){}
+ var failed=[], k=0, fin=function(){ ORDN=Math.max(0,ORDN-1); try{ if(!ORDN&&!Q.length&&!QRUN) tg&&tg.disableClosingConfirmation&&tg.disableClosingConfirmation() }catch(e){}
+   if(failed.length){ failed.forEach(function(f){ var p=cartProd(f); if(p) p.qty+=f.q; CART.push(f) }); cartSave(); if(st) CWHO=who; toast(L('Saqlanmadi: ','Не сохранено: ')+failed.map(function(f){return f.name}).join(', ')+' — '+L('savatda qoldi','остались в корзине'),1) }
+   if(st) refreshStaff(true); else loadMe(); setTimeout(load,500); render(true) };
+ var next=function(){ var it=items[k++]; if(!it){ fin(); return }
+  api({act:'ord',d:INIT(),id:it.id,q:it.q,g:it.g,n:n0+'_'+k,w:(who?who.text:''),wu:(who?who.uid||'':''),br:'',cg:cg,ci:k,cn:items.length},function(r){ if(!(r&&r.ok&&r.done)){ it.err=(r&&r.msg)||''; failed.push(it) } next() },true) };
+ next() }
+function cartWho(){ S.o={x:{name:L('Savat','Корзина'),id:''},cartco:1,step:'who',c:{staff:true,rules:{}},pk:{mode:null},who:null}; S.v='order'; render(); if(isStaff()) loadUsers(function(){}) }
+
+/* ----- Panel: savat guruhi ----- */
+function gList(cg){ var r=SF.list||{}; return (r.open||[]).filter(function(o){return o.cg===cg&&engKind(o)!=='book'}) }
+function gCard(os){
+ var o0=os[0], tot=0; os.forEach(function(o){ tot+=Math.max((+o.full||+o.amount||0),0) });
+ var h='<div class="oc gcard"><div class="tp2"><span style="flex:1;min-width:0"><span class="sm">№'+os.map(function(o){return esc(o.id)}).join(', ')+' · '+esc(o0.date)+'</span><br><b>'+L('Savat · ','Корзина · ')+os.length+L(' ta tovar',' тов.')+'</b></span><span class="ch gch">'+ICON.bag+'</span></div><div class="gls">';
+ os.forEach(function(o){ h+='<div class="gl">'+thumbHtml(o.pic||'','','')+'<span style="flex:1;min-width:0"><b>'+esc(o.name)+' · '+esc(o.qty)+L(' dona',' шт.')+'</b><span class="sm" style="white-space:nowrap">'+esc(engLbl(o.engr)||'—')+' · '+num(o.full||o.amount)+'</span></span>'+(o.ed?'<button class="sq s" aria-label="'+L('O‘zgartirish','Изменить')+'" data-sed="'+esc(o.id)+'">'+ICON.pen+'</button>':'')+'<button class="sq s r" aria-label="'+L('Bekor qilish','Отменить')+'" data-scx="'+esc(o.id)+'">'+ICON.x+'</button></div>' });
+ h+='</div><div class="gtot"><span>'+L('Jami','Итого')+'</span><b>'+fmt(tot)+'</b></div>';
+ var c=contactInfo(o0), ph=fmtPhone(c.tel||o0.phone);
+ h+='<div class="cl2"><span style="flex:1;min-width:0"><b>'+esc(o0.cust||'—')+(o0.company&&String(o0.cust||'').indexOf(o0.company)<0?' · '+esc(o0.company):'')+'</b>'+(c.tel?'<button class="sm phl" data-tel="'+esc(c.tel)+'">'+esc(ph)+'</button>':'')+'</span>'+(c.tg?'<button class="cbtn tg" data-tgo="'+esc(c.tg)+'" aria-label="Telegram">'+ICON.tg+'</button>':'')+(c.tel?'<button class="cbtn ph" data-tel="'+esc(c.tel)+'" aria-label="'+L('Qo‘ng‘iroq','Позвонить')+'">'+ICON.phone+'</button>':'')+'</div>';
+ return h+'<div class="acts"><button class="go" data-gdone="'+esc(o0.cg)+'">'+L('Hammasini yopish','Закрыть все')+'</button></div></div>' }
+function gGroup(Ls){ var seen={}, cnt={}, out=[]; Ls.forEach(function(o){ if(o.cg&&engKind(o)!=='book') cnt[o.cg]=(cnt[o.cg]||0)+1 });
+ Ls.forEach(function(o){ if(o.cg&&cnt[o.cg]>1&&engKind(o)!=='book'){ if(seen[o.cg]) return; seen[o.cg]=1; out.push({g:Ls.filter(function(x){return x.cg===o.cg&&engKind(x)!=='book'})}) } else out.push({o:o}) });
+ return out }
+
+/* ----- Savatni bittada yopish ----- */
+function gfStart(cg){ var os=gList(cg); if(os.length<2){ if(os[0]) dfStart(os[0]); return }
+ var need=os.some(function(o){return engKind(o)!=='no'});
+ S.gf={cg:cg,os:os,step:need?'photo':'pay',ph:{},pay:null,checks:[],av:{},avl:0,avc:0,tgt:null,ch:null}; S.v='gflow'; render(); if(!need) gfAvans() }
+function gfSteps(){ var F=S.gf; return (F.os.some(function(o){return engKind(o)!=='no'})?['photo']:[]).concat(['pay']).concat(F.pay==='card'?['check']:[]) }
+function gfNeed(){ var F=S.gf; return F.os.filter(function(o){return engKind(o)==='yes'&&!F.ph[o.id]}).length }
+function gfAmt(o){ var F=S.gf, a=F.av[o.id]; if(a&&a.auto) return 0; if(a&&a.part) return Math.max(+a.part.rest||0,0); return Math.max((+o.full||+o.amount||0)-(+o.part||0),0) }
+function gfTot(){ var s=0; S.gf.os.forEach(function(o){ s+=gfAmt(o) }); return s }
+function gfAvans(){ var F=S.gf; if(F.avc) return; F.avc=1; F.avl=1; render(true); var i=0;
+ var next=function(){ var o=F.os[i++]; if(S.gf!==F) return; if(!o){ F.avl=0; if(F.os.every(function(x){return F.av[x.id]&&F.av[x.id].auto})){ F.pay='avans'; gfFinish(); return } render(true); return }
+  post({act:'sa',id:o.id,row:o.row},function(r){ if(r&&r.ok&&r.auto) F.av[o.id]={auto:1,left:r.auto.left}; else if(r&&r.ok&&r.part) F.av[o.id]={part:r.part}; next() },true) };
+ next() }
+function vGflow(){ var F=S.gf, L2=gfSteps(), i=L2.indexOf(F.step)+1;
+ var title={photo:L('Ish rasmlari','Фото работ'),pay:L('Qanday to‘landi?','Как оплачено?'),check:L('Chek rasmlari','Фото чеков')}[F.step];
+ var h='<div class="scr dfl nonav">'+hdr(title,L('Savat · ','Корзина · ')+F.os.length+L(' ta tovar',' тов.'),i,L2.length,'gfb')+'<div class="dmid">';
+ if(F.step==='photo'){
+  h+='<div class="gls" style="width:100%">'+F.os.map(function(o){ var k=engKind(o), u=F.ph[o.id];
+   return '<div class="gl gp">'+(u?'<span class="th"><img src="'+u+'" alt=""></span>':thumbHtml(o.pic||'','',''))+'<span style="flex:1;min-width:0"><b>'+esc(o.name)+' · '+esc(o.qty)+L(' dona',' шт.')+'</b><span class="sm">'+esc(engLbl(o.engr)||'—')+(k==='no'?' · '+L('rasm shart emas','фото не нужно'):u?' · <span style="color:var(--good)">'+L('rasm qo‘shildi','фото добавлено')+'</span>':k==='yes'?' · <span style="color:var(--sale)">'+L('rasm kerak','нужно фото')+'</span>':' · '+L('rasm ixtiyoriy','фото по желанию'))+'</span></span>'+(k==='no'?'':'<button class="sq'+(u?'':' need')+'" data-gph="'+esc(o.id)+'" aria-label="'+L('Rasm','Фото')+'">'+ICON.cam+'</button>')+'</div>' }).join('')+'</div></div>';
+  h+='<button class="cta cta3" data-gfn="pay" '+(gfNeed()?'disabled':'')+'>'+(gfNeed()?L('Yana ','Ещё ')+gfNeed()+L(' ta rasm kerak',' фото'):L('Keyingi →','Далее →'))+'</button>' }
+ else if(F.step==='check'){
+  h+='<div class="sm" style="text-align:center">'+L('Bir nechta chek qo‘shish mumkin','Можно добавить несколько чеков')+'</div><div class="chks">'+F.checks.map(function(u,k){return '<div class="ck"><img src="'+u+'" alt=""><span>'+(k+1)+'</span><button data-gckx="'+k+'" aria-label="✕">✕</button></div>'}).join('')+'<button class="ckadd" data-gpk="cam">'+ICON.cam+L('Kamera','Камера')+'</button><button class="ckadd" data-gpk="gal">'+ICON.gal+L('Galereya','Галерея')+'</button></div></div>';
+  h+='<button class="cta cta3" data-gfin="1" '+(F.checks.length?'':'disabled')+'>✓ '+L('Hammasini yopish','Закрыть все')+(F.checks.length?' ('+F.checks.length+')':'')+'</button>' }
+ else {
+  if(F.avl){ h+='<div class="load" style="min-height:200px"><span class="spin2"></span></div></div>' }
+  else { var avs=0; F.os.forEach(function(o){ var a=F.av[o.id]; if(a&&a.auto) avs+=Math.max((+o.full||+o.amount||0)-(+o.part||0),0); else if(a&&a.part) avs+=(+a.part.av||0) });
+   h+='<div class="sum0">'+num(gfTot())+' <i>'+L('so‘m','сум')+'</i></div><div class="sm" style="margin:-6px 0 12px">'+F.os.length+L(' ta tovar — to‘lov turi hammasiga bitta',' тов. — один способ оплаты на все')+'</div>'+(avs?'<div class="avbox"><div><span>'+L('💚 Avansdan','💚 С аванса')+'</span><b class="g">− '+num(avs)+'</b></div></div>':'')+'<div class="paylist">'+['cash','card','transfer','later'].map(function(k){var P=PAYS[k];return '<button data-gpm="'+k+'" class="'+(F.pay===k?'on':'')+(k==='later'?' dbt':'')+'"><span class="pgi">'+ICON[P[2]]+'</span><span style="flex:1;text-align:left"><b>'+L(P[0],P[1])+'</b><span class="sm">'+(k==='card'?L('Keyin chek rasmi so‘raladi','Потом фото чека'):k==='later'?L('Keyinroq to‘laydi','Оплатит позже'):k==='cash'?L('Naqd pul','Наличными'):L('Bank orqali','Через банк'))+'</span></span><span class="rdo"></span></button>'}).join('')+'</div></div>';
+   if(F.pay) h+=F.pay==='card'?'<button class="cta cta3" data-gfn="check">'+L('Keyingi →','Далее →')+'</button>':'<button class="cta cta3" data-gfin="1">✓ '+L('Hammasini yopish','Закрыть все')+'</button>' }
+ }
+ if(F.ch) h+='<div class="sheet c" data-gchx="1"><div class="chooser"><b>'+L('Ish rasmi','Фото работы')+'</b><button data-gsrc="cam"><span class="pgi">'+ICON.cam+'</span>'+L('Kamerada olish','Снять камерой')+'</button><button data-gsrc="gal"><span class="pgi">'+ICON.gal+'</span>'+L('Galereyadan tanlash','Выбрать из галереи')+'</button><button class="cx" data-gchx="1">'+L('Bekor qilish','Отмена')+'</button></div></div>';
+ return h+'</div>' }
+function gfFiles(files){ var F=S.gf; if(!F) return; var fs=Array.prototype.slice.call(files||[]); if(!fs.length) return;
+ if(F.step==='photo'){ var id=F.tgt; F.ch=null; F.tgt=null; if(!id) return; shrink(fs[0],function(u){ F.ph[id]=u; render(true) }); return }
+ var go2=function(){ var f=fs.shift(); if(!f){ render(true); return } shrink(f,function(u){ F.checks.push(u); go2() }) }; go2() }
+function gfFinish(){ var F=S.gf, r=SF.list, payV={cash:'naxt',card:'karta',transfer:'perch',later:'dolg',avans:'avans'}[F.pay], t=new Date(), ds=('0'+t.getDate()).slice(-2)+'.'+('0'+(t.getMonth()+1)).slice(-2)+'.'+t.getFullYear();
+ F.os.forEach(function(o){ var k=engKind(o), ph=F.ph[o.id]||'', a=F.av[o.id]||{}, steps=[];
+  if(ph) steps.push({act:'sw',id:o.id,row:o.row,img:ph});
+  if(k==='no'||(k!=='yes'&&!ph)) steps.push({act:'se',id:o.id,row:o.row});
+  if(!a.auto&&F.pay!=='avans'){ steps.push({act:'sp',id:o.id,row:o.row,p:F.pay}); F.checks.forEach(function(u){ steps.push({act:'sk',id:o.id,row:o.row,img:u}) }) }
+  steps.push({act:'sd',id:o.id,row:o.row});
+  qpush({id:o.id,steps:steps,done:function(){ loadDone(true) }});
+  SF.cl=SF.cl||{}; SF.cl[o.id]=Date.now(); dropLocal(o,'open');
+  var later=F.pay==='later'&&!a.auto;
+  if(later&&r){ var d=Object.assign({},o,{amount:o.full||o.amount,photo:ph}); r.debt.unshift(d); r.total=(r.total||0)+(+d.amount||0); lsSet('lp_sl',r) }
+  if(!later&&DL&&DL.list) DL.list.unshift({id:o.id,row:o.row,name:o.name,qty:o.qty,engr:o.engr,date:ds,sum:o.full||o.amount,pay:a.auto?'avans':payV,pic:o.pic||'',wp:ph,cust:o.cust,phone:o.phone,company:o.company,fw:o.fw,tgu:o.tgu}) });
+ S.gf=null; S.v='staff';
+ var title=F.pay==='later'?L('Qarzga yozildi','Записано в долг'):L('Savat yopildi','Корзина закрыта'); S.ok={title:title,sub:F.os.length+L(' ta tovar',' тов.')+(F.pay&&PAYS[F.pay]&&F.pay!=='later'?' · '+L(PAYS[F.pay][0],PAYS[F.pay][1]):'')};
+ render(); setTimeout(function(){ if(S.ok&&S.ok.title===title){ S.ok=null; render(true) } },1700) }
+
+function cartClick(d){
+ if(d.cart){ cartOpen(); return true }
+ if(d.cartx){ go(S.cfrom&&S.cfrom!=='cart'?(S.cfrom==='prod'&&!S.prod?'home':S.cfrom):'home'); return true }
+ if(d.cadd0){ orderStart(S.prod,1); return true }
+ if(d.cadd){ cartAdd(); return true }
+ if(d.cdel!==undefined){ CART.splice(+d.cdel,1); cartSave(); S.cerr=''; render(true); return true }
+ if(d.cq){ var a=d.cq.split(':'), it=CART[+a[0]]; if(!it) return true; var p=cartProd(it), mx=p?Number(p.qty)||0:99999, q=it.q+(+a[1]); if(q<1) return true; if(q>mx){ toast(L('Omborda faqat ','На складе только ')+mx,1); return true } it.q=q; cartSave(); S.cerr=''; render(true); return true }
+ if(d.cclr){ CART=[]; cartSave(); CWHO=null; render(); return true }
+ if(d.cwho){ cartWho(); return true }
+ if(d.cconf){ cartConfirm(); return true }
+ if(d.gdone){ gfStart(d.gdone); return true }
+ var F=S.gf; if(!F) return false;
+ if(d.gfb){ if(F.step==='check'){ F.step='pay' } else if(F.step==='pay'&&gfSteps()[0]==='photo'){ F.step='photo' } else { S.gf=null; S.v='staff' } render(true); return true }
+ if(d.gph){ F.tgt=d.gph; F.ch=1; render(true); return true }
+ if(d.gsrc){ var fi=$(d.gsrc==='cam'?'fcam':'fgal'); fi.value=''; fi.click(); return true }
+ if(d.gchx){ F.ch=null; F.tgt=null; render(true); return true }
+ if(d.gpk){ var fi2=$(d.gpk==='cam'?'fcam':'fgalm'); fi2.value=''; fi2.click(); return true }
+ if(d.gckx!==undefined){ F.checks.splice(+d.gckx,1); render(true); return true }
+ if(d.gfn){ F.step=d.gfn; render(); if(d.gfn==='pay') gfAvans(); return true }
+ if(d.gpm){ F.pay=d.gpm; render(true); return true }
+ if(d.gfin){ gfFinish(); return true }
+ return false }
+
+
 /* ===== Ustki qatlamlar ===== */
 function okv(){ if(!S.ok) return ''; var c=S.ok.red?'#FF7154':'#2BD91F', o=S.ok, st=o._s?' still':''; if(!o._s) setTimeout(function(){ o._s=1 },1400);
  return '<div class="okv'+st+'"><svg width="120" height="120" viewBox="0 0 120 120"><circle class="okc" cx="60" cy="60" r="52" fill="none" stroke="'+c+'" stroke-width="6" stroke-linecap="round"/><path class="okp" d="M38 62l15 15 30-32" fill="none" stroke="'+c+'" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg><b>'+S.ok.title+'</b><span>'+(S.ok.sub||'')+'</span>'+(S.ok.ready?'<div style="width:100%;max-width:340px;display:flex;flex-direction:column;gap:10px;margin-top:10px">'+(S.ok.wait?'<button class="cta" style="height:54px;background:#2AABEE;color:#fff;opacity:.6" disabled><span class="spin2" style="display:inline-block;width:16px;height:16px;vertical-align:-3px;border-top-color:#fff"></span> '+L('Saqlanmoqda…','Сохраняется…')+'</button>':S.ok.link?'<button class="cta" style="height:54px;background:#2AABEE;color:#fff" data-ready="1">✈ '+L('Mijozga yozish: buyurtma tayyor','Написать клиенту: заказ готов')+'</button>':'<div class="sm" style="text-align:center">'+L('Mijozning username yoki raqami yo‘q — xabar yuborib bo‘lmaydi','Нет username или номера клиента')+'</div>')+'<button class="sec2" style="margin-top:0" data-okx="1">'+(S.ok.link?L('Keyinroq','Позже'):L('Yopish','Закрыть'))+'</button></div>':'')+(S.ok.qs?'<div style="width:100%;max-width:340px;display:flex;flex-direction:column;gap:10px;margin-top:14px">'+(S.ok.qs==='me'?'<button class="cta" style="height:54px;min-height:54px;flex:none;background:#2AABEE;color:#fff" data-okbot="1">✈ '+L('Bot chatini ochish','Открыть чат с ботом')+'</button>':'')+'<button class="sec2" style="margin-top:0" data-okx="1">'+L('Yopish','Закрыть')+'</button></div>':'')+(S.ok.share?'<div class="sm" style="white-space:pre-wrap;text-align:left;background:var(--card,#18212B);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:10px 12px;margin-top:12px;width:100%;max-width:340px;box-sizing:border-box;max-height:34vh;overflow:auto">'+esc(S.ok.share)+'</div><div style="width:100%;max-width:340px;display:flex;flex-direction:column;gap:10px;margin-top:10px">'+(S.ok.pk?(S.ok.psent?'<div class="sm" style="text-align:center;color:var(--accent)">✓ '+esc(S.ok.psent)+'</div>':S.ok.ptn?'<button class="cta" style="height:54px;min-height:54px;flex:none" data-paybot="1"'+(S.ok.pbusy?' disabled':'')+'>'+(S.ok.pbusy?'<span class="spin2" style="display:inline-block;width:16px;height:16px;vertical-align:-3px"></span> ':'✅ ')+L('Bot orqali yuborish ('+S.ok.ptn+' kishiga)','Отправить через бот ('+S.ok.ptn+' чел.)')+'</button>':''):'')+'<button class="cta" style="height:54px;min-height:54px;flex:none;background:#2AABEE;color:#fff" data-share="1">✈ '+(S.ok.pk?L('O‘zim yuboraman','Отправлю сам'):L('Yuborish','Отправить'))+'</button><button class="sec2" style="margin-top:0" data-okx="1">'+L('Yopish','Закрыть')+'</button></div>':'')+'</div>' }
@@ -1600,7 +1760,7 @@ function sheetv(){ if(S.sheet==='qs') return qsSheet(); if(S.sheet==='pre') retu
 function toast(t,err){ S.toast=t; S.toastErr=err?1:0; var el=$('toast'); if(!el){ el=document.createElement('div'); el.id='toast'; document.body.appendChild(el) } el.className='toast'+(err?' err':''); el.innerHTML='<span style="color:'+(err?'#fff':'var(--accent)')+'">'+(err?'!':'✓')+'</span><span>'+esc(t)+'</span>'; el.style.display='flex'; clearTimeout(toast.t); toast.t=setTimeout(function(){ el.style.display='none' },err?4000:2400) }
 
 /* ===== Chizish ===== */
-var VIEWS={kp:vKp,home:vHome,folder:vFolder,prod:vProd,order:vOrder,my:vMy,staff:vStaff,dflow:vDflow,edit:vEdit,svc:vSvc,co:vCo,codet:vCoDet,akl:vAkl,stats:vStats};
+var VIEWS={kp:vKp,home:vHome,folder:vFolder,prod:vProd,order:vOrder,my:vMy,staff:vStaff,dflow:vDflow,cart:vCart,gflow:vGflow,edit:vEdit,svc:vSvc,co:vCo,codet:vCoDet,akl:vAkl,stats:vStats};
 function render(keep){ var sc=document.querySelector('#app .scr'), y=keep&&sc?sc.scrollTop:0, ae=document.activeElement, keepId=ae&&ae.tagName==='INPUT'&&ae.type!=='file'&&ae.id?ae.id:'';
  if(!VIEWS[S.v]) S.v='home';
  var pool=imgPool($('app'));
@@ -1672,6 +1832,7 @@ document.addEventListener('click',function(e){
  if(kpClick(d)) return;
  if(preClick(d)) return;
  if(dkClick(d)) return;
+ if(cartClick(d)) return;
  if(d.paybot){ var O=S.ok; if(!O||O.pbusy) return; O.pbusy=1; render(true); post({act:'dpaid',k:O.pk,text:O.share},function(r){ O.pbusy=0; if(r&&r.ok){ O.psent=L('Bot orqali yuborildi: ','Отправлено через бот: ')+r.sent+'/'+r.n } else toast((r&&r.msg)||L('Yuborilmadi','Не отправлено'),true); if(S.ok===O) render(true) },true); return }
  if(hsClick(d)) return;
  if(qsClick(d)) return;
@@ -1684,7 +1845,7 @@ document.addEventListener('click',function(e){
  if(d.ob){ orderBack(); return }
  if(d.botgo){ try{ var url='https://t.me/'+((DATA&&DATA.bot)||'laserpointzakazbot')+'?start='+encodeURIComponent(S.o.x.id); openTg(url) }catch(x){} return }
  if(d.regok){ wAsk(); var o=S.o, r=o.reg, vals={}, ok=true; r.fields.forEach(function(f,i){ var v=($('rf'+i).value||'').trim(); if(!v) ok=false; vals[f.k]=v }); if(!ok){ o.err=r.bad||L('Hammasini to‘ldiring','Заполните все поля'); render(true); return }
-  api({act:'reg',d:INIT(),id:o.x.id,f:JSON.stringify(vals)},function(z){ if(z&&z.ok){ orderStart(o.x) } else { o.err=(z&&z.msg)||L('Aloqa xatosi','Ошибка связи'); render(true) } }); return }
+  api({act:'reg',d:INIT(),id:o.x.id,f:JSON.stringify(vals)},function(z){ if(z&&z.ok){ orderStart(o.x,o.cart) } else { o.err=(z&&z.msg)||L('Aloqa xatosi','Ошибка связи'); render(true) } }); return }
  if(d.ostep){ S.o.step=d.ostep; S.o.err=''; if(d.ostep==='who') S.o.pk={mode:null}; render(); return }
  if(d.og){ S.o.g=d.og; render(true); var nb=document.querySelector('.nxt'); if(nb) nb.scrollIntoView({block:'nearest',behavior:'smooth'}); return }
  if(d.oconf){ orderConfirm(); return }
@@ -1738,7 +1899,7 @@ document.addEventListener('click',function(e){
  if(d.stm!==undefined){ ST.m=null; render(); return }
 });
 $('zoom').addEventListener('click',function(e){ if(e.target.classList.contains('zs')||e.target===$('zoom')) zoomClose() });
-['fcam','fgal','fgalm'].forEach(function(id){ $(id).addEventListener('change',function(){ dfFiles(this.files) }) });
+['fcam','fgal','fgalm'].forEach(function(id){ $(id).addEventListener('change',function(){ if(S.gf&&S.v==='gflow') gfFiles(this.files); else dfFiles(this.files) }) });
 
 /* ===== Yuklash ===== */
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
