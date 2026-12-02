@@ -1849,6 +1849,7 @@ function vUsnAdd(){
  } else {
   h+='<div class="ulbl">'+L('Narx — gravirovka bilan','Цена — с гравировкой')+'</div><input class="uinp" id="un_pE" inputmode="numeric" value="'+esc(String(u.pE||''))+'">';
   h+='<div class="ulbl">'+L('Narx — gravirovkasiz','Цена — без гравировки')+'</div><input class="uinp" id="un_p" inputmode="numeric" value="'+esc(String(u.p||''))+'">';
+  h+='<div class="ulbl">'+L('Soni (qoldiq)','Количество (остаток)')+'</div><input class="uinp" id="un_qty" inputmode="numeric" value="'+esc(String(u.qty||''))+'" placeholder="0">';
  }
  h+='</div>';
  h+='<div class="ubar"><button class="usave" data-usnsave>'+L('Saqlash','Сохранить')+'</button></div>';
@@ -1909,7 +1910,8 @@ function usnSubmit(){
   if(!(u.code&&String(u.code).trim())){ uAlert(L('Kodni kiriting','Введите код')); return; }
   post({act:'usnadd',name:u.name,code:u.code,cat:u.cat,desc:u.desc||'',tannarx:u.tannarx||0,p1:u.p1||0,p10:u.p10||0,p50:u.p50||0,p100:u.p100||'',imgs:JSON.stringify(u.imgs||[])},done);
  } else {
-  post({act:'lpadd',name:u.name,cat:u.cat,desc:u.desc||'',tannarx:u.tannarx||0,pE:u.pE||0,p:u.p||0,imgs:JSON.stringify(u.imgs||[])},done);
+  var nn=function(x){return Number(String(x||'').replace(/\s/g,''))||0}; if(!(nn(u.pE)||nn(u.p))){ uAlert(L('Narxni kiriting','Введите цену')); return; }
+  post({act:'lpadd',name:u.name,cat:u.cat,desc:u.desc||'',tannarx:u.tannarx||0,pE:u.pE||0,p:u.p||0,qty:u.qty||0,imgs:JSON.stringify(u.imgs||[])},done);
  }
 }
 function go(v){ S.v=v; S.cx=null; S.sheet=null; render() }
