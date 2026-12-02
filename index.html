@@ -1799,11 +1799,11 @@ function gQHint(x,n){ if(n>0){ var u=gTier(x,n); return u?gTierName(x,n)+' · '+
  return [['1',x.p1],['10+',x.p10],['50+',x.p50]].filter(function(r){return r[1]>0}).map(function(r){return r[0]+': '+num(r[1])}).join(' · ')||L('Sonini yozing','Введите количество') }
 function giftHome(){ var cs=((GIFTS&&GIFTS.cats)||[]).filter(function(c){return c.n>0}); if(!cs.length) return '';
  return '<div class="lbl">🎁 LP gift <span class="sm" style="font-weight:500">· '+L('biznes sovg‘alar','бизнес-подарки')+'</span></div><div class="folders">'+cs.map(function(c){return '<button class="folder" data-gcat="'+esc(c.name)+'"><span class="fic gfic">'+gIco(c.ic)+'</span><span><b>'+esc(c.name)+'</b><span class="n">'+c.n+L(' ta tovar',' товаров')+'</span></span></button>'}).join('')+'</div>' }
-function gCard(x){ var m=gMin(x), pc=(x.photos||[]).length;
+function giftCard(x){ var m=gMin(x), pc=(x.photos||[]).length;
  return '<button class="card" data-gip="'+esc(x.id)+'"><span class="ph">'+(x.photos&&x.photos[0]?'<img loading="lazy" src="'+esc(x.photos[0])+'" alt="">':ICON.cup(40))+'<span class="bd gtag">LP gift</span>'+(pc>1?'<span class="mc">▣ '+pc+'</span>':'')+'</span><span class="in"><span class="nm">'+esc(x.name)+'</span>'+(m?'<span class="gfrom">'+L(num(m)+'<i> so‘mdan</i>','<i>от </i>'+num(m)+'<i> сум</i>')+'</span>':'')+'<span class="stk">'+L('Soni — menejer orqali','Кол-во — через менеджера')+'</span></span></button>' }
 function vGfolder(){ var L1=gItems(S.gcat);
  var h='<div class="scr"><div class="row tstk"><button class="back" data-home="1" aria-label="'+L('Orqaga','Назад')+'">'+ICON.back+'</button><div style="flex:1;min-width:0"><h1>'+esc(S.gcat||'LP gift')+'</h1><div class="sm">LP gift · '+L1.length+L(' ta tovar',' товаров')+'</div></div>'+langBtn()+'</div>';
- h+=L1.length?'<div class="grid" style="margin-top:12px">'+L1.map(gCard).join('')+'</div>':'<div class="empty">'+L('Hozircha tovar yo‘q','Пока нет товаров')+'</div>';
+ h+=L1.length?'<div class="grid" style="margin-top:12px">'+L1.map(giftCard).join('')+'</div>':'<div class="empty">'+L('Hozircha tovar yo‘q','Пока нет товаров')+'</div>';
  return h+'</div>'+nav() }
 function vGprod(){ var x=S.gprod, st=isStaff(), code=st&&GCODES?GCODES[x.id]:'';
  var sl=(x.photos||[]).map(function(u){return {t:'img',u:u}}); S.slides=sl;
