@@ -1902,7 +1902,7 @@ function usnSubmit(){
  if(!(u.name&&String(u.name).trim())){ uAlert(L('Tovar nomini kiriting','Введите название')); return; }
  if(!u.cat){ uAlert(L('Kategoriyani tanlang','Выберите категорию')); return; }
  var done=function(r){
-  if(r&&r.ok){ S.usn=null; S.usnCatOpen=false; try{if(tg&&tg.HapticFeedback)tg.HapticFeedback.notificationOccurred('success')}catch(x){} uAlert(L('Qo‘shildi ✓','Добавлено ✓')); go('home'); }
+  if(r&&r.ok){ S.usn=null; S.usnCatOpen=false; try{if(tg&&tg.HapticFeedback)tg.HapticFeedback.notificationOccurred('success')}catch(x){} uAlert(r.msg||L('Qo‘shildi ✓','Добавлено ✓')); go('home'); }
   else { uAlert((r&&r.msg)||L('Xatolik','Ошибка')); }
  };
  if(u.sk==='gift'){
