@@ -549,7 +549,7 @@ body.kbd .cartbar{display:none}
 
 .toast.bt{top:auto;bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 
-</style></head><body>
+.uwrap{padding:0 16px}.ulbl{color:#8b98a8;font-size:13px;font-weight:600;margin:16px 0 6px}.uinp{width:100%;background:#1b2531;border:1px solid #273343;border-radius:12px;padding:12px 14px;color:#e6edf3;font-size:15px;box-sizing:border-box;font-family:inherit}textarea.uinp{resize:none}.uhint{color:#6b7d91;font-size:12px;margin-top:6px;line-height:1.4}.uprow{display:flex;align-items:center;gap:10px;margin-top:8px}.uprow>span{color:#c3cedb;font-size:14px;min-width:72px}.uprow .uinp{flex:1}.ubar{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:#0f1620;border-top:1px solid #1e2a38}.usave{width:100%;background:#1f8f4e;color:#fff;border:none;border-radius:12px;padding:15px;font-size:16px;font-weight:700}.ibtn{background:#1b2531;border:1px solid #273343;border-radius:10px;color:#c3cedb;width:34px;height:34px;font-size:18px;flex:none}</style></head><body>
 <div id="app"><div class="scr"><div class="load"><span class="spin2"></span></div></div></div>
 <div id="pbar"></div><div id="zoom"></div>
 <input type="file" id="fcam" accept="image/*" capture="environment" hidden><input type="file" id="fgal" accept="image/*" hidden><input type="file" id="fgalm" accept="image/*" multiple hidden>
@@ -699,7 +699,7 @@ function homeLow(){ var st=isStaff(), h='';
   h+='<button class="salebn" data-cat="@sale"><span class="sic">'+ICON.tag+'</span><span style="flex:1"><b>'+L('Chegirmalar','Скидки')+'</b><br><span>'+sale.n+L(' ta tovar',' товаров')+(mx?' · −'+mx+'%'+L(' gacha',''):'')+'</span></span><span class="pc">%</span><span class="shine"></span></button>' }
  h+='<div class="folders">'+FL.filter(function(f){return !f.sale}).map(function(f){return '<button class="folder" data-cat="'+esc(f.id)+'"><span class="fic">'+(ICON[f.ic]||ICON.folder)+'</span><span><b>'+esc(f.name)+'</b><span class="n">'+f.n+L(' ta tovar',' товаров')+'</span></span></button>'}).join('')+'</div>';
  if(st){ h+='<div class="lbl">'+L('Xodimlar uchun','Для сотрудников')+'</div><div class="folders"><button class="folder" data-go="staff"><span class="fic">'+ICON.clip+'</span><span><b>'+L('Menejer paneli','Панель менеджера')+'</b><span class="n">'+L('Ochiq · To‘lanmagan','Открытые · Неоплач.')+'</span></span></button><button class="folder" data-go="svc"><span class="fic">'+ICON.wrench+'</span><span><b>'+L('Xizmat buyurtmasi','Заказ услуги')+'</b><span class="n">'+L('Gravirovka · UF','Гравировка · UF')+'</span></span></button>';
-  if(isAdm()) h+='<button class="folder" data-go="co"><span class="fic red">'+ICON.hands+'</span><span><b>'+L('Qarzdorlar','Должники')+'</b><span class="n">'+L('kompaniyalar bo‘yicha','по компаниям')+'</span></span></button><button class="folder" data-go="stats"><span class="fic">'+ICON.chart+'</span><span><b>'+L('Statistika','Статистика')+'</b><span class="n">'+L('mijozlar · foyda · tovarlar','клиенты · прибыль · товары')+'</span></span></button><button class="folder" data-go="akl"><span class="fic">'+ICON.doc+'</span><span><b>'+L('Akt sverka','Акт сверки')+'</b><span class="n">'+L('barcha mijozlar','все клиенты')+'</span></span></button>';
+  if(isAdm()) h+='<button class="folder" data-go="usnadd"><span class="fic">+</span><span><b>'+L('Tovar qo‘shish','Добавить товар')+'</b><span class="n">'+L('USN · admin','USN · админ')+'</span></span></button><button class="folder" data-go="co"><span class="fic red">'+ICON.hands+'</span><span><b>'+L('Qarzdorlar','Должники')+'</b><span class="n">'+L('kompaniyalar bo‘yicha','по компаниям')+'</span></span></button><button class="folder" data-go="stats"><span class="fic">'+ICON.chart+'</span><span><b>'+L('Statistika','Статистика')+'</b><span class="n">'+L('mijozlar · foyda · tovarlar','клиенты · прибыль · товары')+'</span></span></button><button class="folder" data-go="akl"><span class="fic">'+ICON.doc+'</span><span><b>'+L('Akt sverka','Акт сверки')+'</b><span class="n">'+L('barcha mijozlar','все клиенты')+'</span></span></button>';
   if(isAdm()) h+=kpTile();
   h+='</div>' }
  return h }
@@ -1782,7 +1782,7 @@ var FCS={id:'',t:0}; document.addEventListener('focusout',function(e){ var x=e.t
 function toast(t,err){ S.toast=t; S.toastErr=err?1:0; var el=$('toast'); if(!el){ el=document.createElement('div'); el.id='toast'; document.body.appendChild(el) } el.className='toast'+(err?' err':'')+(S.v==='prod'?' bt':''); el.innerHTML='<span style="color:'+(err?'#fff':'var(--accent)')+'">'+(err?'!':'✓')+'</span><span>'+esc(t)+'</span>'; el.style.display='flex'; clearTimeout(toast.t); toast.t=setTimeout(function(){ el.style.display='none' },err?4000:2400) }
 
 /* ===== Chizish ===== */
-var VIEWS={kp:vKp,home:vHome,folder:vFolder,prod:vProd,order:vOrder,my:vMy,staff:vStaff,dflow:vDflow,cart:vCart,gflow:vGflow,edit:vEdit,svc:vSvc,co:vCo,codet:vCoDet,akl:vAkl,stats:vStats};
+var VIEWS={kp:vKp,home:vHome,folder:vFolder,prod:vProd,order:vOrder,my:vMy,staff:vStaff,dflow:vDflow,cart:vCart,gflow:vGflow,edit:vEdit,svc:vSvc,co:vCo,codet:vCoDet,akl:vAkl,stats:vStats,usnadd:vUsnAdd};
 function render(keep){ var sc=document.querySelector('#app .scr'), y=keep&&sc?sc.scrollTop:0, ae=document.activeElement, keepId=ae&&ae.tagName==='INPUT'&&ae.type!=='file'&&ae.id?ae.id:'';
  if(!VIEWS[S.v]) S.v='home';
  var pool=imgPool($('app'));
@@ -1808,11 +1808,44 @@ function updRes0(r){
  else if(S.v==='akl') r.innerHTML=akRes();
  else if((S.v==='order'||S.v==='svc')&&pkCtx()&&pkCtx().pk) r.innerHTML=pickerRes() }
 function clrBtn(id,v){ var b=document.querySelector('[data-clr="'+id+'"]'); if(b) b.hidden=!v }
+function uAlert(m){try{if(tg&&tg.showAlert){tg.showAlert(String(m));return}}catch(x){}try{alert(m)}catch(y){}}
+function vUsnAdd(){
+ if(!isAdm()){ S.v='home'; return vHome(); }
+ if(!S.usn) S.usn={name:'',code:'',cat:'',desc:'',p1:'',p10:'',p50:'',p100:''};
+ var u=S.usn;
+ var h='<div class="scr" style="padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))">';
+ h+='<div class="row" style="align-items:center;gap:8px"><button class="ibtn" data-go="home">‹</button><h1 style="flex:1;margin:0;font-size:20px">'+L('Tovar qo‘shish','Добавить товар')+'</h1></div>';
+ h+='<div class="uwrap">';
+ h+='<div class="ulbl">'+L('USN kodi (kod+rang) 🔒','USN код (код+цвет) 🔒')+'</div><input class="uinp" id="un_code" value="'+esc(String(u.code||''))+'" placeholder="25-152 кора">';
+ h+='<div class="uhint">'+L('Mijoz ko‘rmaydi. Qoldiq va tan narx shu kod bo‘yicha avtomatik olinadi.','Клиент не видит. Остаток и себестоимость — по этому коду автоматически.')+'</div>';
+ h+='<div class="ulbl">'+L('Tovar nomi','Название товара')+'</div><input class="uinp" id="un_name" value="'+esc(String(u.name||''))+'" placeholder="'+L('Mijoz ko‘radigan nom','Название для клиента')+'">';
+ h+='<div class="ulbl">'+L('Kategoriya','Категория')+'</div><input class="uinp" id="un_cat" value="'+esc(String(u.cat||''))+'" placeholder="'+L('Bloknotlar, Ruchkalar...','Блокноты, Ручки...')+'">';
+ h+='<div class="ulbl">'+L('Tavsif','Описание')+'</div><textarea class="uinp" id="un_desc" rows="3" placeholder="'+L('Tovar haqida qisqacha','Кратко о товаре')+'">'+esc(String(u.desc||''))+'</textarea>';
+ h+='<div class="ulbl">'+L('Sotish narxi (so‘m)','Цена продажи (сум)')+'</div>';
+ h+='<div class="uprow"><span>'+L('1 dona','1 шт')+'</span><input class="uinp" id="un_p1" inputmode="numeric" value="'+esc(String(u.p1||''))+'"></div>';
+ h+='<div class="uprow"><span>'+L('10+ dona','10+ шт')+'</span><input class="uinp" id="un_p10" inputmode="numeric" value="'+esc(String(u.p10||''))+'"></div>';
+ h+='<div class="uprow"><span>'+L('50+ dona','50+ шт')+'</span><input class="uinp" id="un_p50" inputmode="numeric" value="'+esc(String(u.p50||''))+'"></div>';
+ h+='<div class="uprow"><span>'+L('100+ dona','100+ шт')+'</span><input class="uinp" id="un_p100" value="'+esc(String(u.p100||''))+'" placeholder="'+L('kelishuv asosida','по договору')+'"></div>';
+ h+='<div class="uhint">'+L('Rasm qo‘shish keyinroq ulanadi.','Фото добавим позже.')+'</div>';
+ h+='</div>';
+ h+='<div class="ubar"><button class="usave" data-usnsave>'+L('Saqlash','Сохранить')+'</button></div>';
+ h+='</div>';
+ return h;
+}
+function usnSubmit(){
+ var u=S.usn||{};
+ if(!(u.name&&String(u.name).trim())){ uAlert(L('Tovar nomini kiriting','Введите название')); return; }
+ if(!(u.code&&String(u.code).trim())){ uAlert(L('USN kodini kiriting','Введите USN код')); return; }
+ post({act:'usnadd',name:u.name,code:u.code,cat:u.cat||'',desc:u.desc||'',p1:u.p1||0,p10:u.p10||0,p50:u.p50||0,p100:u.p100||''},function(r){
+  if(r&&r.ok){ S.usn=null; try{if(tg&&tg.HapticFeedback)tg.HapticFeedback.notificationOccurred('success')}catch(x){} uAlert(L('Qo‘shildi ✓','Добавлено ✓')); go('home'); }
+  else { uAlert((r&&r.msg)||L('Xatolik','Ошибка')); }
+ });
+}
 function go(v){ S.v=v; S.cx=null; S.sheet=null; render() }
 
 /* ===== Yozish (input) ===== */
 document.addEventListener('input',function(e){ var el=e.target, id=el.id, v=el.value;
- if(id==='q'){ S.q=v; clrBtn('q',v); if(S.v==='home'){ updRes(); return } /* bosh sahifada natija shu yerda: input qayta chizilmaydi, klaviatura harfga qaytmaydi */ if(S.v==='folder'&&!v&&S.cat==='@all'&&!S.catFix){ S.cat=null; S.v='home'; render(); return } updRes(); return }
+ if(id.indexOf('un_')===0){ if(!S.usn)S.usn={}; S.usn[id.slice(3)]=v; return } if(id==='q'){ S.q=v; clrBtn('q',v); if(S.v==='home'){ updRes(); return } /* bosh sahifada natija shu yerda: input qayta chizilmaydi, klaviatura harfga qaytmaydi */ if(S.v==='folder'&&!v&&S.cat==='@all'&&!S.catFix){ S.cat=null; S.v='home'; render(); return } updRes(); return }
  if(kpInput(id,v,el)) return;
  if(preInput(id,v,el)) return;
  if(dkInput(id,v,el)) return;
@@ -1841,7 +1874,7 @@ document.addEventListener('keydown',function(e){ if(e.key!=='Enter') return; var
 document.addEventListener('click',function(e){
  var t=e.target.closest('button,[data-close],[data-zimg],[data-zi]'); if(!t||!document.body.contains(t)) return; if(t.closest('#zoom')) return; var d=t.dataset;
  if(d.close!==undefined&&e.target===t){ S.sheet=null; render(true); return }
- if(d.lang){ lang=lang==='uz'?'ru':'uz'; lsSet('lp_lang',lang); try{localStorage.setItem('lp_lang',lang)}catch(x){} render(true); return }
+ if(d.usnsave!==undefined){ usnSubmit(); return } if(d.lang){ lang=lang==='uz'?'ru':'uz'; lsSet('lp_lang',lang); try{localStorage.setItem('lp_lang',lang)}catch(x){} render(true); return }
  if(d.go){ if(d.go==='home'){ S.cat=null; S.q=''; S.o=null } if(d.go==='my'){ loadMe() } if(d.go==='staff'){ refreshStaff(true); if(S.stab==='done') loadDone() } if(d.go==='svc'){ S.sv={step:'type',qty:'',price:'',who:null,nonce:String(Date.now())} } if(d.go==='co') coLoad(); if(d.go==='akl') akLoad(); if(d.go==='stats') stLoad(); go(d.go); return }
  if(d.gohome!==undefined){ go('home'); return }
  if(d.cat){ S.cat=d.cat; S.q=''; S.catFix=1; go('folder'); return }
