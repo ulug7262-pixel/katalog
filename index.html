@@ -1788,7 +1788,7 @@ var GIC_KEYS=['gift','pen','glass','note','thermos','grid','mug','flash','power'
 var GIFTS=null, GCODES=null, GPEND='';
 function gIco(k){ return GIC[k]||GIC.grid }
 function loadGifts(){ if(!GIFTS){ var c=lsGet('lp_gifts'); if(c&&c.items) GIFTS=c }
- api({act:'gifts'},function(r){ if(r&&r.ok){ GIFTS=r; lsSet('lp_gifts',r); if(GPEND) gStart(GPEND); if((S.v==='home'||S.v==='gfolder')&&!S.ok&&!(document.activeElement&&document.activeElement.tagName==='INPUT')) render(true) } },true) }
+ api({act:'gifts'},function(r){ if(r&&r.ok){ GIFTS=r; lsSet('lp_gifts',r); if(GPEND) gStart(GPEND); if(S.v==='gprod'&&S.gprod&&!S.ok){ var nx=gItems().filter(function(i){return i.id===S.gprod.id})[0]; if(nx&&JSON.stringify(nx)!==JSON.stringify(S.gprod)){ S.gprod=nx; render(true) } } if((S.v==='home'||S.v==='gfolder')&&!S.ok&&!(document.activeElement&&document.activeElement.tagName==='INPUT')) render(true) } },true) }
 function loadGcodes(){ if(!isStaff()||GCODES) return; sapi('gcodes',{},function(r){ if(r&&r.ok){ GCODES=r.codes||{}; if(S.v==='gprod') render(true) } },true) }
 function gItems(cat){ return ((GIFTS&&GIFTS.items)||[]).filter(function(x){return !cat||x.cat===cat}) }
 function gMin(x){ var a=[x.p1,x.p10,x.p50].filter(function(v){return v>0}); return a.length?Math.min.apply(null,a):0 }
@@ -1817,7 +1817,7 @@ function vGprod(){ var x=S.gprod, st=isStaff(), code=st&&GCODES?GCODES[x.id]:'';
  if(x.desc) h+='<div class="desc">'+esc(x.desc)+'</div>';
  h+='</div><div class="foot"><button class="cta" data-gorder="1">'+(st?L('Buyurtma berish','Оформить заказ'):'📩 '+L('Sonini bilish','Узнать наличие'))+'</button></div>';
  return h }
-function gOpen(x,from){ S.gprod=x; S.gfrom=from||S.v; S.v='gprod'; S.o=null; loadGcodes(); render() }
+function gOpen(x,from){ S.gprod=x; S.gfrom=from||S.v; S.v='gprod'; S.o=null; loadGcodes(); render(); try{ loadGifts() }catch(e){} }
 function gStart(s){ if(!GIFTS||!GIFTS.items){ GPEND=s; return } GPEND=''; var x=gItems().filter(function(i){return i.id==='G'+s.slice(1)})[0]; if(!x) return;
  if(s.charAt(0)==='k'){ S.gcat=x.cat; S.v='gfolder'; render(); return } gOpen(x,'home') }
 var VIEWS={gfolder:vGfolder,gprod:vGprod,kp:vKp,home:vHome,folder:vFolder,prod:vProd,order:vOrder,my:vMy,staff:vStaff,dflow:vDflow,cart:vCart,gflow:vGflow,edit:vEdit,svc:vSvc,co:vCo,codet:vCoDet,akl:vAkl,stats:vStats,usnadd:vUsnAdd};
@@ -1989,7 +1989,7 @@ document.addEventListener('click',function(e){
  if(d.usnsk!==undefined){ if(!S.usn)S.usn={imgs:[]}; S.usn.sk=d.usnsk; S.usn.cat=''; S.usnCatOpen=false; S.usnCatNew=false; usnLoadCats(d.usnsk); render(); return } if(d.usnback!==undefined){ if(S.usn)S.usn.sk=''; S.usnCatOpen=false; S.usnCatNew=false; render(); return } if(d.usncatopen!==undefined){ S.usnCatOpen=true; S.usnCatNew=false; if(S.usn&&S.usn.sk&&!(S.usnCats&&S.usnCats[S.usn.sk])) usnLoadCats(S.usn.sk); render(true); return } if(d.usncatclose!==undefined){ S.usnCatOpen=false; S.usnCatNew=false; render(true); return } if(d.usncatnew!==undefined){ S.usnCatNew=true; render(true); setTimeout(function(){ var x=document.getElementById('un_newcat'); if(x)x.focus() },60); return } if(d.usncatadd!==undefined){ var nm=String((S.usn&&S.usn.newcat)||'').trim(); if(!nm){ uAlert(L('Nomini yozing','Введите название')); return } var ic0=S.usn.newic||'gift'; post({act:'gcatadd',name:nm,sk:S.usn.sk,ic:S.usn.sk==='gift'?ic0:''},function(r){ if(r&&r.ok){ if(S.usn.sk==='gift'){ if(!S.usnIco) S.usnIco={}; S.usnIco[nm]=ic0; GIFTS=null; try{ loadGifts() }catch(e){} } if(!S.usnCats)S.usnCats={}; S.usnCats[S.usn.sk]=r.cats||[]; S.usn.cat=nm; S.usn.newcat=''; S.usnCatNew=false; S.usnCatOpen=false; render(true) } else uAlert((r&&r.msg)||L('Xatolik','Ошибка')) }); return } if(d.usncat!==undefined){ if(S.usn)S.usn.cat=d.usncat; S.usnCatOpen=false; S.usnCatNew=false; render(true); return } if(d.usnrmimg!==undefined){ if(S.usn&&S.usn.imgs){S.usn.imgs.splice(+d.usnrmimg,1);render(true);} return } if(d.usnsave!==undefined){ usnSubmit(); return } if(d.lang){ lang=lang==='uz'?'ru':'uz'; lsSet('lp_lang',lang); try{localStorage.setItem('lp_lang',lang)}catch(x){} render(true); return }
  if(d.go){ if(d.go==='home'){ S.cat=null; S.q=''; S.o=null } if(d.go==='my'){ loadMe() } if(d.go==='staff'){ refreshStaff(true); if(S.stab==='done') loadDone() } if(d.go==='svc'){ S.sv={step:'type',qty:'',price:'',who:null,nonce:String(Date.now())} } if(d.go==='co') coLoad(); if(d.go==='akl') akLoad(); if(d.go==='stats') stLoad(); go(d.go); return }
  if(d.gohome!==undefined){ go('home'); return }
- if(d.gcat!==undefined){ S.gcat=d.gcat; go('gfolder'); return }
+ if(d.gcat!==undefined){ S.gcat=d.gcat; go('gfolder'); try{ loadGifts() }catch(e){} return }
  if(d.gip!==undefined){ var gx=gItems().filter(function(x){return x.id===d.gip})[0]; if(gx) gOpen(gx,S.v); return }
  if(d.gback!==undefined){ S.v=(S.gfrom==='gfolder'&&S.gcat)?'gfolder':'home'; render(); return }
  if(d.gorder!==undefined){ var g0=S.gprod; if(g0) orderStart({id:g0.id,name:g0.name,gift:1,qty:999999,p1:g0.p1,p10:g0.p10,p50:g0.p50,photos:g0.photos||[]}); return }
