@@ -2027,7 +2027,7 @@ document.addEventListener('keydown',function(e){ if(e.key!=='Enter') return; var
 
 /* ===== Bosish ===== */
 document.addEventListener('click',function(e){
- var t=e.target.closest('button,[data-close],[data-zimg],[data-zi]'); if(!t||!document.body.contains(t)) return; if(t.closest('#zoom')) return; var d=t.dataset;
+ var t=e.target.closest('button,[data-close],[data-zimg],[data-zi],[data-usnrmimg],[data-usncrm],[data-usncolrm]'); if(!t||!document.body.contains(t)) return; if(t.closest('#zoom')) return; var d=t.dataset;
  if(d.close!==undefined&&e.target===t){ S.sheet=null; render(true); return }
  if(d.usnic!==undefined){ if(S.usn) S.usn.newic=d.usnic; render(true); return }
  if(d.usnmin!==undefined){ if(!S.usn)S.usn={imgs:[]}; if(d.usnmin==='o'){ S.usn.minO=1; if([1,10,50,100].indexOf(+S.usn.min||1)>=0) S.usn.min='' } else { S.usn.minO=0; S.usn.min=+d.usnmin } render(true); return }
