@@ -600,7 +600,13 @@ function qrun(){
  if(QRUN) return; var job=Q[0]; if(!job){ qguard(); return } QRUN=true;
  var steps=job.steps.slice(), next=function(){
   var s=steps.shift(); if(!s){ Q.shift(); QRUN=false; if(job.done) job.done(); qguard(); if(!Q.length) refreshStaff(true); qrun(); return }
-  post(s,function(r){ if(r&&r.ok!==false){ if(s._then) s._then(r); next() } else { if(S.ok&&S.ok.ready===job.id){ S.ok.wait=0; S.ok.link=''; try{render(true)}catch(x){} } Q.shift(); QRUN=false; try{ if(job.fail) job.fail(r) }catch(x){} toast('№'+job.id+': '+((r&&r.msg)||L('saqlanmadi','не сохранено')),1); refreshStaff(true); qguard(); qrun() } },true) };
+  var tries=0, send=function(){ post(s,function(r){ if(r&&r.ok!==false){ if(s._then) s._then(r); next() } else {
+   // yopish (nonce bilan) — server ikki marta bajarmaydi, shuning uchun aloqa/navbat xatosida o'zi qayta urinadi
+   if(s.n&&tries<4&&!(r&&(r.code==='deny'||r.code==='auth'))){ tries++; setTimeout(send,3000*tries); return }
+   if(S.ok&&S.ok.ready===job.id){ S.ok.wait=0; S.ok.link=''; try{render(true)}catch(x){} } Q.shift(); QRUN=false; try{ if(job.fail) job.fail(r) }catch(x){}
+   var em='№'+job.id+': '+((r&&r.msg)||L('saqlanmadi','не сохранено'));
+   if(s.n){ uAlert(L('Buyurtma yopilmadi','Заказ не закрыт')+'\n'+em+'\n'+L('Qayta yoping.','Закройте ещё раз.')) } else toast(em,1);
+   refreshStaff(true); qguard(); qrun() } },true) }; send() };
  next();
 }
 var LGQ={};
@@ -988,7 +994,8 @@ function dfFinish(){ var F=S.df, o=F.o, steps=[], payV={cash:'naxt',card:'karta'
  if(F.pay!=='avans') steps.push({act:'sp',id:o.id,row:o.row,p:F.pay});
  F.checks.forEach(function(u){ steps.push({act:'sk',id:o.id,row:o.row,img:u}) });
  if(!F.recv) steps.push({act:'sd',id:o.id,row:o.row,_then:function(r){ if(S.ok&&S.ok.ready===o.id&&r&&r.link){ S.ok.link=r.link; render(true) } }});
- qpush({id:o.id,steps:steps,done:function(){ loadDone(true) }});
+ var cst=steps.map(function(s){ var x={}; for(var k in s) if(k!=='_then') x[k]=s[k]; return x });
+ qpush({id:o.id,steps:[{act:'sclose',id:o.id,row:o.row,n:'c'+o.id+'_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),steps:JSON.stringify(cst),_then:function(r){ if(S.ok&&S.ok.ready===o.id&&r&&r.link){ S.ok.link=r.link; render(true) } }}],done:function(){ loadDone(true) }});
  var r=SF.list;
  if(F.recv){ dropLocal(o,'debt') }
  else { SF.cl=SF.cl||{}; SF.cl[o.id]=Date.now(); dropLocal(o,'open'); if(F.pay==='later'&&r){ var d=Object.assign({},o,{amount:o.full||o.amount,photo:F.photo||''}); r.debt.unshift(d); r.total=(r.total||0)+(+d.amount||0); lsSet('lp_sl',r) } }
@@ -1722,7 +1729,7 @@ function gfFinish(){ var GS=[], GI=[], F=S.gf, r=SF.list, payV={cash:'naxt',card
   var later=F.pay==='later'&&!a.auto;
   if(later&&r){ var d=Object.assign({},o,{amount:o.full||o.amount,photo:ph}); r.debt.unshift(d); r.total=(r.total||0)+(+d.amount||0); lsSet('lp_sl',r) }
   if(!later&&DL&&DL.list) DL.list.unshift({id:o.id,row:o.row,name:o.name,qty:o.qty,engr:o.engr,date:ds,sum:o.full||o.amount,pay:a.auto?'avans':payV,pic:o.pic||'',wp:ph,cust:o.cust,phone:o.phone,company:o.company,fw:o.fw,tgu:o.tgu}) });
- GS.push({act:'gclose',items:JSON.stringify(GI),checks:JSON.stringify(F.checks||[])}); qpush({id:F.os[0].id,steps:GS,done:function(){ loadDone(true) }});   // bitta so'rovda hammasi yopiladi
+ GS.push({act:'gclose',n:'g'+F.os[0].id+'_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),items:JSON.stringify(GI),checks:JSON.stringify(F.checks||[])}); qpush({id:F.os[0].id,steps:GS,done:function(){ loadDone(true) }});   // bitta so'rovda hammasi yopiladi
  S.gf=null; S.v='staff';
  var title=F.pay==='later'?L('Qarzga yozildi','Записано в долг'):L('Savat yopildi','Корзина закрыта'); S.ok={title:title,sub:F.os.length+L(' ta tovar',' тов.')+(F.pay&&PAYS[F.pay]&&F.pay!=='later'?' · '+L(PAYS[F.pay][0],PAYS[F.pay][1]):'')};
  render(); setTimeout(function(){ if(S.ok&&S.ok.title===title){ S.ok=null; render(true) } },1700) }
