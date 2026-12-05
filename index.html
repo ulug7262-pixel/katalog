@@ -2077,7 +2077,10 @@ document.addEventListener('click',function(e){
  if(preClick(d)) return;
  if(dkClick(d)) return;
  if(cartClick(d)) return;
- if(d.paybot){ var O=S.ok; if(!O||O.pbusy) return; O.pbusy=1; render(true); post({act:'dpaid',k:O.pk,text:O.share},function(r){ O.pbusy=0; if(r&&r.ok){ O.psent=L('Bot orqali yuborildi: ','Отправлено через бот: ')+r.sent+'/'+r.n } else toast((r&&r.msg)||L('Yuborilmadi','Не отправлено'),true); if(S.ok===O) render(true) },true); return }
+ if(d.paybot){ var O=S.ok; if(!O||O.pbusy) return; O.pbusy=1; S.ok=null; render(true); toast(L('Bot orqali yuborilmoqda…','Отправляется через бот…'));   // darrov yopiladi, yuborish orqa fonda
+  ORDN++; try{ tg&&tg.enableClosingConfirmation&&tg.enableClosingConfirmation() }catch(e){}
+  post({act:'dpaid',k:O.pk,text:O.share},function(r){ O.pbusy=0; ORDN=Math.max(0,ORDN-1); try{ if(!ORDN&&!Q.length&&!QRUN) tg&&tg.disableClosingConfirmation&&tg.disableClosingConfirmation() }catch(e){}
+   if(r&&r.ok){ toast(L('Bot orqali yuborildi: ','Отправлено через бот: ')+r.sent+'/'+r.n) } else { toast(((r&&r.msg)||L('Yuborilmadi','Не отправлено'))+L(' — qayta bosing',' — нажмите ещё раз'),true); if(!S.ok){ S.ok=O; render(true) } } },true); return }
  if(hsClick(d)) return;
  if(qsClick(d)) return;
  if(d.p){ var x=DATA.products.filter(function(p){return String(p.id)===d.p})[0]; if(!x) return; S.prod=x; S.descOpen=false; S.from=S.v; lg('Tovar korildi',(x.name||'')+' ['+x.id+']'); go('prod'); return }
