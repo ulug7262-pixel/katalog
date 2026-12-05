@@ -539,6 +539,8 @@ body.kbd .cartbar{display:none}
 .addzt{width:100%;margin-top:10px;height:44px;border-radius:12px;border:1.5px dashed var(--good,#3df02f);background:transparent;color:var(--good,#3df02f);font-weight:700;font-size:14px}
 .copt{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}.copt button{border:1.5px solid var(--line);background:transparent;border-radius:12px;padding:9px 4px;font-weight:700;font-size:13px;color:var(--ink)}.copt button i{display:block;font-style:normal;font-size:19px;margin-bottom:2px}.copt button.on{border-color:var(--accent);background:rgba(61,240,47,.1);color:var(--accent)}
 .ptag{display:inline-block;font-size:11px;font-weight:700;border-radius:8px;padding:1px 8px;margin-left:6px;background:rgba(61,240,47,.12);color:#3df02f;vertical-align:1px}.ptag.k{background:rgba(59,130,246,.15);color:#7fb0ff}.ptag.p{background:rgba(240,180,41,.15);color:#f0b429}
+.co2{display:grid;grid-template-columns:1.55fr 1fr;gap:8px;margin-top:12px}.co2 .bigdebt{margin:0;text-align:left;border:0;width:100%;color:#fff;font-family:inherit}.co2 .bigdebt.off{opacity:.55}.co2 .bigdebt b{font-size:24px}
+.cav{border:1px solid rgba(76,240,74,.35);background:linear-gradient(135deg,rgba(61,240,47,.14),rgba(61,240,47,.04));border-radius:18px;padding:12px 14px;text-align:left;color:#9fe59a}.cav small{display:block;font-size:12px;line-height:1.25}.cav b{display:block;font:800 20px var(--f-head);color:#4cf04a;margin-top:4px}
 .cadd2{width:100%;margin-top:10px;height:48px;border-radius:14px;border:1.5px dashed var(--line);background:transparent;color:var(--muted);font-weight:600}
 .gcard .gch{background:var(--book);color:#2B1D00;display:grid;place-items:center;padding:4px 8px}.gcard .gch svg{width:16px;height:16px}
 .gls{display:flex;flex-direction:column}
@@ -1057,16 +1059,28 @@ function cxYes(){ var c=S.cx; S.cx=null; S.cxa=c; render(true);
 function vCo(){ var h='<div class="scr">'+hdr(L('Qarzdorlar','Должники'),L('kompaniyalar bo‘yicha','по компаниям'),0,0,'gohome');
  if(!SF.co) return h+'<div class="load"><span class="spin2"></span></div></div>'+nav();
  if(SF.co.err) return h+'<div class="msg err">'+esc(SF.co.err)+'</div></div>'+nav();
- h+='<div class="bigdebt"><small>'+L('Kompaniyalar umumiy qarzi','Общий долг компаний')+'</small><b>'+fmt(SF.co.total)+'</b></div>'+srch('coq',S.coq,L('Kompaniya qidirish','Поиск компании'),0,' style="margin-top:12px"')+'<div id="res">'+coRes()+'</div>';
+ var nd=SF.co.list.filter(function(c){return c.bal>0||(c.arc&&!(c.bal<0))}).length, na=SF.co.list.filter(function(c){return c.bal<0}).length, at=S.cot==='a'&&na;
+ h+='<div class="co2"><button class="bigdebt'+(at?' off':'')+'" data-cot="d"><small>'+L('Umumiy qarz','Общий долг')+'</small><b>'+num(SF.co.total)+'</b></button><button class="cav" data-cot="a"><small>'+L('Avanslar (biz qarzmiz)','Авансы (мы должны)')+'</small><b>'+num(SF.co.advTotal||0)+'</b></button></div>';
+ h+='<div class="seg" style="margin-top:12px"><button data-cot="d" class="'+(at?'':'on')+'">'+L('Qarzdorlar','Должники')+' · '+nd+'</button><button data-cot="a" class="'+(at?'on':'')+'" style="color:#4cf04a">'+L('Avanslar','Авансы')+' · '+na+'</button></div>';
+ h+=srch('coq',S.coq,L('Kompaniya qidirish','Поиск компании'),0,' style="margin-top:12px"')+'<div id="res">'+coRes()+'</div>';
  return h+'</div>'+nav() }
-function coRes(){ var q=(S.coq||'').trim().toLowerCase(), Ls=SF.co.list.filter(function(c){return !q||String(c.label).toLowerCase().indexOf(q)>=0});
- if(!Ls.length) return '<div class="empty">—</div>';
- return Ls.map(function(c){ var i=SF.co.list.indexOf(c); return '<div class="dkw"><button class="cli" data-co="'+i+'" style="padding:12px 14px"><span class="av sm2"'+(c.bal<0?' style="color:#4cf04a"':' style="color:var(--sale)"')+'>'+esc(String(c.label||'?').charAt(0).toUpperCase())+'</span><span style="flex:1;min-width:0;text-align:left"><b>'+esc(c.label)+'</b><span class="sm">'+L('Buyurtmalar: ','Заказов: ')+c.n+(c.paid?' · '+L('to‘langan ','оплачено ')+num(c.paid):'')+'</span></span><span style="font:700 15px var(--f-head);white-space:nowrap;color:'+(c.bal<0?'#4cf04a':'var(--sale)')+'">'+(c.bal<0?'+'+num(-c.bal):num(c.bal))+'</span></button>'+(c.arc?'<div class="dkarcw">'+dkArcLine(c)+'</div>':'')+dkBtns(c,i)+'</div>' }).join('') }
+function coRes(){ var q=(S.coq||'').trim().toLowerCase(), av=S.cot==='a'&&SF.co.list.some(function(c){return c.bal<0}), Ls=SF.co.list.filter(function(c){return (av?c.bal<0:!(c.bal<0))&&(!q||String(c.label).toLowerCase().indexOf(q)>=0)});
+ if(!Ls.length) return '<div class="empty">'+(av?L('Avans yo‘q','Авансов нет'):'—')+'</div>';
+ return Ls.map(function(c){ var i=SF.co.list.indexOf(c); return '<div class="dkw"><button class="cli" data-co="'+i+'" style="padding:12px 14px"><span class="av sm2"'+(c.bal<0?' style="color:#4cf04a"':' style="color:var(--sale)"')+'>'+esc(String(c.label||'?').charAt(0).toUpperCase())+'</span><span style="flex:1;min-width:0;text-align:left"><b>'+esc(c.label)+'</b><span class="sm">'+L('Buyurtmalar: ','Заказов: ')+c.n+(c.paid?' · '+L('to‘langan ','оплачено ')+num(c.paid):'')+'</span></span><span style="font:700 15px var(--f-head);white-space:nowrap;color:'+(c.bal<0?'#4cf04a':'var(--sale)')+'">'+(c.bal<0?'+'+num(-c.bal):num(c.bal))+'</span></button>'+(c.arc?'<div class="dkarcw">'+dkArcLine(c)+'</div>':'')+(c.bal<0?'<div class="dkb"><button data-dkakt="'+i+'">📄 '+L('Akt sverka','Акт сверки')+'</button><button data-avmsg="'+i+'">💬 '+L('Avans haqida xabar','Сообщить об авансе')+'</button></div>':dkBtns(c,i))+'</div>' }).join('') }
 /* kesh: ro'yxat (lp_co) va har bir kompaniya (lp_cod) — darrov ko'rsatiladi, server orqada yangilaydi */
 var COD=lsGet('lp_cod')||{};
 function coTyping(){ var a=document.activeElement; return !!(a&&a.tagName==='INPUT') }
 function coBusy(){ return Q.length>0||QRUN }
-function coSet(r){ SF.co={list:(r.list||[]).concat((r.adv||[]).map(function(a){return {key:a.key,label:a.label,bal:-a.avans,n:a.n,paid:a.paid,debt:a.debt}})),total:r.total||0} }
+function coSet(r){ SF.co={list:(r.list||[]).concat((r.adv||[]).map(function(a){return {key:a.key,label:a.label,bal:-a.avans,n:a.n,paid:a.paid,debt:a.debt}})),total:r.total||0,advTotal:r.advTotal||(r.adv||[]).reduce(function(t,a){return t+(+a.avans||0)},0)} }
+// avans haqida xabar: bot orqali (dpaid — faqat matn yuboradi), darrov javob, orqa fonda
+function avMsg(i){ var c=SF.co&&SF.co.list[i]; if(!c||!(c.bal<0)) return; var a=-c.bal, e=function(x){return String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')};
+ var t=['💰 Avans / Аванс','','🏢 '+c.label,'Sizda '+coSum(a)+' avans bor.','Keyingi buyurtmangizdan ayriladi.','','У вас аванс '+num(a)+' сум.','Зачтётся в следующий заказ.','','Rahmat! / Спасибо! — Laser Point'].join('\n');
+ var h=['💰 <b>Avans / Аванс</b>','','🏢 <b>'+e(c.label)+'</b>','Sizda <b>'+coSum(a)+'</b> avans bor.','Keyingi buyurtmangizdan ayriladi.','','У вас аванс <b>'+num(a)+' сум</b>.','Зачтётся в следующий заказ.','','Rahmat! / Спасибо! — Laser Point'].join('\n');
+ var go=function(){ toast(L('Bot orqali yuborilmoqda…','Отправляется через бот…')); ORDN++; try{ tg&&tg.enableClosingConfirmation&&tg.enableClosingConfirmation() }catch(x){}
+  post({act:'dpaid',k:c.key,text:t,html:h},function(r){ ORDN=Math.max(0,ORDN-1); try{ if(!ORDN&&!Q.length&&!QRUN) tg&&tg.disableClosingConfirmation&&tg.disableClosingConfirmation() }catch(x){}
+   if(r&&r.ok) toast(L('Yuborildi: ','Отправлено: ')+r.sent+'/'+r.n); else toast((r&&r.msg)||L('Yuborilmadi','Не отправлено'),1) },true) };
+ var q=L('Avans haqida xabar yuborilsinmi?\n','Отправить сообщение об авансе?\n')+c.label+' · +'+num(a);
+ try{ if(tg&&tg.showConfirm){ tg.showConfirm(q,function(ok){ if(ok) go() }); return } }catch(x){} go() }
 function coLoad(){ var c=lsGet('lp_co'); if(!SF.co||SF.co.err){ if(c&&c.ok) coSet(c); else SF.co=null }
  post({act:'ba'},function(r){ if(coBusy()) return;
   if(r&&r.ok){ if(r.det){ COD=r.det; lsSet('lp_cod',COD); delete r.det } lsSet('lp_co',r); coSet(r);
@@ -2152,6 +2166,8 @@ document.addEventListener('click',function(e){
  if(d.co){ coDet(SF.co.list[+d.co]); return }
  if(d.cob){ S.cod=null; go('co'); return }
  if(d.copt){ S.cod.pt=d.copt; render(true); return }
+ if(d.cot){ S.cot=d.cot; render(true); return }
+ if(d.avmsg){ avMsg(+d.avmsg); return }
  if(d.cofull){ var r2=S.cod.r; S.cod.amt=String(Math.max(r2.bal,0)); render(true); return }
  if(d.copay){ coPay(); return }
  if(d.ss){ ST.sec=d.ss; ST.y=null; ST.m=null; render(); return }
