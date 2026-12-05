@@ -146,7 +146,7 @@ h1{margin:0;font:700 22px var(--f-head)}
 .prc{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px}.prc b{font:700 16px var(--f-head)}
 s.old{color:var(--muted);font-size:12px;font-weight:500}b.sl{color:var(--sale)}
 .stk{font-size:12px;color:var(--muted);margin-top:2px}.stk.low{color:var(--sale);font-weight:600}
-.bd.sale{background:var(--sale);color:#fff;font-weight:700}.bd.nw{background:var(--accent);color:var(--accent-ink);font-weight:700}.bd.two{top:34px}
+.bd.sale{background:var(--sale);color:#fff;font-weight:700}.bd.nw{background:var(--accent);color:var(--accent-ink);font-weight:700}.bd.two{top:34px}.bd.nwa{left:auto;right:8px;background:#16a34a;color:#fff;font-weight:700;z-index:2}.bd.nwa.add{background:#0ea5e9}
 .soldout{position:absolute;inset:0;background:var(--soldout);display:grid;place-items:center;font:700 14px var(--f-head);color:var(--muted)}
 .mc{position:absolute;right:8px;bottom:8px;background:rgba(23,32,43,.75);color:#fff;font:600 11px var(--f-body);padding:3px 7px;border-radius:8px}
 .dots{position:absolute;bottom:14px;left:0;right:0;display:flex;justify-content:center;gap:6px}.dots i{width:6px;height:6px;border-radius:3px;background:#B8C2CD}.dots i:first-child{width:18px;background:var(--ink)}
@@ -740,6 +740,16 @@ function vHome(){
 }
 function folderItems(){ var q=S.q.trim().toLowerCase(), qn=qsN(); if(qn) return qsItems(qn); return vis().filter(function(x){return q?(x.name+' '+x.id).toLowerCase().indexOf(q)>=0:inFolder(x,S.cat)}) }
 function folderRes(){ var list=folderItems(), qn=qsN(); if(qn) return qsRes(list,qn); return list.length?'<div class="grid" style="margin-top:12px">'+list.map(card).join('')+'</div>':'<div class="empty">'+L('Hech narsa topilmadi','Ничего не найдено')+'</div>' }
+/* prixoddan keyin «Yangi kelgan» (faqat havola orqali, bosh sahifada yo'q) */
+var NEWARR=null;
+function openNewArr(){ NEWARR={load:1,items:[]}; S.v='newarr'; render(); api({act:'prnew'},function(r){ NEWARR=r&&r.ok?r:{items:[],err:1}; if(S.v==='newarr') render(true) },true) }
+function vNewarr(){ var N=NEWARR||{items:[]}, map={}; (DATA&&DATA.products||[]).forEach(function(x){map[String(x.id)]=x});
+ var rows=(N.items||[]).map(function(it){ return {x:map[String(it.id)],it:it} }).filter(function(r){return r.x&&!r.x.hidden});
+ var h='<div class="scr"><div class="row tstk"><button class="back" data-home="1" aria-label="'+L('Orqaga','Назад')+'">'+ICON.back+'</button><div style="flex:1;min-width:0"><h1>🆕 '+L('Yangi kelgan','Новое поступление')+'</h1><div class="sm">'+(N.load?L('Yuklanmoqda…','Загрузка…'):(N.date?esc(N.date)+' · ':'')+rows.length+L(' xil tovar',' позиций'))+'</div></div>'+langBtn()+'</div>';
+ if(N.load) h+='<div class="empty">⏳</div>';
+ else if(!rows.length) h+='<div class="empty">'+L('Hozircha yangi kelgan tovar yo‘q','Пока нет новых поступлений')+'</div>';
+ else h+='<div class="grid" style="margin-top:12px">'+rows.map(function(r){ var b=r.it.n?'✨ '+L('YANGI','НОВИНКА'):'+'+r.it.q; return card(r.x).replace('<span class="ph">','<span class="ph"><span class="bd nwa'+(r.it.n?'':' add')+'">'+b+'</span>') }).join('')+'</div>';
+ return h+'</div>'+cartBar()+nav() }
 function vFolder(){
  var fo=folderList().filter(function(f){return f.id===S.cat})[0], q=S.q.trim();
  var h='<div class="scr"><div class="row tstk"><button class="back" data-home="1" aria-label="'+L('Orqaga','Назад')+'">'+ICON.back+'</button><div style="flex:1;min-width:0"><h1>'+esc(q?L('Qidiruv','Поиск'):(fo?fo.name:L('Barcha tovarlar','Все товары')))+'</h1><div class="sm" id="fcnt">'+folderItems().length+L(' ta tovar',' товаров')+'</div></div>'+langBtn()+'</div>';
@@ -1985,7 +1995,7 @@ function vGprod(){ var x=S.gprod, st=isStaff(), code=st&&GCODES?GCODES[x.id]:'';
 function gOpen(x,from){ S.gprod=x; S.gfrom=from||S.v; S.v='gprod'; S.o=null; loadGcodes(); render(); try{ loadGifts() }catch(e){} }
 function gStart(s){ if(!GIFTS||!GIFTS.items){ GPEND=s; return } GPEND=''; var x=gItems().filter(function(i){return i.id==='G'+s.slice(1)})[0]; if(!x) return;
  if(s.charAt(0)==='k'){ S.gcat=x.cat; S.v='gfolder'; render(); return } gOpen(x,'home') }
-var VIEWS={gpay:vGpay,gfolder:vGfolder,gprod:vGprod,kp:vKp,home:vHome,folder:vFolder,prod:vProd,order:vOrder,my:vMy,staff:vStaff,dflow:vDflow,cart:vCart,gflow:vGflow,edit:vEdit,svc:vSvc,co:vCo,codet:vCoDet,akl:vAkl,stats:vStats,usnadd:vUsnAdd};
+var VIEWS={newarr:vNewarr,gpay:vGpay,gfolder:vGfolder,gprod:vGprod,kp:vKp,home:vHome,folder:vFolder,prod:vProd,order:vOrder,my:vMy,staff:vStaff,dflow:vDflow,cart:vCart,gflow:vGflow,edit:vEdit,svc:vSvc,co:vCo,codet:vCoDet,akl:vAkl,stats:vStats,usnadd:vUsnAdd};
 function render(keep){ var sc=document.querySelector('#app .scr'), y=keep&&sc?sc.scrollTop:0, ae=document.activeElement, keepId=ae&&ae.tagName==='INPUT'&&ae.type!=='file'&&ae.id?ae.id:'';
  if(!VIEWS[S.v]) S.v='home';
  var pool=imgPool($('app'));
@@ -2221,7 +2231,7 @@ document.addEventListener('click',function(e){
  if(hsClick(d)) return;
  if(qsClick(d)) return;
  if(d.p){ var x=DATA.products.filter(function(p){return String(p.id)===d.p})[0]; if(!x) return; S.prod=x; S.descOpen=false; S.from=S.v; lg('Tovar korildi',(x.name||'')+' ['+x.id+']'); go('prod'); return }
- if(d.pback){ go(S.from==='home'?'home':S.cat||S.q?'folder':'home'); return }
+ if(d.pback){ go(S.from==='newarr'?'newarr':S.from==='home'?'home':S.cat||S.q?'folder':'home'); return }
  if(d.more){ S.descOpen=!S.descOpen; render(true); return }
  if(d.zi!==undefined&&(S.v==='prod'||S.v==='gprod')){ zoomOpen(S.slides,+d.zi,S.v==='gprod'?S.gprod:S.prod); return }
  if(d.zimg){ zoomOpen([{t:'img',u:String(d.zimg).replace('sz=w800','sz=w1600')}],0); return }
@@ -2321,6 +2331,7 @@ function loadMe(){ if(!INIT()) return;
  api({act:'my',d:INIT()},function(r){ if(r&&r.ok){ ME=r; if(ME_KEY) lsSet(ME_KEY,r); meChanged() } },true) }
 var START_DONE=false;
 function startOpen(fromCache){ if(START_DONE||!DATA) return; var sp=''; try{ sp=String((tg&&tg.initDataUnsafe&&tg.initDataUnsafe.start_param)||'') }catch(e){} if(!sp){ try{ var qs=new URLSearchParams(location.search), hs=new URLSearchParams(String(location.hash||'').replace(/^#/,'')); sp=qs.get('tgWebAppStartParam')||hs.get('tgWebAppStartParam')||qs.get('startapp')||'' }catch(e){} }
+ if(sp==='new'){ START_DONE=true; openNewArr(); return }
  if(sp==='my'){ START_DONE=true; S.v=isStaff()?'staff':'my'; S.tab='a'; render(); return }
  var pm=sp.match(/^pre(\w+)$/); if(pm){ START_DONE=true; PRE_WAIT=0; preDeep(pm[1]); return }
  var gm=sp.match(/^g([pk])(\d+)$/); if(gm){ START_DONE=true; gStart(gm[1]+gm[2]); return }
