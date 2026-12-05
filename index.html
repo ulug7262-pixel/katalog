@@ -537,6 +537,8 @@ body.kbd .cartbar{display:none}
 .stp2 b{min-width:26px;text-align:center;font:700 15px var(--f-head)}
 .addzb{display:flex;align-items:center;gap:8px;margin:10px 0 4px;padding:10px 12px;border-radius:12px;background:rgba(61,240,47,.10);border:1px solid rgba(61,240,47,.4);font:500 13.5px var(--f-body);color:var(--ink)}.addzb span{flex:1;min-width:0}.addzb button{border:0;background:transparent;color:var(--muted);font-weight:600;text-decoration:underline;padding:4px}
 .addzt{width:100%;margin-top:10px;height:44px;border-radius:12px;border:1.5px dashed var(--good,#3df02f);background:transparent;color:var(--good,#3df02f);font-weight:700;font-size:14px}
+.copt{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}.copt button{border:1.5px solid var(--line);background:transparent;border-radius:12px;padding:9px 4px;font-weight:700;font-size:13px;color:var(--ink)}.copt button i{display:block;font-style:normal;font-size:19px;margin-bottom:2px}.copt button.on{border-color:var(--accent);background:rgba(61,240,47,.1);color:var(--accent)}
+.ptag{display:inline-block;font-size:11px;font-weight:700;border-radius:8px;padding:1px 8px;margin-left:6px;background:rgba(61,240,47,.12);color:#3df02f;vertical-align:1px}.ptag.k{background:rgba(59,130,246,.15);color:#7fb0ff}.ptag.p{background:rgba(240,180,41,.15);color:#f0b429}
 .cadd2{width:100%;margin-top:10px;height:48px;border-radius:14px;border:1.5px dashed var(--line);background:transparent;color:var(--muted);font-weight:600}
 .gcard .gch{background:var(--book);color:#2B1D00;display:grid;place-items:center;padding:4px 8px}.gcard .gch svg{width:16px;height:16px}
 .gls{display:flex;flex-direction:column}
@@ -1077,8 +1079,8 @@ function vCoDet(){ var c=S.cod, r=c.r, h='<div class="scr">'+hdr(esc(c.label),L(
  h+='<div class="bigdebt'+(r.bal<0?' av':'')+'"><small>'+(r.bal<0?L('Avans (biz mijozdan qarzmiz)','Аванс (мы должны клиенту)'):L('Qolgan qarz','Остаток долга'))+'</small><b>'+(r.bal<0?'+':'')+fmt(Math.abs(r.bal))+'</b></div><div class="sm" style="text-align:center;margin-top:8px">'+L('Jami qarz: ','Всего в долг: ')+fmt(r.debt)+' · '+L('to‘langan: ','оплачено: ')+fmt(r.paid)+'</div>';
  h+='<button class="dkarcbox'+(r.arc?' on':'')+'" data-dkarced="1"><span style="flex:1;min-width:0;text-align:left">'+(r.arc?'⚠️ '+L('Arxiv qarz (tizimgacha): ','Архивный долг (до системы): ')+'<b>'+fmt(r.arc)+'</b><span class="sm" style="display:block">'+L('jami qarzga qo‘shilgan','входит в общий долг')+'</span>':'＋ '+L('Arxiv qarz qo‘shish (eski zakazlar)','Добавить архивный долг (старые заказы)'))+'</span><span class="prepen">'+ICON.pen+'</span></button>';
  h+=dkBtns({bal:r.bal,arc:r.arc},'d')+(r.nl?'<div class="sm" style="text-align:center;margin-top:6px">🔔 '+L('Oxirgi eslatma: ','Последнее напоминание: ')+esc(r.nl)+'</div>':'');
- if(r.canPay) h+='<div class="box"><b style="font:700 16px var(--f-head)">'+L('To‘lovni qabul qilish','Принять оплату')+'</b><input class="fi" id="coa" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" placeholder="'+L('Summa','Сумма')+'" value="'+esc(c.amt||'')+'"><input class="fi" id="con" type="text" enterkeyhint="done" autocomplete="off" placeholder="'+L('Izoh (ixtiyoriy)','Комментарий (необязательно)')+'" value="'+esc(c.note||'')+'"><div class="pick"><button data-cofull="1">'+L('To‘liq qoldiq','Весь остаток')+'</button><button data-copay="1" style="background:var(--accent);color:var(--accent-ink);border:0">'+L('Qabul qilish','Принять')+'</button></div></div>';
- if(r.pays&&r.pays.length){ h+='<div class="lbl">'+L('To‘lovlar','Оплаты')+'</div>'; r.pays.forEach(function(p){ h+='<div class="strow"><span style="min-width:0"><b>'+esc(p.date)+'</b><span class="sm" style="display:block">'+esc(p.who)+(p.note?' · '+esc(p.note):'')+'</span></span><span class="r">'+fmt(p.amount)+'</span></div>' }) }
+ if(r.canPay) h+='<div class="box"><b style="font:700 16px var(--f-head)">'+L('To‘lovni qabul qilish','Принять оплату')+'</b><input class="fi" id="coa" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" placeholder="'+L('Summa','Сумма')+'" value="'+esc(c.amt||'')+'"><input class="fi" id="con" type="text" enterkeyhint="done" autocomplete="off" placeholder="'+L('Izoh (ixtiyoriy)','Комментарий (необязательно)')+'" value="'+esc(c.note||'')+'"><div class="sm" style="margin:12px 2px 6px">'+L('Qanday to‘landi?','Как оплачено?')+'</div><div class="copt">'+[['naxt','💵',L('Naqd','Наличные')],['karta','💳',L('Karta','Карта')],['perch','🏦',L('O‘tkazma','Перечисл.')]].map(function(x){return '<button data-copt="'+x[0]+'" class="'+(c.pt===x[0]?'on':'')+'"><i>'+x[1]+'</i>'+x[2]+'</button>'}).join('')+'</div><div class="pick"><button data-cofull="1">'+L('To‘liq qoldiq','Весь остаток')+'</button><button data-copay="1" style="background:var(--accent);color:var(--accent-ink);border:0'+(c.pt?'':';opacity:.4')+'">'+L('Qabul qilish','Принять')+'</button></div>'+(c.pt?'':'<div class="sm" style="text-align:center;margin-top:6px">'+L('To‘lov turini tanlang','Выберите способ оплаты')+'</div>')+'</div>';
+ if(r.pays&&r.pays.length){ h+='<div class="lbl">'+L('To‘lovlar','Оплаты')+'</div>'; r.pays.forEach(function(p){ h+='<div class="strow"><span style="min-width:0"><b>'+esc(p.date)+'</b>'+(p.pt?'<span class="ptag '+(PTC[p.pt]||'')+'">'+esc(ptName(p.pt))+'</span>':'')+'<span class="sm" style="display:block">'+esc(p.who)+(p.note?' · '+esc(p.note):'')+'</span></span><span class="r">'+fmt(p.amount)+'</span></div>' }) }
  h+='<div class="lbl">'+L('Qarzga olingan buyurtmalar','Заказы в долг')+'</div>'; (r.orders||[]).forEach(function(o){ h+='<div class="strow"><span style="min-width:0"><b>'+esc(o.name)+'</b><span class="sm" style="display:block">№'+esc(o.id)+' · '+esc(o.qty)+L(' dona',' шт.')+' · '+esc(o.date)+(o.by?' · '+esc(o.by):'')+'</span></span><span class="r">'+fmt(o.amount)+'</span></div>' });
  return h+'</div>'+nav() }
 function coDet(c){ var k=c.key; S.cod={key:k,label:c.label,r:COD[k]||null}; S.v='codet'; render();
@@ -1087,27 +1089,38 @@ function coDet(c){ var k=c.key; S.cod={key:k,label:c.label,r:COD[k]||null}; S.v=
   if(S.cod&&S.cod.key===k){ if(r&&r.ok){ S.cod.r=r; if(!coTyping()) render(true) } else if(!S.cod.r){ S.cod.r=r||{ok:false,msg:L('Aloqa xatosi','Ошибка связи')}; render(true) } } },true) }
 /* guruh/chatga yuboriladigan xabar (uz + ru) */
 function coSum(n){ return num(n)+' so‘m' }
-function coMsg(r,amt){ var prevPaid=Number(r.paid)||0, nowPaid=prevPaid+amt, cum=0, cl=[];
+var PTU={naxt:['naqd','наличные'],karta:['karta','карта'],perch:['o‘tkazma','перечисление'],'Наличные':['naqd','наличные'],'Карта':['karta','карта'],'Перечисление':['o‘tkazma','перечисление']}, PTC={'Наличные':'n','Карта':'k','Перечисление':'p',naxt:'n',karta:'k',perch:'p'};
+function ptName(v){ var x=PTU[v]; return x?L(x[0].charAt(0).toUpperCase()+x[0].slice(1),x[1].charAt(0).toUpperCase()+x[1].slice(1)):String(v||'') }
+function ruZak(n){ var a=n%10, b=n%100; return n+' '+(a===1&&b!==11?'заказ':(a>=2&&a<=4&&(b<12||b>14))?'заказа':'заказов') }
+// to'lov xabari: {t: oddiy matn (o'zim yuboraman), h: bot uchun HTML}
+function coMsg(r,amt,pt){ var prevPaid=Number(r.paid)||0, nowPaid=prevPaid+amt, cum=0, cl=[];
  (r.orders||[]).slice().sort(function(a,b){return dkey(a.date)-dkey(b.date)}).forEach(function(o){ cum+=Number(o.amount)||0; if(cum>prevPaid&&cum<=nowPaid) cl.push(o.id) });
- var nb=(Number(r.bal)||0)-amt, Lr=['✅ To‘lov qabul qilindi / Оплата получена','🏢 '+r.label,'💵 '+coSum(amt)];
- if(cl.length) Lr.push('🧾 Yopildi / Закрыты: №'+cl.join(', №'));
- Lr.push('');
- if(nb>0) Lr.push('📌 Qoldiq qarz / Остаток долга: '+coSum(nb));
- else { Lr.push('🎉 Qarz to‘liq yopildi / Долг полностью закрыт'); if(nb<0) Lr.push('💰 Predoplata / Предоплата: '+coSum(-nb)) }
- Lr.push(''); Lr.push('Rahmat! / Спасибо! — Laser Point');
- return Lr.join('\n') }
-function coPay(){ var c=S.cod, r=c.r, amt=Math.round(Number(String(c.amt||'').replace(/\D/g,'')));
+ var prev=Number(r.bal)||0, nb=prev-amt, d=new Date(), ds=('0'+d.getDate()).slice(-2)+'.'+('0'+(d.getMonth()+1)).slice(-2)+'.'+d.getFullYear(), ty=PTU[pt], e=function(x){return String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')};
+ var T=[], H=[];
+ T.push('✅ To‘lov qabul qilindi','Оплата получена · '+ds,'','🏢 '+r.label,'💵 '+coSum(amt)+(ty?' · '+ty[0]+' / '+ty[1]:''),'');
+ H.push('✅ <b>To‘lov qabul qilindi</b>','Оплата получена · '+ds,'','🏢 <b>'+e(r.label)+'</b>','💵 <b>'+coSum(amt)+'</b>'+(ty?'\n'+ty[0]+' · '+ty[1]:''),'');
+ var calc=[]; if(prev>0) calc.push('Qarz edi / Был долг: '+num(prev)); else if(prev<0) calc.push('Avans edi / Был аванс: '+num(-prev)); calc.push('To‘landi / Оплачено: '+num(amt));
+ T=T.concat(calc); H=H.concat(calc.map(e)); T.push('➖➖➖➖➖➖'); H.push('➖➖➖➖➖➖');
+ if(nb>0){ T.push('📌 Qoldiq qarz / Остаток: '+coSum(nb)); H.push('📌 <b>Qoldiq qarz / Остаток: '+coSum(nb)+'</b>') }
+ else if(nb===0){ T.push('🎉 Qarz to‘liq yopildi / Долг закрыт'); H.push('🎉 <b>Qarz to‘liq yopildi / Долг закрыт</b>') }
+ else { T.push('Qarz / Долг: 0 ✓','Avans / Аванс: '+coSum(-nb)); H.push('<b>Qarz / Долг: 0 ✓</b>','<b>Avans / Аванс: '+coSum(-nb)+'</b>') }
+ if(cl.length){ var zl=cl.length+' ta buyurtma yopildi / закрыто '+ruZak(cl.length); T.push('','🧾 '+zl); H.push('<blockquote expandable>🧾 '+zl+'\n№'+cl.map(e).join(', №')+'</blockquote>') }
+ if(nb<0){ T.push('','Avans keyingi buyurtmangizdan ayriladi.','Аванс зачтётся в следующий заказ.'); H.push('','<i>Avans keyingi buyurtmangizdan ayriladi.\nАванс зачтётся в следующий заказ.</i>') }
+ T.push('','Rahmat! / Спасибо! — Laser Point'); H.push('','Rahmat! / Спасибо! — Laser Point');
+ return {t:T.join('\n'),h:H.join('\n')} }
+function coPay(){ var c=S.cod, r=c.r, amt=Math.round(Number(String(c.amt||'').replace(/\D/g,''))), pt=c.pt||'';
  if(!(amt>0)){ toast(L('Summani kiriting','Введите сумму'),1); return }
- var msg=L('To‘lovni qabul qilasizmi: ','Принять оплату ')+fmt(amt)+' — '+r.label+'?'+(amt>Math.max(r.bal,0)?'\n'+L('⚠️ Qarzdan ko‘p — farqi avans bo‘ladi: ','⚠️ Больше долга — разница станет авансом: ')+fmt(amt-Math.max(r.bal,0)):'');
- var go=function(){ var key=r.key, prev=Number(r.bal)||0, nb=prev-amt, note=c.note||'', txt=coMsg(r,amt);
+ if(!pt){ toast(L('To‘lov turini tanlang: naqd, karta yoki o‘tkazma','Выберите способ оплаты'),1); return }
+ var msg=L('To‘lovni qabul qilasizmi: ','Принять оплату ')+fmt(amt)+' · '+ptName(pt)+' — '+r.label+'?'+(amt>Math.max(r.bal,0)?'\n'+L('⚠️ Qarzdan ko‘p — farqi avans bo‘ladi: ','⚠️ Больше долга — разница станет авансом: ')+fmt(amt-Math.max(r.bal,0)):'');
+ var go=function(){ var key=r.key, prev=Number(r.bal)||0, nb=prev-amt, note=c.note||'', MS=coMsg(r,amt,pt), txt=MS.t;
   // ekran darrov: mahalliy hisob
-  r.bal=nb; r.paid=(Number(r.paid)||0)+amt; var d=new Date(); r.pays=[{date:('0'+d.getDate()).slice(-2)+'.'+('0'+(d.getMonth()+1)).slice(-2)+'.'+d.getFullYear(),who:USERNAME||'Admin',note:note,amount:amt}].concat(r.pays||[]);
+  r.bal=nb; r.paid=(Number(r.paid)||0)+amt; var d=new Date(); r.pays=[{date:('0'+d.getDate()).slice(-2)+'.'+('0'+(d.getMonth()+1)).slice(-2)+'.'+d.getFullYear(),who:USERNAME||'Admin',note:note,amount:amt,pt:pt}].concat(r.pays||[]);
   COD[key]=r; lsSet('lp_cod',COD);
   if(SF.co&&SF.co.list){ SF.co.list.forEach(function(it){ if(it.key===key){ it.bal=nb; it.paid=(Number(it.paid)||0)+amt } }); SF.co.total=Math.max((Number(SF.co.total)||0)-Math.min(amt,Math.max(prev,0)),0) }
-  c.amt=''; c.note='';
-  var tn=(COD[key]&&COD[key].tn)||[]; S.ok={pk:key,ptn:tn.length,title:L('To‘lov qabul qilindi','Оплата принята'),sub:nb>0?L('Qolgan qarz: ','Остаток: ')+fmt(nb):nb<0?L('Qarz yopildi · avans: ','Долг закрыт · аванс: ')+fmt(-nb):L('Qarz to‘liq yopildi','Долг полностью закрыт'),share:txt};
+  c.amt=''; c.note=''; c.pt='';
+  var tn=(COD[key]&&COD[key].tn)||[]; S.ok={pk:key,ptn:tn.length,title:L('To‘lov qabul qilindi','Оплата принята'),sub:ptName(pt)+' · '+(nb>0?L('Qolgan qarz: ','Остаток: ')+fmt(nb):nb<0?L('Qarz yopildi · avans: ','Долг закрыт · аванс: ')+fmt(-nb):L('Qarz to‘liq yopildi','Долг полностью закрыт')),share:txt,shareH:MS.h};
   render();
-  qpush({id:r.label,steps:[{act:'bp',k:key,a:amt,n:note}],done:function(){ setTimeout(function(){ if(!coBusy()) coLoad() },300) },fail:function(){ delete COD[key]; lsSet('lp_cod',COD); SF.co=null; coLoad(); if(S.v==='codet'&&S.cod&&S.cod.key===key) coDet({key:key,label:r.label}) }}) };
+  qpush({id:r.label,steps:[{act:'bp',k:key,a:amt,n:note,t:pt}],done:function(){ setTimeout(function(){ if(!coBusy()) coLoad() },300) },fail:function(){ delete COD[key]; lsSet('lp_cod',COD); SF.co=null; coLoad(); if(S.v==='codet'&&S.cod&&S.cod.key===key) coDet({key:key,label:r.label}) }}) };
  try{ if(tg&&tg.showConfirm){ tg.showConfirm(msg,function(ok){ if(ok) go() }); return } }catch(e){} go() }
 /* iPhone/Android'ning o'z «Ulashish» oynasi → Telegram → akkaunt → chat */
 function shareText(t){ try{ if(navigator.share){ navigator.share({text:t}).catch(function(e){ if(!(e&&e.name==='AbortError')) shareExt(t) }); return } }catch(e){} shareExt(t) }
@@ -2079,7 +2092,7 @@ document.addEventListener('click',function(e){
  if(cartClick(d)) return;
  if(d.paybot){ var O=S.ok; if(!O||O.pbusy) return; O.pbusy=1; S.ok=null; render(true); toast(L('Bot orqali yuborilmoqda…','Отправляется через бот…'));   // darrov yopiladi, yuborish orqa fonda
   ORDN++; try{ tg&&tg.enableClosingConfirmation&&tg.enableClosingConfirmation() }catch(e){}
-  post({act:'dpaid',k:O.pk,text:O.share},function(r){ O.pbusy=0; ORDN=Math.max(0,ORDN-1); try{ if(!ORDN&&!Q.length&&!QRUN) tg&&tg.disableClosingConfirmation&&tg.disableClosingConfirmation() }catch(e){}
+  post({act:'dpaid',k:O.pk,text:O.share,html:O.shareH||''},function(r){ O.pbusy=0; ORDN=Math.max(0,ORDN-1); try{ if(!ORDN&&!Q.length&&!QRUN) tg&&tg.disableClosingConfirmation&&tg.disableClosingConfirmation() }catch(e){}
    if(r&&r.ok){ toast(L('Bot orqali yuborildi: ','Отправлено через бот: ')+r.sent+'/'+r.n) } else { toast(((r&&r.msg)||L('Yuborilmadi','Не отправлено'))+L(' — qayta bosing',' — нажмите ещё раз'),true); if(!S.ok){ S.ok=O; render(true) } } },true); return }
  if(hsClick(d)) return;
  if(qsClick(d)) return;
@@ -2138,6 +2151,7 @@ document.addEventListener('click',function(e){
  if(d.esave){ edSave(); return }
  if(d.co){ coDet(SF.co.list[+d.co]); return }
  if(d.cob){ S.cod=null; go('co'); return }
+ if(d.copt){ S.cod.pt=d.copt; render(true); return }
  if(d.cofull){ var r2=S.cod.r; S.cod.amt=String(Math.max(r2.bal,0)); render(true); return }
  if(d.copay){ coPay(); return }
  if(d.ss){ ST.sec=d.ss; ST.y=null; ST.m=null; render(); return }
