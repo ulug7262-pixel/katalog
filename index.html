@@ -1131,14 +1131,11 @@ function arOk(){ var A=S.ar; if(!A) return; var a=+A.amt||0;
  try{ if(tg&&tg.showConfirm){ tg.showConfirm(q,function(ok){ if(ok) go() }); return } }catch(x){} go() }
 function coSet(r){ SF.co={list:(r.list||[]).concat((r.adv||[]).map(function(a){return {key:a.key,label:a.label,bal:-a.avans,n:a.n,paid:a.paid,debt:a.debt,last:a.last||''}})),total:r.total||0,advTotal:r.advTotal||(r.adv||[]).reduce(function(t,a){return t+(+a.avans||0)},0)} }
 // avans haqida xabar: bot orqali (dpaid — faqat matn yuboradi), darrov javob, orqa fonda
-function avMsg(i){ var c=SF.co&&SF.co.list[i]; if(!c||!(c.bal<0)) return; var a=-c.bal, e=function(x){return String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')};
+function avMsg(i){ var c=i==='d'?(S.cod&&S.cod.r?{key:S.cod.key,label:S.cod.label||S.cod.r.label,bal:S.cod.r.bal,tn:S.cod.r.tn}:null):(SF.co&&SF.co.list[+i]); if(!c||!(c.bal<0)) return; var a=-c.bal, e=function(x){return String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')};
  var t=['💰 Avans / Аванс','','🏢 '+c.label,'Sizda '+coSum(a)+' avans bor.','Keyingi buyurtmangizdan ayriladi.','','У вас аванс '+num(a)+' сум.','Зачтётся в следующий заказ.','','Rahmat! / Спасибо! — Laser Point'].join('\n');
  var h=['💰 <b>Avans / Аванс</b>','','🏢 <b>'+e(c.label)+'</b>','Sizda <b>'+coSum(a)+'</b> avans bor.','Keyingi buyurtmangizdan ayriladi.','','У вас аванс <b>'+num(a)+' сум</b>.','Зачтётся в следующий заказ.','','Rahmat! / Спасибо! — Laser Point'].join('\n');
- var go=function(){ toast(L('Bot orqali yuborilmoqda…','Отправляется через бот…')); ORDN++; try{ tg&&tg.enableClosingConfirmation&&tg.enableClosingConfirmation() }catch(x){}
-  post({act:'dpaid',k:c.key,text:t,html:h},function(r){ ORDN=Math.max(0,ORDN-1); try{ if(!ORDN&&!Q.length&&!QRUN) tg&&tg.disableClosingConfirmation&&tg.disableClosingConfirmation() }catch(x){}
-   if(r&&r.ok) toast(L('Yuborildi: ','Отправлено: ')+r.sent+'/'+r.n); else toast((r&&r.msg)||L('Yuborilmadi','Не отправлено'),1) },true) };
- var q=L('Avans haqida xabar yuborilsinmi?\n','Отправить сообщение об авансе?\n')+c.label+' · +'+num(a);
- try{ if(tg&&tg.showConfirm){ tg.showConfirm(q,function(ok){ if(ok) go() }); return } }catch(x){} go() }
+ var tn=(COD[c.key]&&COD[c.key].tn)||c.tn||[];
+ S.ok={pk:c.key,ptn:tn.length,title:'💰 '+L('Avans haqida xabar','Сообщение об авансе'),sub:esc(c.label)+' · +'+fmt(a),share:t,shareH:h}; render() }
 function coLoad(){ var c=lsGet('lp_co'); if(!SF.co||SF.co.err){ if(c&&c.ok) coSet(c); else SF.co=null }
  post({act:'ba'},function(r){ if(coBusy()) return;
   if(r&&r.ok){ if(r.det){ COD=r.det; lsSet('lp_cod',COD); delete r.det } lsSet('lp_co',r); coSet(r);
@@ -1429,7 +1426,8 @@ function preDeep(id){ if(++PRE_WAIT>60) return; if(!isStaff()||!SF.list){ if(PRE
  if(S.v!=='staff'){ S.v='staff'; S.stab='open' } if(!preOpen(id)) render(true) }
 
 /* ===== 📄 Akt sverka · ⚠️ Arxiv qarz · 🔔 Qarz eslatmasi (faqat admin). Server: act 'akt' | 'arc' | 'dnote' | 'dsend' ===== */
-function dkBtns(c,i){ if(!(c.bal>0)&&!c.arc) return '';
+function dkBtns(c,i){ if(c.bal<0) return '<div class="dkb"><button data-dkakt="'+i+'">📄 '+L('Akt sverka','Акт сверки')+'</button><button data-avmsg="'+i+'">💬 '+L('Avans haqida xabar','Сообщить об авансе')+'</button></div>';
+ if(!(c.bal>0)&&!c.arc) return '';
  return '<div class="dkb"><button data-dkakt="'+i+'">📄 '+L('Akt sverka','Акт сверки')+'</button><button data-dknote="'+i+'"'+(c.bal>0?'':' disabled')+'>🔔 '+L('Qarz haqida xabar','Напомнить о долге')+'</button></div>' }
 function dkArcLine(c){ return c.arc?'<span class="dkarc">⚠️ '+L('Arxiv qarz: ','Архивный долг: ')+fmt(c.arc)+'</span>':'' }
 function dkCo(i){ return i==='d'?{key:S.cod.key,label:S.cod.label,bal:S.cod.r?S.cod.r.bal:0,arc:S.cod.r?S.cod.r.arc:0}:SF.co.list[+i] }   // tl/orders — COD[key] dan (dkOpen)
@@ -2314,7 +2312,7 @@ document.addEventListener('click',function(e){
  if(d.art){ if(S.ar){ S.ar.pt=d.art; render(true) } return }
  if(d.arok){ arOk(); return }
  if(d.cot){ S.cot=d.cot; render(true); return }
- if(d.avmsg){ avMsg(+d.avmsg); return }
+ if(d.avmsg){ avMsg(d.avmsg); return }
  if(d.cofull){ var r2=S.cod.r; S.cod.amt=String(Math.max(r2.bal,0)); render(true); return }
  if(d.copay){ coPay(); return }
  if(d.ss){ ST.sec=d.ss; ST.y=null; ST.m=null; render(); return }
