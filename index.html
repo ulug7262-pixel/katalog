@@ -411,7 +411,7 @@ h4{margin:16px 0 6px;font:700 15px var(--f-head)}
 .oc.brak{border-color:rgba(255,113,84,.35)}
 .bigdebt{padding:16px;border-radius:16px;background:var(--sale);color:#fff;margin-top:12px}
 .bigdebt small{display:block;font-size:13px;opacity:.9}.bigdebt b{font:700 26px var(--f-head)}
-.bigdebt.av{background:#14451c}
+.bigdebt.avn{background:#14451c}
 .strow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-radius:14px;margin-top:8px}
 .strow b{overflow-wrap:anywhere}.strow .r{font:700 15px var(--f-head);white-space:nowrap}
 .sthero{padding:20px 16px;border-radius:18px;background:linear-gradient(100deg,#0d2a14 0%,#14451c 55%,#1f7a2a 100%);border:1px solid rgba(60,220,70,.35);text-align:center;margin-top:12px}
@@ -926,7 +926,7 @@ function vMy(){
  h+='<div class="prof"><span class="av">'+esc((USERNAME||'?').charAt(0).toUpperCase())+'</span><span style="flex:1;min-width:0"><b>'+esc(USERNAME||'—')+'</b>'+(ME.company?'<br><span class="sm">'+esc(ME.company)+'</span>':'')+'</span></div>';
  h+='<div style="font:700 17px var(--f-head);margin-top:16px">'+L('Buyurtmalarim','Мои заказы')+'</div>';
  if(ME.debt>0) h+='<div class="debt"><span><span style="font-size:13px">'+L('Umumiy qarz','Общий долг')+'</span><br><b>'+fmt(ME.debt)+'</b></span><span style="font-size:12px;text-align:right">'+((ME.orders||[]).filter(function(o){return o.st==='debt'}).length)+L(' ta buyurtma',' заказ(ов)')+(ME.paid>0?'<br>'+L('to‘langan: ','оплачено: ')+num(ME.paid):'')+'</span></div>';
- else if(ME.avans>0) h+='<div class="bigdebt av"><small>'+L('Avans (oldindan to‘lov)','Аванс (предоплата)')+'</small><b>+'+fmt(ME.avans)+'</b></div>';
+ else if(ME.avans>0) h+='<div class="bigdebt avn"><small>'+L('Avans (oldindan to‘lov)','Аванс (предоплата)')+'</small><b>+'+fmt(ME.avans)+'</b></div>';
  h+='<div class="seg" style="margin-top:12px"><button data-tab="a" class="'+(S.tab!=='r'?'on':'')+'">'+L('Faol','Активные')+' · '+M2.a.length+'</button><button data-tab="r" class="'+(S.tab==='r'?'on':'')+'">'+L('Arxiv','Архив')+'</button></div>';
  if(!Ls.length) h+='<div class="empty">'+(S.tab==='r'?L('Arxiv hozircha bo‘sh','В архиве пока пусто'):L('Hozircha buyurtmalar yo‘q','Заказов пока нет'))+'</div>';
  var zSeen={}; Ls.forEach(function(o){
@@ -1148,7 +1148,7 @@ function coLoad(){ var c=lsGet('lp_co'); if(!SF.co||SF.co.err){ if(c&&c.ok) coSe
 function vCoDet(){ var c=S.cod, r=c.r, h='<div class="scr">'+hdr(esc(c.label),L('Qarzdor','Должник'),0,0,'cob');
  if(!r) return h+'<div class="load"><span class="spin2"></span></div></div>'+nav();
  if(!r.ok) return h+'<div class="msg err">'+esc(r.msg||'')+'</div></div>'+nav();
- h+='<div class="bigdebt'+(r.bal<0?' av':'')+'"><small>'+(r.bal<0?L('Avans (biz mijozdan qarzmiz)','Аванс (мы должны клиенту)'):L('Qolgan qarz','Остаток долга'))+'</small><b>'+(r.bal<0?'+':'')+fmt(Math.abs(r.bal))+'</b></div><div class="sm" style="text-align:center;margin-top:8px">'+L('Jami qarz: ','Всего в долг: ')+fmt(r.debt)+' · '+L('to‘langan: ','оплачено: ')+fmt(r.paid)+'</div>';
+ h+='<div class="bigdebt'+(r.bal<0?' avn':'')+'"><small>'+(r.bal<0?L('Avans (biz mijozdan qarzmiz)','Аванс (мы должны клиенту)'):L('Qolgan qarz','Остаток долга'))+'</small><b>'+(r.bal<0?'+':'')+fmt(Math.abs(r.bal))+'</b></div><div class="sm" style="text-align:center;margin-top:8px">'+L('Jami qarz: ','Всего в долг: ')+fmt(r.debt)+' · '+L('to‘langan: ','оплачено: ')+fmt(r.paid)+'</div>';
  h+='<button class="dkarcbox'+(r.arc?' on':'')+'" data-dkarced="1"><span style="flex:1;min-width:0;text-align:left">'+(r.arc?'⚠️ '+L('Arxiv qarz (tizimgacha): ','Архивный долг (до системы): ')+'<b>'+fmt(r.arc)+'</b><span class="sm" style="display:block">'+L('jami qarzga qo‘shilgan','входит в общий долг')+'</span>':'＋ '+L('Arxiv qarz qo‘shish (eski zakazlar)','Добавить архивный долг (старые заказы)'))+'</span><span class="prepen">'+ICON.pen+'</span></button>';
  if(r.bal<0&&isAdm()) h+='<button class="sec2" style="margin-top:10px;border-color:rgba(240,180,41,.5);color:#f5c451" data-avref="d">↩️ '+L('Avansni qaytarish','Вернуть аванс')+'</button>';
  if(manTg(c.key)) h+='<button class="sec2" style="margin-top:10px" data-tgo="'+esc(manTg(c.key))+'">✍️ '+L('Qo‘lda yozilgan mijoz · Telegram’da yozish','Клиент вписан вручную · написать в Telegram')+'</button>';
