@@ -1184,6 +1184,20 @@ function coMsg(r,amt,pt){ var prevPaid=Number(r.paid)||0, nowPaid=prevPaid+amt, 
  if(cl.length){ var zl='✅ Yopildi '+cl.length+' ta zayavka · закрыто '+ruZak(cl.length); T.push(zl); H.push('<blockquote expandable>'+hE(zl)+'\n№'+cl.map(hE).join(', №')+'</blockquote>') }
  both('🙏 Rahmat! · Спасибо!');
  return {t:T.join('\n'),h:H.join('\n')} }
+function coPay(){ var c=S.cod, r=c.r, amt=Math.round(Number(String(c.amt||'').replace(/\D/g,''))), pt=c.pt||'';
+ if(!(amt>0)){ toast(L('Summani kiriting','Введите сумму'),1); return }
+ if(!pt){ toast(L('To‘lov turini tanlang: naqd, karta yoki o‘tkazma','Выберите способ оплаты'),1); return }
+ var msg=L('To‘lovni qabul qilasizmi: ','Принять оплату ')+fmt(amt)+' · '+ptName(pt)+' — '+r.label+'?'+(amt>Math.max(r.bal,0)?'\n'+L('⚠️ Qarzdan ko‘p — farqi avans bo‘ladi: ','⚠️ Больше долга — разница станет авансом: ')+fmt(amt-Math.max(r.bal,0)):'');
+ var go=function(){ var key=r.key, prev=Number(r.bal)||0, nb=prev-amt, note=c.note||'', MS=coMsg(r,amt,pt), txt=MS.t;
+  // ekran darrov: mahalliy hisob
+  r.bal=nb; r.paid=(Number(r.paid)||0)+amt; var d=new Date(); r.pays=[{date:('0'+d.getDate()).slice(-2)+'.'+('0'+(d.getMonth()+1)).slice(-2)+'.'+d.getFullYear(),who:USERNAME||'Admin',note:note,amount:amt,pt:pt}].concat(r.pays||[]);
+  COD[key]=r; lsSet('lp_cod',COD);
+  if(SF.co&&SF.co.list){ SF.co.list.forEach(function(it){ if(it.key===key){ it.bal=nb; it.paid=(Number(it.paid)||0)+amt } }); SF.co.total=Math.max((Number(SF.co.total)||0)-Math.min(amt,Math.max(prev,0)),0) }
+  c.amt=''; c.note=''; c.pt='';
+  var tn=(COD[key]&&COD[key].tn)||[]; S.ok={pk:key,ptn:tn.length,title:L('To‘lov qabul qilindi','Оплата принята'),sub:ptName(pt)+' · '+(nb>0?L('Qolgan qarz: ','Остаток: ')+fmt(nb):nb<0?L('Qarz yopildi · avans: ','Долг закрыт · аванс: ')+fmt(-nb):L('Qarz to‘liq yopildi','Долг полностью закрыт')),share:txt,shareH:MS.h};
+  render();
+  qpush({id:r.label,steps:[{act:'bp',k:key,a:amt,n:note,t:pt}],done:function(){ setTimeout(function(){ if(!coBusy()) coLoad() },300) },fail:function(){ delete COD[key]; lsSet('lp_cod',COD); SF.co=null; coLoad(); if(S.v==='codet'&&S.cod&&S.cod.key===key) coDet({key:key,label:r.label}) }}) };
+ try{ if(tg&&tg.showConfirm){ tg.showConfirm(msg,function(ok){ if(ok) go() }); return } }catch(e){} go() }
 // avans qaytarildi xabari
 function refMsg(label,a,pt,av){ var ty=PTU[pt], ic={naxt:'💵',karta:'💳',perch:'🏦'}[pt]||'💵', T=[], H=[], both=function(t,h){ T.push(t); H.push(h===undefined?hE(t):h) };
  both('↩️ AVANS QAYTARILDI','↩️ <b>AVANS QAYTARILDI</b>'); both('Laser Point · '+nowDT()); both(SEPL);
