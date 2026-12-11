@@ -558,7 +558,7 @@ body.kbd .cartbar{display:none}
 .gpph{display:flex;gap:10px;align-items:center;margin-top:6px;padding:8px 10px;border:1.5px dashed #f0b429;border-radius:12px;font-size:12.5px;cursor:pointer}.gpph .pb{width:48px;height:48px;border-radius:10px;border:1.5px dashed #f0b429;display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}.gpph img{width:48px;height:48px;border-radius:10px;object-fit:cover;flex:none}.gpph.ok{border-style:solid;border-color:var(--accent)}
 .cadd2{width:100%;margin-top:10px;height:48px;border-radius:14px;border:1.5px dashed var(--line);background:transparent;color:var(--muted);font-weight:600}
 .gcard .gch{background:var(--book);color:#2B1D00;display:grid;place-items:center;padding:4px 8px}.gcard .gch svg{width:16px;height:16px}
-.gls{display:flex;flex-direction:column}
+.gls{flex-shrink:0;display:flex;flex-direction:column}
 .gl{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.gl:last-child{border-bottom:0}
 .gl .th,.gl .th img{width:44px;height:44px;border-radius:10px}
 .gl b{display:block;font:600 14.5px var(--f-body)}.gl .sm{display:block}
@@ -1881,7 +1881,7 @@ function gfAvans(){ var F=S.gf; if(F.avc) return; F.avc=1; F.avl=1; render(true)
  next() }
 function vGflow(){ var F=S.gf, L2=gfSteps(), i=L2.indexOf(F.step)+1;
  var title={photo:L('Ish rasmlari','Фото работ'),pay:L('Qanday to‘landi?','Как оплачено?'),check:L('Chek rasmlari','Фото чеков')}[F.step];
- var h='<div class="scr dfl nonav">'+hdr(title,L('Savat · ','Корзина · ')+F.os.length+L(' ta tovar',' тов.'),i,L2.length,'gfb')+'<div class="dmid">';
+ var h='<div class="scr dfl nonav">'+hdr(title,L('Savat · ','Корзина · ')+F.os.length+L(' ta tovar',' тов.'),i,L2.length,'gfb')+'<div class="dmid"'+(F.step==='photo'?' style="overflow-y:auto;min-height:0;justify-content:flex-start;-webkit-overflow-scrolling:touch"':'')+'>';
  if(F.step==='photo'){
   h+='<div class="gls" style="width:100%">'+F.os.map(function(o){ var k=engKind(o), u=F.ph[o.id];
    return '<div class="gl gp">'+(u?'<span class="th"><img src="'+u+'" alt=""></span>':thumbHtml(o.pic||'','',''))+'<span style="flex:1;min-width:0"><b>'+esc(o.name)+' · '+esc(o.qty)+L(' dona',' шт.')+'</b><span class="sm">'+esc(engLbl(o.engr)||'—')+(k==='no'?' · '+L('rasm shart emas','фото не нужно'):u?' · <span style="color:var(--good)">'+L('rasm qo‘shildi','фото добавлено')+'</span>':k==='yes'?' · <span style="color:var(--sale)">'+L('rasm kerak','нужно фото')+'</span>':' · '+L('rasm ixtiyoriy','фото по желанию'))+'</span></span>'+(k==='no'?'':'<button class="sq'+(u?'':' need')+'" data-gph="'+esc(o.id)+'" aria-label="'+L('Rasm','Фото')+'">'+ICON.cam+'</button>')+'</div>' }).join('')+'</div></div>';
