@@ -624,6 +624,8 @@ function qrun(){
   var tries=0, send=function(){ post(s,function(r){ if(r&&r.ok!==false){ if(s._then) s._then(r); next() } else {
    // yopish (nonce bilan) — server ikki marta bajarmaydi, shuning uchun aloqa/navbat xatosida o'zi qayta urinadi
    if(s.n&&tries<4&&!(r&&(r.code==='deny'||r.code==='auth'))){ tries++; setTimeout(send,3000*tries); return }
+   // rasm (soft) xato bersa — 2 marta qayta, keyin o'tkazib yuboriladi: yopish (gclose) to'xtab qolmasin
+   if(s.soft){ if(tries<2&&!(r&&(r.code==='deny'||r.code==='auth'))){ tries++; setTimeout(send,2500*tries); return } toast('№'+(s.id||job.id)+': '+L('rasm saqlanmadi, yopish davom etadi','фото не сохранено, закрытие продолжается'),1); next(); return }
    if(S.ok&&S.ok.ready===job.id){ S.ok.wait=0; S.ok.link=''; try{render(true)}catch(x){} } Q.shift(); QRUN=false; try{ if(job.fail) job.fail(r) }catch(x){}
    var em='№'+job.id+': '+((r&&r.msg)||L('saqlanmadi','не сохранено'));
    if(s.n){ uAlert(L('Buyurtma yopilmadi','Заказ не закрыт')+'\n'+em+'\n'+L('Qayta yoping.','Закройте ещё раз.')) } else toast(em,1);
@@ -1900,7 +1902,7 @@ function gfFiles(files){ var F=S.gf; if(!F) return; var fs=Array.prototype.slice
  var go2=function(){ var f=fs.shift(); if(!f){ render(true); return } shrink(f,function(u){ F.checks.push(u); go2() }) }; go2() }
 function gfFinish(){ var GS=[], GI=[], F=S.gf, r=SF.list, payV={cash:'naxt',card:'karta',transfer:'perch',later:'dolg',avans:'avans'}[F.pay], t=new Date(), ds=('0'+t.getDate()).slice(-2)+'.'+('0'+(t.getMonth()+1)).slice(-2)+'.'+t.getFullYear();
  F.os.forEach(function(o){ var k=engKind(o), ph=F.ph[o.id]||'', a=F.av[o.id]||{}, steps=[];
-  if(ph) GS.push({act:'sw',id:o.id,row:o.row,img:ph});
+  if(ph) GS.push({act:'sw',id:o.id,row:o.row,img:ph,soft:1});
   GI.push({id:o.id,row:o.row,se:(k==='no'||(k!=='yes'&&!ph))?1:0,p:(!a.auto&&F.pay!=='avans')?F.pay:''});
   SF.cl=SF.cl||{}; SF.cl[o.id]=Date.now(); dropLocal(o,'open');
   var later=F.pay==='later'&&!a.auto;
