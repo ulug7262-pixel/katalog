@@ -1900,15 +1900,15 @@ function vGflow(){ var F=S.gf, L2=gfSteps(), i=L2.indexOf(F.step)+1;
 function gfFiles(files){ var F=S.gf; if(!F) return; var fs=Array.prototype.slice.call(files||[]); if(!fs.length) return;
  if(F.step==='photo'){ var id=F.tgt; F.ch=null; F.tgt=null; if(!id) return; shrink(fs[0],function(u){ F.ph[id]=u; render(true) }); return }
  var go2=function(){ var f=fs.shift(); if(!f){ render(true); return } shrink(f,function(u){ F.checks.push(u); go2() }) }; go2() }
-function gfFinish(){ var GS=[], GI=[], F=S.gf, r=SF.list, payV={cash:'naxt',card:'karta',transfer:'perch',later:'dolg',avans:'avans'}[F.pay], t=new Date(), ds=('0'+t.getDate()).slice(-2)+'.'+('0'+(t.getMonth()+1)).slice(-2)+'.'+t.getFullYear();
+function gfFinish(){ var GS=[], GI=[], PH=[], F=S.gf, r=SF.list, payV={cash:'naxt',card:'karta',transfer:'perch',later:'dolg',avans:'avans'}[F.pay], t=new Date(), ds=('0'+t.getDate()).slice(-2)+'.'+('0'+(t.getMonth()+1)).slice(-2)+'.'+t.getFullYear();
  F.os.forEach(function(o){ var k=engKind(o), ph=F.ph[o.id]||'', a=F.av[o.id]||{}, steps=[];
-  if(ph) GS.push({act:'sw',id:o.id,row:o.row,img:ph,soft:1});
+  if(ph) PH.push({act:'sw',id:o.id,row:o.row,img:ph,soft:1});
   GI.push({id:o.id,row:o.row,se:(k==='no'||(k!=='yes'&&!ph))?1:0,p:(!a.auto&&F.pay!=='avans')?F.pay:''});
   SF.cl=SF.cl||{}; SF.cl[o.id]=Date.now(); dropLocal(o,'open');
   var later=F.pay==='later'&&!a.auto;
   if(later&&r){ var d=Object.assign({},o,{amount:o.full||o.amount,photo:ph}); r.debt.unshift(d); r.total=(r.total||0)+(+d.amount||0); lsSet('lp_sl',r) }
   if(!later&&DL&&DL.list) DL.list.unshift({id:o.id,row:o.row,name:o.name,qty:o.qty,engr:o.engr,date:ds,sum:o.full||o.amount,pay:a.auto?'avans':payV,pic:o.pic||'',wp:ph,cust:o.cust,phone:o.phone,company:o.company,fw:o.fw,tgu:o.tgu}) });
- GS.push({act:'gclose',n:'g'+F.os[0].id+'_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),items:JSON.stringify(GI),checks:JSON.stringify(F.checks||[])}); qpush({id:F.os[0].id,steps:GS,done:function(){ loadDone(true) }});   // bitta so'rovda hammasi yopiladi
+ GS.push({act:'gclose',n:'g'+F.os[0].id+'_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),items:JSON.stringify(GI),checks:JSON.stringify(F.checks||[])}); GS=GS.concat(PH); qpush({id:F.os[0].id,steps:GS,done:function(){ loadDone(true) }});   // bitta so'rovda hammasi yopiladi
  S.gf=null; S.v='staff';
  var title=F.pay==='later'?L('Qarzga yozildi','Записано в долг'):L('Savat yopildi','Корзина закрыта'); S.ok={title:title,sub:F.os.length+L(' ta tovar',' тов.')+(F.pay&&PAYS[F.pay]&&F.pay!=='later'?' · '+L(PAYS[F.pay][0],PAYS[F.pay][1]):'')};
  render(); setTimeout(function(){ if(S.ok&&S.ok.title===title){ S.ok=null; render(true) } },1700) }
