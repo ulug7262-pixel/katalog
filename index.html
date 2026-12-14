@@ -1422,9 +1422,7 @@ function preSave(amt,type){ var P=S.pre; if(!P) return; var o=preFind(P.id), pre
  var title=amt?L('Oldindan to‘lov yozildi','Предоплата записана'):L('Oldindan to‘lov o‘chirildi','Предоплата удалена');
  S.ok={title:title,sub:'№'+esc(id)+(amt?' · '+L(PAYS[type][0],PAYS[type][1])+' · '+fmt(amt)+' · '+L('qoldi ','остаток ')+fmt(Math.max(tot-amt,0)):'')}; render();
  setTimeout(function(){ if(S.ok&&S.ok.title===title){ S.ok=null; render(true) } },1600);
- post({act:'pre',id:String(id),row:P.row,amt:amt,type:type||''},function(r){
-  if(r&&r.ok){ if(o&&r.part!=null) o.part=r.part; if(S.v==='staff'&&!S.ok&&!S.sheet) render(true); return }
-  if(o) o.part=prev; toast((r&&r.msg)||L('Saqlanmadi — qayta urinib ko‘ring','Не сохранено — попробуйте ещё раз'),true); if(!S.ok) render(true) },true) }
+ qpush({id:String(id),steps:[{act:'pre',id:String(id),row:P.row,amt:amt,type:type||'',_then:function(r){ if(o&&r&&r.part!=null) o.part=r.part; if(S.v==='staff'&&!S.ok&&!S.sheet) render(true) }}],fail:function(r){ if(o) o.part=prev; if(!S.ok) render(true) }}) }
 function preClick(d){
  if(d.pre){ preOpen(d.pre); return true }
  if(d.prenext){ var P=S.pre, n=+P.v||0; if(!(n>0&&n<=P.tot)) return true; P.step='type'; render(true); return true }
@@ -2377,6 +2375,13 @@ document.addEventListener('focusin',function(e){ var el=e.target; if(el&&/INPUT|
 (function(){ try{ document.addEventListener('gesturestart',function(e){ e.preventDefault() },{passive:false}); document.addEventListener('gesturechange',function(e){ e.preventDefault() },{passive:false}); document.addEventListener('touchmove',function(e){ if(e.touches&&e.touches.length>1) e.preventDefault() },{passive:false}) }catch(e){} })();
 document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible'){ loadMe(); if(isStaff()) refreshStaff(true) } });
 load(); loadMe(); if(isStaff()){ refreshStaff(true); loadDone() }
+/* jonli yangilanish: Panel ochiq bo'lsa har 3 soniyada yengil «versiya» so'raladi; o'zgarsa ro'yxat yuklanadi (+ har 20 soniyada zaxira yangilash) */
+var SVB=false, SVL=0;
+setInterval(function(){ try{
+ if(SVB||!isStaff()||!INIT()||S.v!=='staff'||document.visibilityState!=='visible'||Q.length||QRUN) return;
+ if(Date.now()-SVL>20000){ SVL=Date.now(); refreshStaff(true); return }
+ SVB=true; api({act:'sv'},function(r){ SVB=false; if(!(r&&r.ok&&r.v)) return; if(SF.ver&&SF.ver!==r.v){ SVL=Date.now(); setTimeout(function(){ refreshStaff(true) },800) } SF.ver=r.v },true);
+}catch(e){ SVB=false } },3000);
 
 (function(){ function isIn(e){ return e&&e.tagName==='INPUT'&&!/^(checkbox|radio|file|button)$/i.test(e.type||'') }
  document.addEventListener('focusin',function(e){ if(isIn(e.target)) document.body.classList.add('kbd') });
