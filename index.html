@@ -2379,7 +2379,7 @@ load(); loadMe(); if(isStaff()){ refreshStaff(true); loadDone() }
 var SVB=false, SVL=0;
 setInterval(function(){ try{
  if(SVB||!isStaff()||!INIT()||S.v!=='staff'||document.visibilityState!=='visible'||Q.length||QRUN) return;
- if(Date.now()-SVL>20000){ SVL=Date.now(); refreshStaff(true); return }
+ if(Date.now()-SVL>30000){ SVL=Date.now(); refreshStaff(true); return }
  SVB=true; api({act:'sv'},function(r){ SVB=false; if(!(r&&r.ok&&r.v)) return; if(SF.ver&&SF.ver!==r.v){ SVL=Date.now(); setTimeout(function(){ refreshStaff(true) },800) } SF.ver=r.v },true);
 }catch(e){ SVB=false } },3000);
 
