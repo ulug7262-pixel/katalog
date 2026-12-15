@@ -2031,12 +2031,22 @@ function gOpen(x,from){ S.gprod=x; S.gfrom=from||S.v; S.v='gprod'; S.o=null; loa
 function gStart(s){ if(!GIFTS||!GIFTS.items){ GPEND=s; return } GPEND=''; var x=gItems().filter(function(i){return i.id==='G'+s.slice(1)})[0]; if(!x) return;
  if(s.charAt(0)==='k'){ S.gcat=x.cat; S.v='gfolder'; render(); return } gOpen(x,'home') }
 var VIEWS={newarr:vNewarr,gpay:vGpay,gfolder:vGfolder,gprod:vGprod,kp:vKp,home:vHome,folder:vFolder,prod:vProd,order:vOrder,my:vMy,staff:vStaff,dflow:vDflow,cart:vCart,gflow:vGflow,edit:vEdit,svc:vSvc,co:vCo,codet:vCoDet,akl:vAkl,stats:vStats,usnadd:vUsnAdd};
+/* Panel ro'yxatida joyni saqlash: zayavka ichidan (o'zgartirish, yopish, to'lov) qaytganda ro'yxat o'sha joyda tursin */
+var STT=0, STV={edit:1,dflow:1,gflow:1,gpay:1}; document.addEventListener('touchstart',function(){ STT=Date.now() },{passive:true,capture:true});
+function stSave(sc){ S.stY=sc.scrollTop; S.stA=null; var b=LASTB; if(b&&Date.now()-LASTBT<3000&&sc.contains(b)){ for(var i=0;i<b.attributes.length;i++){ var a=b.attributes[i]; if(a.name.indexOf('data-')===0){ S.stA={a:a.name,v:a.value,off:b.getBoundingClientRect().top-sc.getBoundingClientRect().top}; break } } } }
+function stRestore(n){ var t0=Date.now(), y=S.stY, A=S.stA;
+ function fix(){ if(S.v!=='staff'||document.querySelector('#app .scr')!==n||STT>t0) return; var el=null;
+  if(A){ var bs=n.querySelectorAll('['+A.a+']'); for(var i=0;i<bs.length;i++){ if(bs[i].getAttribute(A.a)===A.v){ el=bs[i]; break } } }
+  if(el) n.scrollTop+=el.getBoundingClientRect().top-n.getBoundingClientRect().top-A.off; else n.scrollTop=y }
+ fix(); try{ requestAnimationFrame(fix) }catch(e){} setTimeout(fix,120); setTimeout(fix,350); setTimeout(fix,700) }
 function render(keep){ var sc=document.querySelector('#app .scr'), y=keep&&sc?sc.scrollTop:0, ae=document.activeElement, keepId=ae&&ae.tagName==='INPUT'&&ae.type!=='file'&&ae.id?ae.id:'';
+ var pv=render._v; if(pv==='staff'&&S.v!=='staff'&&sc) stSave(sc);
  if(!VIEWS[S.v]) S.v='home';
  var pool=imgPool($('app'));
  $('app').innerHTML=VIEWS[S.v]()+okv()+cxv()+sheetv();
  imgReuse($('app'),pool);
  var n=document.querySelector('#app .scr'); if(n) n.scrollTop=keep?y:0;
+ if(n&&S.v==='staff'&&STV[pv]&&S.stY!=null) stRestore(n); render._v=S.v;
  bgSync();
  if(S.v==='prod'||S.v==='gprod') bindGallery();
  var f=S.v==='edit'&&S.ed&&!S.ed.load?'en':S.v==='order'&&S.o&&S.o.step==='qty'?'qn':S.v==='svc'&&S.sv&&(S.sv.step==='qty'||S.sv.step==='price')?'svn':(S.v==='order'||S.v==='svc')&&pkCtx()&&pkCtx().pk&&pkCtx().pk.mode==='free'?'fw':'';
