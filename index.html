@@ -83,6 +83,7 @@ h1{margin:0;font:700 22px var(--f-head)}
 .stats button{text-align:left;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column}
 .stats button.on{border:2px solid var(--ink);padding:9px 11px}
 .stats b{font:700 22px var(--f-head)}
+.stsub{font-size:11px;color:var(--muted,#8b96a8);margin-top:1px;line-height:1.2}
 .cl{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:var(--bg);font-size:13px}
 .cl em{margin-left:auto;font-style:normal;font-weight:600;font-size:12px;color:var(--good)}
 .acts{display:flex;gap:8px}
@@ -974,7 +975,7 @@ function staffRes(){
  var Ls=tab==='open'?(r.open||[]):tab==='debt'?(r.debt||[]):(DL&&DL.list)||[];
  if(tab==='open'&&S.sf!=='all') Ls=Ls.filter(function(o){return engKind(o)===S.sf||(S.sf==='no'&&engKind(o)==='')});
  if(q) Ls=Ls.filter(function(o){return sMatch(o,q,qd)});
- var h=q?'<div class="sm" style="margin:8px 2px 0">«'+esc(S.sq)+'» — '+Ls.length+L(' ta',' шт.')+'</div>':'';
+ var h=q?'<div class="sm" style="margin:8px 2px 0">«'+esc(S.sq)+'» — '+cardsN(tab,Ls)+L(' ta',' шт.')+'</div>':'';
  if(tab==='done'&&!DL) return h+'<div class="load" style="min-height:160px"><span class="spin2"></span></div>';
  if(tab==='done'&&!q){
   var Ym=function(o){var a=ymd(o.date);return a?[String(a[0]),('0'+a[1]).slice(-2)]:['',''];};
@@ -989,11 +990,14 @@ function staffRes(){
  if(tab==='open') return h+gGroup(Ls.slice(0,400)).map(function(e){return e.g?gCard(e.g):sCard(e.o,tab)}).join('');
  if(tab==='debt') return h+dGroups(Ls).map(dCard).join('');
  return h+Ls.slice(0,400).map(function(o){return sCard(o,tab)}).join('') }
+/* hisoblagich: ekrandagi kartalar soni (savat = 1 zayavka, qarz = 1 mijoz) */
+function cardsN(tab,L){ try{ if(tab==='open') return gGroup(L).length; if(tab==='debt'){ var keep=DG, n=dGroups(L).length; DG=keep; return n } }catch(e){} return L.length }
+function stCnt(tab){ var r=SF.list||{}, L=r[tab]||[]; return cardsN(tab,L) }
 function vStaff(){
  if(!isStaff()) { S.v='home'; return vHome() }
  var r=SF.list, tab=S.stab;
  var h='<div class="scr"><div class="row"><span style="flex:1"><h1 style="font-size:24px">'+L('Panel','Панель')+'</h1><span class="sm">'+esc(USERNAME)+' · '+(isAdm()?L('admin','админ'):L('menejer','менеджер'))+'</span></span>'+langBtn()+'</div>';
- h+='<div class="stats"><button data-stab="open" class="'+(tab==='open'?'on':'')+'"><span class="sm">'+L('Ochiq','Открытые')+'</span><b>'+(r?r.open.length:'…')+'</b></button><button data-stab="debt" class="'+(tab==='debt'?'on':'')+'"><span class="sm">'+L('To‘lanmagan','Не оплачено')+'</span><b style="color:var(--sale)">'+(r?r.debt.length:'…')+'</b></button><button data-stab="done" class="'+(tab==='done'?'on':'')+'"><span class="sm">'+L('Bajarilgan','Выполнено')+'</span><b style="color:var(--good);height:33px;display:flex;align-items:center">'+ICON.folder+'</b></button></div>';
+ h+='<div class="stats"><button data-stab="open" class="'+(tab==='open'?'on':'')+'"><span class="sm">'+L('Ochiq','Открытые')+'</span><b>'+(r?stCnt('open'):'…')+'</b>'+(r?'<span class="stsub">'+L('zayavka · ','заявок · ')+r.open.length+L(' tovar',' тов.')+'</span>':'')+'</button><button data-stab="debt" class="'+(tab==='debt'?'on':'')+'"><span class="sm">'+L('To‘lanmagan','Не оплачено')+'</span><b style="color:var(--sale)">'+(r?stCnt('debt'):'…')+'</b>'+(r?'<span class="stsub">'+L('mijoz · ','клиентов · ')+r.debt.length+L(' tovar',' тов.')+'</span>':'')+'</button><button data-stab="done" class="'+(tab==='done'?'on':'')+'"><span class="sm">'+L('Bajarilgan','Выполнено')+'</span><b style="color:var(--good);height:33px;display:flex;align-items:center">'+ICON.folder+'</b></button></div>';
  if(tab==='debt'&&isAdm()&&r) h+='<div class="bigdebt"><small>'+L('Umumiy qarzdorlik','Общая задолженность')+'</small><b>'+fmt(r.total||0)+'</b></div>';
  h+=srch('sq',S.sq,L('Qidirish: №, tovar, mijoz, telefon','Поиск: №, товар, клиент, телефон'),0,' style="margin-top:12px"');
  if(tab==='open') h+='<div class="chips">'+[['all',L('Hammasi','Все')],['yes',L('Gravirovka','Гравировка')],['no',L('Gravirovkasiz','Без гравировки')],['book',L('Bron','Бронь')],['gift','LP gift']].map(function(c){return '<button data-sf="'+c[0]+'" class="'+(S.sf===c[0]?'on':'')+'">'+c[1]+'</button>'}).join('')+'</div>';
