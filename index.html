@@ -696,7 +696,7 @@ function isAdm(){return !!(ME&&ME.adm)}
 function langBtn(dk){return '<button class="ib'+(dk?' dk':'')+'" data-lang="1">'+(lang==='uz'?'RU':'UZ')+'</button>'}
 function myActive(){ return ((ME&&ME.orders)||[]).filter(function(o){return o.st==='new'||o.st==='book'||o.st==='debt'}) }
 function nav(){ var act=myActive().length, st=isStaff(), v=S.v;
- return '<div class="nav n3"><button data-go="home" class="'+(v==='home'||v==='folder'||v==='prod'?'on':'')+'">'+ICON.home+L('Asosiy','Главная')+'</button>'+(st?'':'<button data-go="my" class="'+(v==='my'?'on':'')+'">'+ICON.user+L('Mening bo‘limim','Мой раздел')+(act?'<span class="cnt">'+act+'</span>':'')+'</button>')+(st?'<button data-go="staff" class="'+(v==='staff'||v==='co'||v==='codet'||v==='stats'||v==='akl'?'on':'')+'">'+ICON.clip+L('Panel','Панель')+'</button>':'')+'</div>' }
+ return '<div class="nav n3"><button data-go="home" class="'+(v==='home'||v==='folder'||v==='prod'?'on':'')+'">'+ICON.home+L('Asosiy','Главная')+'</button>'+(st?'':'<button data-go="my" class="'+(v==='my'?'on':'')+'">'+ICON.user+L('Mening bo‘limim','Мой раздел')+(act?'<span class="cnt">'+act+'</span>':'')+'</button>')+(st?'<button data-go="staff" class="'+(v==='staff'||v==='co'||v==='codet'||v==='avn'||v==='stats'||v==='akl'?'on':'')+'">'+ICON.clip+L('Panel','Панель')+'</button>':'')+'</div>' }
 function vis(){ var P=DATA.products; return isStaff()?P:P.filter(function(x){return x.qty>0}) }
 function catName(f){ return lang==='ru'?({Statuetkalar:'Статуэтки',Plaketkalar:'Плакетки',Medallar:'Медали'}[f]||f):f }
 function folderList(){
@@ -1114,6 +1114,7 @@ function vCo(){ var h='<div class="scr">'+hdr(L('Qarzdorlar','Должники')
  var nd=SF.co.list.filter(function(c){return c.bal>0||(c.arc&&!(c.bal<0))}).length, na=SF.co.list.filter(function(c){return c.bal<0}).length, at=S.cot==='a'&&na;
  h+='<div class="co2"><button class="bigdebt'+(at?' off':'')+'" data-cot="d"><small>'+L('Umumiy qarz','Общий долг')+'</small><b>'+num(SF.co.total)+'</b></button><button class="cav" data-cot="a"><small>'+L('Avanslar (biz qarzmiz)','Авансы (мы должны)')+'</small><b>'+num(SF.co.advTotal||0)+'</b></button></div>';
  h+='<div class="seg" style="margin-top:12px"><button data-cot="d" class="'+(at?'':'on')+'">'+L('Qarzdorlar','Должники')+' · '+nd+'</button><button data-cot="a" class="'+(at?'on':'')+'" style="color:#4cf04a">'+L('Avanslar','Авансы')+' · '+na+'</button></div>';
+ h+='<button class="cta2" data-avnew="1" style="margin-top:12px;width:100%">＋ '+L('Avans qabul qilish','Принять аванс')+'</button>';
  h+=srch('coq',S.coq,L('Kompaniya qidirish','Поиск компании'),0,' style="margin-top:12px"')+'<div id="res">'+coRes()+'</div>';
  return h+'</div>'+nav() }
 function coRes(){ var q=(S.coq||'').trim().toLowerCase(), av=S.cot==='a'&&SF.co.list.some(function(c){return c.bal<0}), Ls=SF.co.list.filter(function(c){return (av?c.bal<0:!(c.bal<0))&&(!q||String(c.label).toLowerCase().indexOf(q)>=0)}).slice().sort(function(a,b){return (dkey(b.last)-dkey(a.last))||(Math.abs(b.bal)-Math.abs(a.bal))});
@@ -1155,6 +1156,30 @@ function avMsg(i){ var c=i==='d'?(S.cod&&S.cod.r?{key:S.cod.key,label:S.cod.labe
  var h=['💰 <b>Avans / Аванс</b>','','🏢 <b>'+e(c.label)+'</b>','Sizda <b>'+coSum(a)+'</b> avans bor.','Keyingi buyurtmangizdan ayriladi.','','У вас аванс <b>'+num(a)+' сум</b>.','Зачтётся в следующий заказ.','','Rahmat! / Спасибо! — Laser Point'].join('\n');
  var tn=(COD[c.key]&&COD[c.key].tn)||c.tn||[];
  S.ok={pk:c.key,ptn:tn.length,title:'💰 '+L('Avans haqida xabar','Сообщение об авансе'),sub:esc(c.label)+' · +'+fmt(a),share:t,shareH:h}; render() }
+/* ===== Yangi avans (qarzi yo'q mijozdan ham) ===== */
+function avnOpen(){ S.avn={l:'',amt:'',note:'',pt:'',k:''}; S.v='avn'; render() }
+function avnMatch(l){ var q=String(l||'').replace(/\s+/g,' ').trim().toLowerCase(); if(!q||!SF.co||!SF.co.list) return null; return SF.co.list.filter(function(c){return String(c.label||'').trim().toLowerCase()===q})[0]||null }
+function vAvn(){ var A=S.avn||{}, h='<div class="scr">'+hdr(L('Avans qabul qilish','Принять аванс'),L('mijoz oldindan to‘lagan pul','предоплата клиента'),0,0,'avnb');
+ var m=avnMatch(A.l), labs=(SF.co&&SF.co.list||[]).map(function(c){return c.label}).filter(Boolean);
+ h+='<div class="box"><div class="sm" style="margin:2px 2px 6px">'+L('Mijoz yoki kompaniya','Клиент или компания')+'</div><input class="fi" id="avl" list="avll" type="text" autocomplete="off" enterkeyhint="next" placeholder="'+L('Masalan: Gift Master','Например: Gift Master')+'" value="'+esc(A.l||'')+'"><datalist id="avll">'+labs.map(function(x){return '<option value="'+esc(x)+'">'}).join('')+'</datalist>'
+  +'<div class="sm" id="avlh" style="margin:6px 2px 0">'+avnHint(A.l)+'</div>'
+  +'<input class="fi" id="ava" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" placeholder="'+L('Summa','Сумма')+'" value="'+esc(A.amt?num(A.amt):'')+'" style="margin-top:12px">'
+  +'<input class="fi" id="avt" type="text" enterkeyhint="done" autocomplete="off" placeholder="'+L('Izoh (ixtiyoriy)','Комментарий (необязательно)')+'" value="'+esc(A.note||'')+'">'
+  +'<div class="sm" style="margin:12px 2px 6px">'+L('Qanday to‘landi?','Как оплачено?')+'</div><div class="copt">'+[['naxt','💵',L('Naqd','Наличные')],['karta','💳',L('Karta','Карта')],['perch','🏦',L('O‘tkazma','Перечисл.')]].map(function(x){return '<button data-avpt="'+x[0]+'" class="'+(A.pt===x[0]?'on':'')+'"><i>'+x[1]+'</i>'+x[2]+'</button>'}).join('')+'</div>'
+  +'<button class="cta" data-avsave="1" style="width:100%;margin-top:14px'+(A.pt&&A.amt&&String(A.l||'').trim()?'':';opacity:.4')+'">'+L('Avansni qabul qilish','Принять аванс')+'</button></div>';
+ h+='<div class="sm" style="text-align:center;margin-top:8px">'+L('Keyingi zayavkalari yopilganda shu avansdan yechiladi. Kompaniya nomi zayavkadagi bilan bir xil bo‘lsin.','Спишется при закрытии следующих заявок. Название компании — как в заявках.')+'</div>';
+ return h+'</div>'+nav() }
+function avnHint(l){ if(!String(l||'').trim()) return ''; var m=avnMatch(l); if(!m) return '🆕 '+L('Yangi mijoz — avanslar ro‘yxatiga qo‘shiladi','Новый клиент — добавится в авансы');
+ return m.bal>0?'⚠️ '+L('Qarzi bor: ','Есть долг: ')+fmt(m.bal)+' — '+L('avval qarzdan yopiladi','сначала закроет долг'):m.bal<0?'💚 '+L('Hozirgi avans: ','Текущий аванс: ')+fmt(-m.bal):'✓ '+L('Tizimda bor','Есть в системе') }
+function avnSave(){ var A=S.avn, l=String(A.l||'').replace(/\s+/g,' ').trim(), amt=Math.round(Number(String(A.amt||'').replace(/\D/g,'')));
+ if(!l){ toast(L('Mijoz nomini yozing','Укажите клиента'),1); return } if(!(amt>0)){ toast(L('Summani kiriting','Введите сумму'),1); return } if(!A.pt){ toast(L('To‘lov turini tanlang','Выберите способ оплаты'),1); return }
+ var m=avnMatch(l), msg=L('Avans qabul qilasizmi: ','Принять аванс ')+fmt(amt)+' · '+ptName(A.pt)+' — '+(m?m.label:l)+'?';
+ var go=function(){ S.busy=1; render(true);
+  post({act:'bv',l:m?m.label:l,k:m?m.key:'',a:amt,t:A.pt,n:String(A.note||'').slice(0,100)},function(r){ S.busy=0;
+   if(r&&r.ok){ try{ localStorage.removeItem('lp_co') }catch(e){} SF.co=null; S.avn=null; S.cot='a'; S.v='co'; coLoad();
+    S.ok={title:'💚 '+L('Avans qabul qilindi','Аванс принят'),sub:esc(r.label||l)+' · +'+fmt(amt)+(r.bal!=null&&r.bal<0?' · '+L('jami avans: ','всего аванс: ')+fmt(-r.bal):'')}; render() }
+   else { toast((r&&r.msg)||L('Saqlanmadi','Не сохранено'),1); render(true) } }) };
+ try{ if(tg&&tg.showConfirm){ tg.showConfirm(msg,function(ok){ if(ok) go() }); return } }catch(x){} go() }
 function coLoad(){ var c=lsGet('lp_co'); if(!SF.co||SF.co.err){ if(c&&c.ok) coSet(c); else SF.co=null }
  post({act:'ba'},function(r){ if(coBusy()) return;
   if(r&&r.ok){ if(r.det){ COD=r.det; lsSet('lp_cod',COD); delete r.det } lsSet('lp_co',r); coSet(r);
@@ -2030,7 +2055,7 @@ function vGprod(){ var x=S.gprod, st=isStaff(), code=st&&GCODES?GCODES[x.id]:'';
 function gOpen(x,from){ S.gprod=x; S.gfrom=from||S.v; S.v='gprod'; S.o=null; loadGcodes(); render(); try{ loadGifts() }catch(e){} }
 function gStart(s){ if(!GIFTS||!GIFTS.items){ GPEND=s; return } GPEND=''; var x=gItems().filter(function(i){return i.id==='G'+s.slice(1)})[0]; if(!x) return;
  if(s.charAt(0)==='k'){ S.gcat=x.cat; S.v='gfolder'; render(); return } gOpen(x,'home') }
-var VIEWS={newarr:vNewarr,gpay:vGpay,gfolder:vGfolder,gprod:vGprod,kp:vKp,home:vHome,folder:vFolder,prod:vProd,order:vOrder,my:vMy,staff:vStaff,dflow:vDflow,cart:vCart,gflow:vGflow,edit:vEdit,svc:vSvc,co:vCo,codet:vCoDet,akl:vAkl,stats:vStats,usnadd:vUsnAdd};
+var VIEWS={newarr:vNewarr,gpay:vGpay,gfolder:vGfolder,gprod:vGprod,kp:vKp,home:vHome,folder:vFolder,prod:vProd,order:vOrder,my:vMy,staff:vStaff,dflow:vDflow,cart:vCart,gflow:vGflow,edit:vEdit,svc:vSvc,co:vCo,codet:vCoDet,avn:vAvn,akl:vAkl,stats:vStats,usnadd:vUsnAdd};
 /* Panel ro'yxatida joyni saqlash: zayavka ichidan (o'zgartirish, yopish, to'lov) qaytganda ro'yxat o'sha joyda tursin */
 var STT=0, STV={edit:1,dflow:1,gflow:1,gpay:1}; document.addEventListener('touchstart',function(){ STT=Date.now() },{passive:true,capture:true});
 function stSave(sc){ S.stY=sc.scrollTop; S.stA=null; var b=LASTB; if(b&&Date.now()-LASTBT<3000&&sc.contains(b)){ for(var i=0;i<b.attributes.length;i++){ var a=b.attributes[i]; if(a.name.indexOf('data-')===0){ S.stA={a:a.name,v:a.value,off:b.getBoundingClientRect().top-sc.getBoundingClientRect().top}; break } } } }
@@ -2230,6 +2255,9 @@ document.addEventListener('input',function(e){ var el=e.target, id=el.id, v=el.v
  if(id==='arn'&&S.ar){ S.ar.note=v; return }
  if(id==='coa'){ var d4=v.replace(/\D/g,''); S.cod.amt=d4; if(d4!==v) el.value=num(d4).replace(/^0$/,''); return }
  if(id==='con'){ S.cod.note=v; return }
+ if(id==='ava'&&S.avn){ var d7=v.replace(/\D/g,''); S.avn.amt=d7; if(d7!==v) el.value=num(d7).replace(/^0$/,''); return }
+ if(id==='avt'&&S.avn){ S.avn.note=v; return }
+ if(id==='avl'&&S.avn){ S.avn.l=v; var hh=document.getElementById('avlh'); if(hh) hh.innerHTML=avnHint(v); return }
 });
 document.addEventListener('keydown',function(e){ if(e.key!=='Enter') return; var el=e.target, id=el.id; if(!id||el.tagName!=='INPUT') return;
  if(id==='fw'){ e.preventDefault(); fwDone(); return }
@@ -2332,6 +2360,10 @@ document.addEventListener('click',function(e){
  if(d.co){ coDet(SF.co.list[+d.co]); return }
  if(d.cob){ S.cod=null; go('co'); return }
  if(d.copt){ S.cod.pt=d.copt; render(true); return }
+ if(d.avnew){ avnOpen(); return }
+ if(d.avnb){ S.avn=null; go('co'); return }
+ if(d.avpt){ S.avn.pt=d.avpt; render(true); return }
+ if(d.avsave){ avnSave(); return }
  if(d.dex){ S.dex=S.dex||{}; S.dex[d.dex]=!S.dex[d.dex]; render(true); return }
  if(d.gpay){ gpOpen(d.gpay); return }
  if(d.gnote){ var g=DG[d.gnote]; if(g) dkOpen('note',{key:g.key,label:g.label,bal:g.bal,arc:g.arc,tn:[],nl:g.nl,tl:dInfo(g.key).tl||null,orders:g.os}); return }
