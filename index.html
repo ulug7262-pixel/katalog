@@ -96,6 +96,7 @@ h1{margin:0;font:700 22px var(--f-head)}
 .sheet h3{margin:0 0 4px;font:700 19px var(--f-head)}
 .pick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
 .pick button{height:52px;border-radius:13px;border:1px solid var(--line);background:var(--bg);font-weight:600}
+.pick button.on{border-color:var(--acc,#3df02f);color:var(--acc,#3df02f);box-shadow:inset 0 0 0 1px var(--acc,#3df02f)}
 .drop{height:120px;border:2px dashed var(--line);border-radius:14px;display:grid;place-items:center;color:var(--muted);margin-top:12px;width:100%;background:var(--bg)}
 .toast{position:absolute;left:16px;right:16px;top:14px;background:var(--solid);color:#fff;padding:12px 14px;border-radius:14px;font-size:14px;z-index:9;display:flex;gap:8px;align-items:center}
 .empty{text-align:center;color:var(--muted);padding:40px 10px}
@@ -1823,25 +1824,26 @@ function vCart(){
   h+='<div class="oc cit"><div class="tp2">'+thumbHtml(pic,'','')+'<span style="flex:1;min-width:0"><b>'+esc(it.name)+'</b><br><span class="sm">'+tLabel(it.g)+'</span><br><b class="csum">'+fmt(cartU(it)*it.q)+'</b>'+(bad?'<span class="sm" style="display:block;color:var(--sale)">'+L('Omborda faqat ','На складе только ')+left+'</span>':'')+'</span><span class="cst"><button class="cx1" data-cdel="'+i+'" aria-label="✕">'+ICON.x+'</button><span class="stp2"><button data-cq="'+i+':-1">−</button><b>'+it.q+'</b><button data-cq="'+i+':1">+</button></span></span></div></div>' });
  h+='<button class="cadd2" data-go="home">＋ '+L('Yana tovar qo‘shish','Добавить ещё товар')+'</button>';
  h+='<div class="rcpt" style="margin-top:12px">'+(st?'<button class="rr" data-cwho="1"><span>'+L('Kim uchun','Для кого')+'</span><b'+(CWHO?'':' style="color:var(--sale)"')+'>'+esc(CWHO?CWHO.nm:L('Tanlang','Выберите'))+'</b><em>›</em></button>':'')+'<div class="rr tot"><span>'+L('Jami','Итого')+'</span><b>'+fmt(cartSum())+'</b></div></div>';
+ h+='<div class="pick" style="margin-top:12px"><button data-cbk="0" class="'+(S.cbk?'':'on')+'">🛒 '+L('Buyurtma','Заказ')+'</button><button data-cbk="1" class="'+(S.cbk?'on':'')+'">🕐 '+L('Bron · 48 soat','Бронь · 48 ч')+'</button></div>'+(S.cbk?'<div class="sm" style="margin:6px 2px 0">'+L('Tovarlar 48 soat ushlab turiladi, keyin tasdiqlanadi yoki bekor bo‘ladi','Товары держим 48 часов, затем подтверждение или отмена')+'</div>':'');
  if(S.cerr) h+='<div class="msg err">'+esc(S.cerr)+'</div>';
- h+='<button class="cta cta3" style="margin-top:14px" data-cconf="1" '+(st&&!CWHO?'disabled':'')+'>'+L('Buyurtma berish · ','Заказать · ')+fmt(cartSum())+'</button><button class="sec2" data-cclr="1">'+L('Savatni tozalash','Очистить корзину')+'</button>';
+ h+='<button class="cta cta3" style="margin-top:14px" data-cconf="1" '+(st&&!CWHO?'disabled':'')+'>'+(S.cbk?L('Bron qilish · ','Забронировать · ')+CART.length+L(' ta tovar',' тов.'):L('Buyurtma berish · ','Заказать · ')+fmt(cartSum()))+'</button><button class="sec2" data-cclr="1">'+L('Savatni tozalash','Очистить корзину')+'</button>';
  return h+'</div>' }
 function cartConfirm(){
  if(!CART.length) return; var st=isStaff();
  if(!INIT()){ S.cerr=L('Buyurtma berish uchun botda bir marta ro‘yxatdan o‘ting.','Чтобы заказать, зарегистрируйтесь в боте.'); render(true); return }
  for(var i=0;i<CART.length;i++){ var p=cartProd(CART[i]); if(p&&CART[i].q>(Number(p.qty)||0)){ S.cerr=CART[i].name+': '+L('omborda faqat ','на складе только ')+(Number(p.qty)||0); render(true); return } }
  if(st&&!CWHO){ return } if(!st) wAsk();
- var items=CART.slice(), who=CWHO, sum=cartSum(), cg='S'+Date.now().toString(36), n0=String(Date.now())+Math.random().toString(36).slice(2,6);
+ var items=CART.slice(), who=CWHO, sum=cartSum(), cg='S'+Date.now().toString(36), n0=String(Date.now())+Math.random().toString(36).slice(2,6), bk=!!S.cbk; S.cbk=0;
  CART=[]; cartSave(); CWHO=null; S.cerr='';
  try{ tg&&tg.HapticFeedback&&tg.HapticFeedback.notificationOccurred('success') }catch(e){}
  items.forEach(function(it){ var p=cartProd(it); if(p) p.qty=Math.max(0,p.qty-it.q) });
- var title=L('Buyurtma qabul qilindi','Заказ принят'); S.ok={title:title,sub:items.length+L(' ta tovar · ',' тов. · ')+fmt(sum)}; S.v='home'; render();
+ var title=bk?L('Bron qilindi','Забронировано'):L('Buyurtma qabul qilindi','Заказ принят'); S.ok={title:title,sub:items.length+L(' ta tovar',' тов.')+(bk?' · 48 '+L('soat','ч'):' · '+fmt(sum))}; S.v='home'; render();
  setTimeout(function(){ if(S.ok&&S.ok.title===title) S.ok=null; render() },1500);
  ORDN++; try{ tg&&tg.enableClosingConfirmation&&tg.enableClosingConfirmation() }catch(e){}
  var failed=[], k=0, fin=function(){ ORDN=Math.max(0,ORDN-1); try{ if(!ORDN&&!Q.length&&!QRUN) tg&&tg.disableClosingConfirmation&&tg.disableClosingConfirmation() }catch(e){}
    if(failed.length){ failed.forEach(function(f){ var p=cartProd(f); if(p) p.qty+=f.q; CART.push(f) }); cartSave(); if(st) CWHO=who; toast(L('Saqlanmadi: ','Не сохранено: ')+failed.map(function(f){return f.name}).join(', ')+' — '+L('savatda qoldi','остались в корзине'),1) }
    if(st) refreshStaff(true); else loadMe(); setTimeout(load,500); render(true) };
- api({act:'ordc',d:INIT(),items:JSON.stringify(items.map(function(it){return {id:it.id,q:it.q,g:it.g}})),n:n0,w:(who?who.text:''),wu:(who?who.uid||'':''),cg:cg},function(r){
+ api({act:'ordc',d:INIT(),items:JSON.stringify(items.map(function(it){return {id:it.id,q:it.q,g:bk?'book':it.g}})),n:n0,w:(who?who.text:''),wu:(who?who.uid||'':''),cg:cg},function(r){
   var R=(r&&r.res)||[], okI=[]; items.forEach(function(it,i){ var x=R[i]; if(!(x&&x.ok)){ it.err=(x&&x.msg)||(r&&r.msg)||''; failed.push(it) } else okI.push(it) }); fin(); try{ cartCollage(okI,cg) }catch(e){} },true) }
 function cartWho(){ S.o={x:{name:L('Savat','Корзина'),id:''},cartco:1,step:'who',c:{staff:true,rules:{}},pk:{mode:null},who:null}; S.v='order'; render(); if(isStaff()) loadUsers(function(){}) }
 
@@ -2379,6 +2381,7 @@ document.addEventListener('click',function(e){
  if(d.cob){ S.cod=null; go('co'); return }
  if(d.copt){ S.cod.pt=d.copt; render(true); return }
  if(d.avnew){ avnOpen(); return }
+ if(d.cbk!=null){ S.cbk=d.cbk==='1'?1:0; render(true); return }
  if(d.umqb){ S.v='co'; if(!SF.co) coLoad(); render(); return }
  if(d.umqo){ umqOpen(); return }
  if(d.umqi!=null){ var ux=SF.umq&&SF.umq.list[+d.umqi]; if(ux&&ux.deb){ coDet({key:ux.key,label:ux.label}) } else if(ux) toast(L('Bu mijoz yopilmagan zayavkada — Panel’dan qarang','Клиент с незакрытой заявкой — смотрите в Панели'),1); return }
