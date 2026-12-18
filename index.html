@@ -84,6 +84,7 @@ h1{margin:0;font:700 22px var(--f-head)}
 .stats button.on{border:2px solid var(--ink);padding:9px 11px}
 .stats b{font:700 22px var(--f-head)}
 .avsug{display:flex;flex-direction:column;gap:6px;margin-top:8px}.avsug button{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--card2,#1b232e);border:1px solid var(--line,#2a3340);border-radius:12px;padding:10px 12px;color:inherit;font:inherit;text-align:left}.avsug b{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.avsug span{font-size:12px;color:var(--muted,#8b96a8);flex:none}.avsug .r{color:#FF7154}.avsug .g{color:#3df02f}
+.kzg{display:block;width:100%;text-align:left;background:var(--card,#1b232e);border:1px solid var(--line,#2a3340);border-radius:14px;padding:10px 12px;margin-top:8px;color:inherit;font:inherit}.kzt{display:flex;justify-content:space-between;gap:8px;align-items:center}.kzt b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kzt i{font-style:normal;font-size:11px;padding:2px 8px;border-radius:8px;flex:none}.kzb{background:#1f2c3a;color:#4aa3ff}.kzr{background:#3a1f1f;color:#FF7154}.kzgg{background:#1f3a22;color:#3df02f}.kzf{flex:1;background:var(--bg,#0e1116);border-radius:10px;padding:6px 10px;display:flex;flex-direction:column}.kzf small{font-size:11px;color:var(--muted,#8b96a8)}.kzf input{background:none;border:0;color:inherit;font:inherit;font-weight:600;padding:2px 0;outline:none;width:100%}
 .stsub{font-size:11px;color:var(--muted,#8b96a8);margin-top:1px;line-height:1.2}
 .cl{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:var(--bg);font-size:13px}
 .cl em{margin-left:auto;font-style:normal;font-weight:600;font-size:12px;color:var(--good)}
@@ -1364,7 +1365,7 @@ function qsClick(d){
 
 /* ===== 📄 Tijorat taklifi (KP) — faqat admin, faqat hujjat ===== */
 function kpTile(){ return '<button class="folder" data-kpnew="1"><span class="fic">'+ICON.clip+'</span><span><b>'+L('Tijorat taklifi','Коммерческое предл.')+'</b><span class="n">'+L('KP · PDF','КП · PDF')+'</span></span></button>' }
-function kpStart(sel){ S.kp={step:sel?'form':'pick',sel:sel||{},q:'',co:'',nm:'',eng:'yes',disc:0,lang:'ru'}; S.sheet=null; go('kp') }
+function kpStart(sel){ S.kp={step:sel?'form':'pick',sel:sel||{},q:'',co:'',nm:'',eng:'yes',disc:0,lang:'ru',src:'cat',zs:'open',zi:null,zid:''}; S.sheet=null; go('kp') }
 function kpCount(){ return Object.keys(S.kp.sel).length }
 function kpPickRes(){ var K=S.kp, q=String(K.q||'').trim().toLowerCase(), n=/^\d{1,6}$/.test(q)?parseInt(q,10):0;
  var list=n?qsItems(n):DATA.products.filter(function(x){ return !q||(x.name+' '+x.id).toLowerCase().indexOf(q)>=0 });
@@ -1373,25 +1374,44 @@ function kpPickRes(){ var K=S.kp, q=String(K.q||'').trim().toLowerCase(), n=/^\d
  if(!list.length) h+='<div class="empty">'+L('Hech narsa topilmadi','Ничего не найдено')+'</div>';
  var k=kpCount(); if(k) h+='<div style="height:80px"></div><button class="qsbar nn" data-kpnext="1">'+L('Davom etish · ','Далее · ')+k+L(' ta →',' →')+'</button>';
  return h }
+/* --- KP: zayavkadan (faqat admin) --- */
+function kpZLoad(){ if(SF.kpz&&Date.now()-SF.kpz.at<60000) return; post({act:'kpz'},function(r){ if(r&&r.ok){ SF.kpz={at:Date.now(),list:r.list||[]}; if(S.v==='kp'&&S.kp&&S.kp.src==='zay'&&S.kp.step==='pick') render(true) } else toast((r&&r.msg)||L('Yuklanmadi','Не загрузилось'),1) },true) }
+function kpZRes(){ var K=S.kp; if(!SF.kpz) return '<div class="load"><span class="spin2"></span></div>';
+ var q=String(K.q||'').trim().toLowerCase(), cnt={open:0,debt:0,done:0};
+ SF.kpz.list.forEach(function(g){ cnt[g.st]=(cnt[g.st]||0)+1 });
+ var L1=SF.kpz.list.filter(function(g){ if(g.st!==K.zs) return false; if(!q) return true; return (g.id+' '+g.cu+' '+g.co+' '+g.it.map(function(x){return x.nm}).join(' ')).toLowerCase().indexOf(q)>=0 });
+ var TG={open:['ochiq','открыт','b'],debt:['qarzda','в долг','r'],done:['bajarilgan','выполнен','gg']};
+ var h=L1.slice(0,120).map(function(g){ var i=SF.kpz.list.indexOf(g), t=TG[g.st]||TG.open, nm=[g.co,g.cu].filter(Boolean).join(' · ')||'—';
+  return '<button class="kzg" data-kpz="'+i+'"><span class="kzt"><b>№'+esc(g.id)+' · '+esc(nm)+'</b><i class="kz'+t[2]+'">'+L(t[0],t[1])+'</i></span><span class="sm">'+(g.it.length>1?'🛒 '+g.it.length+L(' ta tovar · ',' тов. · '):'')+esc(g.it.map(function(x){return x.nm+' ×'+x.q}).join(' · '))+' · '+esc(g.d)+'</span></button>' }).join('');
+ if(!L1.length) h='<div class="empty">'+L('Zayavka topilmadi','Заявки не найдены')+'</div>';
+ return h }
+function kpZPick(i){ var K=S.kp, g=SF.kpz&&SF.kpz.list[i]; if(!g) return; K.zid=g.id; K.co=g.co||''; K.nm=g.cu||'';
+ K.zi=g.it.map(function(x){ return {id:x.id,nm:x.nm,q:String(x.q||1),p:String(x.p||''),g:x.g} });
+ K.eng=g.it.some(function(x){return x.g==='yes'})?'yes':(g.it.every(function(x){return x.g==='no'})?'no':'yes'); K.step='form'; render() }
 function kpSeg(key,opts){ return '<div class="kseg">'+opts.map(function(o){ return '<button data-kps="'+key+':'+o[0]+'" class="'+(String(S.kp[key])===String(o[0])?'on':'')+'">'+o[1]+'</button>' }).join('')+'</div>' }
 function vKp(){ var K=S.kp||(S.kp={step:'pick',sel:{},q:'',co:'',nm:'',eng:'yes',disc:0,lang:'ru'});
+ if(!K.src) K.src='cat'; if(!K.zs) K.zs='open';
  if(K.step==='pick'){
-  var h='<div class="scr nonav">'+hdr(L('Tijorat taklifi','Коммерческое предложение'),L('1 · tovarlarni tanlang','1 · выберите товары'),1,2,'kpb');
+  var h='<div class="scr nonav">'+hdr(L('Tijorat taklifi','Коммерческое предложение'),K.src==='zay'?L('1 · zayavkani tanlang','1 · выберите заявку'):L('1 · tovarlarni tanlang','1 · выберите товары'),1,2,'kpb');
+  if(isAdm()) h+=kpSeg('src',[['cat','📦 '+L('Katalogdan','Из каталога')],['zay','🧾 '+L('Zayavkadan','Из заявки')]]);
+  if(K.src==='zay'){ kpZLoad(); h+=kpSeg('zs',[['open',L('Ochiq','Открытые')],['debt',L('Qarzda','В долг')],['done',L('Bajarilgan','Выполнено')]])+srch('kpq',K.q,L('Mijoz, № yoki tovar','Клиент, № или товар'))+'<div id="res">'+kpZRes()+'</div>'; return h+'</div>' }
   h+=srch('kpq',K.q,L('Nom yoki son (masalan 150)','Название или кол-во (напр. 150)'))+'<div id="res">'+kpPickRes()+'</div>';
   return h+'</div>' }
  var ids=Object.keys(K.sel), P={}; DATA.products.forEach(function(x){ P[x.id]=x });
  var h2='<div class="scr nonav">'+hdr(L('Tijorat taklifi','Коммерческое предложение'),L('2 · ma’lumotlar','2 · данные'),2,2,'kpb');
  h2+='<div class="lbl">'+L('Kimga (ixtiyoriy)','Кому (необязательно)')+'</div><label class="search fre"><input id="kco" type="text" enterkeyhint="next" autocomplete="off" placeholder="'+esc(L('Kompaniya','Компания'))+'" value="'+esc(K.co)+'"></label><label class="search fre" style="margin-top:8px"><input id="knm" type="text" enterkeyhint="done" autocomplete="off" placeholder="'+esc(L('Ism','Имя'))+'" value="'+esc(K.nm)+'"></label>';
- h2+='<div class="lbl">'+L('Tovarlar va soni','Товары и кол-во')+'</div>'+ids.map(function(id){ var x=P[id]; if(!x) return ''; return '<div class="kpit on" style="cursor:default"><span class="kph">'+(x.photos&&x.photos[0]?'<img src="'+esc(x.photos[0])+'" alt="">':'')+'</span><span style="flex:1;min-width:0"><b>'+esc(x.name)+'</b><span class="sm">'+fmt(K.eng==='yes'?(x.priceE||x.price):(x.price||x.priceE))+'</span></span><input class="kqty" id="kpn_'+esc(id)+'" inputmode="numeric" enterkeyhint="done" value="'+esc(K.sel[id])+'" placeholder="0"><button class="kx" data-kpt="'+esc(id)+'" aria-label="✕">✕</button></div>' }).join('');
+ if(K.src==='zay'&&K.zi){ var zt=0; h2+='<div class="lbl">'+L('Tovarlar','Товары')+' · №'+esc(K.zid)+'</div>'+K.zi.map(function(z,i){ var x=P[z.id], q=parseInt(z.q,10)||0, pr=parseInt(z.p,10)||0; zt+=q*pr;
+   return '<div class="kpit on" style="cursor:default;flex-wrap:wrap"><span class="kph">'+(x&&x.photos&&x.photos[0]?'<img src="'+esc(x.photos[0])+'" alt="">':'')+'</span><span style="flex:1;min-width:0"><b>'+esc(z.nm)+'</b>'+(!x||!(x.qty>0)?'<span class="sm" style="color:#FFB020">⚠️ '+L('Omborda yo‘q — KP’ga baribir qo‘shiladi','Нет на складе — в КП всё равно войдёт')+'</span>':'<span class="sm">'+L('omborda ','на складе ')+x.qty+'</span>')+'</span><button class="kx" data-kzx="'+i+'" aria-label="✕">✕</button><span style="display:flex;gap:8px;width:100%;margin-top:6px"><label class="kzf"><small>'+L('Soni','Кол-во')+'</small><input id="kzq_'+i+'" inputmode="numeric" enterkeyhint="done" value="'+esc(z.q)+'"></label><label class="kzf"><small>'+L('Narx (1 dona)','Цена (1 шт)')+'</small><input id="kzp_'+i+'" inputmode="numeric" enterkeyhint="done" value="'+esc(z.p?num(z.p):'')+'"></label></span></div>' }).join('')+'<div class="rr tot" style="margin-top:10px"><span>'+L('Jami','Итого')+'</span><b id="kzt">'+fmt(zt)+'</b></div>' }
+ else h2+='<div class="lbl">'+L('Tovarlar va soni','Товары и кол-во')+'</div>'+ids.map(function(id){ var x=P[id]; if(!x) return ''; return '<div class="kpit on" style="cursor:default"><span class="kph">'+(x.photos&&x.photos[0]?'<img src="'+esc(x.photos[0])+'" alt="">':'')+'</span><span style="flex:1;min-width:0"><b>'+esc(x.name)+'</b><span class="sm">'+fmt(K.eng==='yes'?(x.priceE||x.price):(x.price||x.priceE))+'</span></span><input class="kqty" id="kpn_'+esc(id)+'" inputmode="numeric" enterkeyhint="done" value="'+esc(K.sel[id])+'" placeholder="0"><button class="kx" data-kpt="'+esc(id)+'" aria-label="✕">✕</button></div>' }).join('');
  h2+='<div class="lbl">'+L('Narx','Цена')+'</div>'+kpSeg('eng',[['yes',L('Gravirovka bilan','С гравировкой')],['no',L('Gravirovkasiz','Без гравировки')]]);
  h2+='<div class="lbl">'+L('Chegirma','Скидка')+'</div>'+kpSeg('disc',[[0,L('Yo‘q','Нет')],[3,'3%'],[5,'5%'],[10,'10%']]);
  h2+='<div class="lbl">'+L('Hujjat tili','Язык документа')+'</div>'+kpSeg('lang',[['ru','Русский'],['uz','O‘zbekcha']]);
  h2+='<div class="sm" style="margin-top:10px">'+L('Amal qilish muddati — 30 kun. KP raqami o‘zi qo‘yiladi.','Срок действия — 30 дней. Номер КП ставится автоматически.')+'</div>';
  h2+='<div style="height:80px"></div><button class="qsbar nn" data-kpgo="1">📄 '+L('PDF yasash','Создать PDF')+'</button>';
  return h2+'</div>' }
-function kpSend(){ var K=S.kp, items=[]; Object.keys(K.sel).forEach(function(id){ var q=parseInt(K.sel[id],10)||0; if(q>0) items.push({id:id,q:q}) });
+function kpSend(){ var K=S.kp, items=[], zay=K.src==='zay'&&K.zi; if(zay) K.zi.forEach(function(z){ var q=parseInt(z.q,10)||0, pr=parseInt(String(z.p).replace(/\D/g,''),10)||0; if(q>0) items.push({id:z.id,q:q,p:pr,nm:z.nm}) }); else Object.keys(K.sel).forEach(function(id){ var q=parseInt(K.sel[id],10)||0; if(q>0) items.push({id:id,q:q}) });
  if(!items.length){ toast(L('Sonini yozing','Укажите количество'),true); return }
- var payload=JSON.stringify({items:items,co:K.co.trim(),nm:K.nm.trim(),eng:K.eng,disc:+K.disc||0,lang:K.lang}), title=L('KP tayyorlanmoqda','КП готовится');
+ var payload=JSON.stringify({items:items,co:K.co.trim(),nm:K.nm.trim(),eng:K.eng,disc:+K.disc||0,lang:K.lang,nost:zay?1:0,zid:zay?K.zid:''}), title=L('KP tayyorlanmoqda','КП готовится');
  S.ok={title:title,sub:L('PDF bot chatingizga keladi — mijozga forward qiling','PDF придёт в чат с ботом — перешлите клиенту')}; render();
  setTimeout(function(){ if(S.ok&&S.ok.title===title) S.ok=null; S.kp=null; if(S.v==='kp') S.v='home'; render() },1600);
  post({act:'kp',kp:payload},function(r){ if(r&&r.ok) toast(L('KP № ','КП № ')+r.no+L(' yuborildi',' отправлено')); else toast((r&&r.msg)||L('KP yuborilmadi','КП не отправлено'),true) },true) }
@@ -1401,12 +1421,15 @@ function kpClick(d){
  if(d.kpb){ if(S.kp&&S.kp.step==='form'){ S.kp.step='pick'; render(); return true } S.kp=null; go('home'); return true }
  if(d.kpt){ var K=S.kp, id=d.kpt; if(K.sel[id]!==undefined) delete K.sel[id]; else K.sel[id]=String(/^\d{1,6}$/.test(String(K.q).trim())?parseInt(K.q,10):1); if(K.step==='form'&&!kpCount()) K.step='pick'; if(K.step==='pick') updRes(); else render(true); return true }
  if(d.kpnext){ S.kp.step='form'; render(); return true }
- if(d.kps){ var p=d.kps.split(':'); S.kp[p[0]]=p[0]==='disc'?+p[1]:p[1]; render(true); return true }
+ if(d.kpz!=null){ kpZPick(+d.kpz); return true }
+ if(d.kzx!=null){ S.kp.zi.splice(+d.kzx,1); if(!S.kp.zi.length){ S.kp.step='pick' } render(true); return true }
+ if(d.kps){ var p=d.kps.split(':'); S.kp[p[0]]=p[0]==='disc'?+p[1]:p[1]; if(p[0]==='src'){ S.kp.q=''; S.kp.step='pick' } render(true); return true }
  if(d.kpgo){ kpSend(); return true }
  return false }
 function kpInput(id,v,el){
- if(id==='kpq'){ S.kp.q=v; clrBtn('kpq',v); updRes(); return true }
+ if(id==='kpq'){ S.kp.q=v; clrBtn('kpq',v); if(S.kp.src==='zay'){ var rs=document.getElementById('res'); if(rs) rs.innerHTML=kpZRes() } else updRes(); return true }
  if(id==='kco'){ S.kp.co=v; return true }
+ if(id.indexOf('kzq_')===0||id.indexOf('kzp_')===0){ var zi=+id.slice(4), dd=v.replace(/\D/g,'').slice(0,9); var z=S.kp.zi&&S.kp.zi[zi]; if(!z) return true; if(id.charAt(2)==='q'){ z.q=dd; if(dd!==v) el.value=dd } else { z.p=dd; var fv=dd?num(dd):''; if(fv!==v) el.value=fv } var tt=0; S.kp.zi.forEach(function(x){ tt+=(parseInt(x.q,10)||0)*(parseInt(x.p,10)||0) }); var te=document.getElementById('kzt'); if(te) te.textContent=fmt(tt); return true }
  if(id==='knm'){ S.kp.nm=v; return true }
  if(id.indexOf('kpn_')===0){ var dd=v.replace(/\D/g,'').slice(0,6); if(dd!==v) el.value=dd; S.kp.sel[id.slice(4)]=dd; return true }
  return false }
