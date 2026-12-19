@@ -1966,7 +1966,7 @@ function gfAmt(o){ var F=S.gf, a=F.av[o.id]; if(a&&a.auto) return 0; if(a&&a.par
 function gfTot(){ var s=0; S.gf.os.forEach(function(o){ s+=gfAmt(o) }); return s }
 function gfAvans(){ var F=S.gf; if(F.avc) return; F.avc=1; F.avl=1; render(true); var i=0, first=true;
  var next=function(){ var o=F.os[i++]; if(S.gf!==F) return; if(!o){ F.avl=0; if(F.os.every(function(x){return F.av[x.id]&&F.av[x.id].auto})){ F.pay='avans'; gfFinish(); return } render(true); return }
-  post({act:'sa',id:o.id,row:o.row},function(r){ if(r&&r.ok&&r.auto) F.av[o.id]={auto:1,left:r.auto.left}; else if(r&&r.ok&&r.part) F.av[o.id]={part:r.part};
+  post({act:'sa',id:o.id,row:o.row,q:1},function(r){ if(r&&r.ok&&r.auto){ F.av[o.id]={auto:1,left:r.auto.left,amt:r.auto.amount}; if(!F.avb) F.avb=(+r.auto.left||0)+(+r.auto.amount||0) } else if(r&&r.ok&&r.part){ F.av[o.id]={part:r.part}; if(!F.avb) F.avb=+r.part.av||0 }
    if(first){ first=false; if(r&&r.ok&&!r.auto&&!r.part){ F.avl=0; render(true); return } }   // bitta mijoz: avans yo'q bo'lsa qolganlarini tekshirmaymiz
    next() },true) };
  next() }
@@ -1999,7 +1999,9 @@ function gfFinish(){ var GS=[], GI=[], PH=[], F=S.gf, r=SF.list, payV={cash:'nax
   var later=F.pay==='later'&&!a.auto;
   if(later&&r){ var d=Object.assign({},o,{amount:o.full||o.amount,photo:ph}); r.debt.unshift(d); r.total=(r.total||0)+(+d.amount||0); lsSet('lp_sl',r) }
   if(!later&&DL&&DL.list) DL.list.unshift({id:o.id,row:o.row,name:o.name,qty:o.qty,engr:o.engr,date:ds,sum:o.full||o.amount,pay:a.auto?'avans':payV,pic:o.pic||'',wp:ph,cust:o.cust,phone:o.phone,company:o.company,fw:o.fw,tgu:o.tgu}) });
- GS.push({act:'gclose',n:'g'+F.os[0].id+'_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),items:JSON.stringify(GI),checks:JSON.stringify(F.checks||[])}); GS=GS.concat(PH); qpush({id:F.os[0].id,steps:GS,done:function(){ loadDone(true) }});   // bitta so'rovda hammasi yopiladi
+ var PL={cash:'naxt',card:'karta',transfer:'perechisleniye',later:'qarzga'}[F.pay]||'qarzga';
+ var avs=F.avb>0?JSON.stringify({b:F.avb,base:zBase(F.os[0].id),L:F.os.map(function(o){ var a=F.av[o.id]||{}, sm=a.part?+a.part.amount:(a.auto&&a.amt?+a.amt:(+o.full||+o.amount||0)); return {row:o.row,nm:o.name,q:o.qty,s:sm,a:a.auto?sm:(a.part?+a.part.av:0),pl:PL} })}):'';
+ GS.push({act:'gclose',n:'g'+F.os[0].id+'_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),items:JSON.stringify(GI),checks:JSON.stringify(F.checks||[]),avs:avs}); GS=GS.concat(PH); qpush({id:F.os[0].id,steps:GS,done:function(){ loadDone(true) }});   // bitta so'rovda hammasi yopiladi
  S.gf=null; S.v='staff';
  var title=F.pay==='later'?L('Qarzga yozildi','Записано в долг'):L('Savat yopildi','Корзина закрыта'); S.ok={title:title,sub:F.os.length+L(' ta tovar',' тов.')+(F.pay&&PAYS[F.pay]&&F.pay!=='later'?' · '+L(PAYS[F.pay][0],PAYS[F.pay][1]):'')};
  render(); setTimeout(function(){ if(S.ok&&S.ok.title===title){ S.ok=null; render(true) } },1700) }
