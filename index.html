@@ -1475,7 +1475,12 @@ function preRow(o){ var tot=Math.round(o.full||o.amount||0), p=Math.round(o.part
  return '<button class="prebtn" data-pre="'+esc(o.id)+'">💵 '+L('Oldindan to‘lov','Предоплата')+'</button>' }
 function preOpen(id){ var o=preFind(id); if(!o){ toast(L('Zakaz topilmadi','Заказ не найден'),true); return false }
  var tot=Math.round(o.full||o.amount||0), p=Math.round(o.part||0);
- S.pre={id:o.id,row:o.row,name:o.name,tot:tot,old:p,v:p?String(p):'',type:'',step:'amt'}; S.sheet='pre'; render(true); preFocus(); return true }
+ S.pre={id:o.id,row:o.row,name:o.name,tot:tot,old:p,v:p?String(p):'',type:'',step:'amt'};
+ // savat: oldindan to'lov butun savat summasidan; saqlashda tovarlarga ketma-ket taqsimlanadi
+ var gs=o.cg?((SF.list&&SF.list.open)||[]).filter(function(x){ return x.cg===o.cg&&engKind(x)!=='book' }):[];
+ if(gs.length>1){ var T=0, PP=0; gs.forEach(function(x){ T+=Math.round(x.full||x.amount||0); PP+=Math.round(x.part||0) });
+  S.pre={id:zBase(o.id),row:o.row,name:L('Savat · ','Корзина · ')+gs.length+L(' ta tovar',' тов.'),tot:T,old:PP,v:PP?String(PP):'',type:'',step:'amt',g:gs.map(function(x){ return {id:String(x.id),row:x.row,tot:Math.round(x.full||x.amount||0),old:Math.round(x.part||0)} })} }
+ S.sheet='pre'; render(true); preFocus(); return true }
 function preFocus(){ setTimeout(function(){ var el=$('prein'); if(el){ try{ el.focus(); var v=el.value; el.setSelectionRange(v.length,v.length) }catch(e){} } },80) }
 function preInfo(){ var P=S.pre, n=+P.v||0; if(!n) return '<span class="sm">'+L('Summani yozing','Введите сумму')+'</span>';
  if(n>P.tot) return '<span style="color:#FF7154">'+L('Jami summadan ko‘p','Больше суммы заказа')+'</span>';
@@ -1493,12 +1498,21 @@ function preSheet(){ var P=S.pre; if(!P) return ''; var n=+P.v||0, h;
    +'<button class="cta" style="width:100%;flex:none" data-presave="1"'+(P.type?'':' disabled')+'>✓ '+L('Saqlash','Сохранить')+'</button><button class="cancel" data-prestep="1">'+L('Orqaga','Назад')+'</button>';
  }
  return '<div class="sheet" data-close="1"><div class="qssh">'+h+'</div></div>' }
-function preSave(amt,type){ var P=S.pre; if(!P) return; var o=preFind(P.id), prev=o?o.part:0, id=P.id, tot=P.tot;
+function preSave(amt,type){ var P=S.pre; if(!P) return; if(P.g) return preSaveG(amt,type); var o=preFind(P.id), prev=o?o.part:0, id=P.id, tot=P.tot;
  if(o) o.part=amt; S.sheet=null; S.pre=null;
  var title=amt?L('Oldindan to‘lov yozildi','Предоплата записана'):L('Oldindan to‘lov o‘chirildi','Предоплата удалена');
  S.ok={title:title,sub:'№'+esc(id)+(amt?' · '+L(PAYS[type][0],PAYS[type][1])+' · '+fmt(amt)+' · '+L('qoldi ','остаток ')+fmt(Math.max(tot-amt,0)):'')}; render();
  setTimeout(function(){ if(S.ok&&S.ok.title===title){ S.ok=null; render(true) } },1600);
  qpush({id:String(id),steps:[{act:'pre',id:String(id),row:P.row,amt:amt,type:type||'',_then:function(r){ if(o&&r&&r.part!=null) o.part=r.part; if(S.v==='staff'&&!S.ok&&!S.sheet) render(true) }}],fail:function(r){ if(o) o.part=prev; if(!S.ok) render(true) }}) }
+function preSaveG(amt,type){ var P=S.pre, left=amt, steps=[], prev={};
+ P.g.forEach(function(it){ var a=Math.min(it.tot,Math.max(left,0)); left-=a; var o=preFind(it.id); prev[it.id]=o?o.part:0;
+  if(o) o.part=a; if(a===it.old) return;
+  steps.push({act:'pre',id:it.id,row:it.row,amt:a,type:a?(type||''):'',_then:(function(oo){ return function(r){ if(oo&&r&&r.part!=null) oo.part=r.part; if(S.v==='staff'&&!S.ok&&!S.sheet) render(true) } })(o)}) });
+ S.sheet=null; S.pre=null;
+ var title=amt?L('Oldindan to‘lov yozildi','Предоплата записана'):L('Oldindan to‘lov o‘chirildi','Предоплата удалена');
+ S.ok={title:title,sub:'№'+esc(P.id)+' · '+esc(P.name)+(amt?' · '+L(PAYS[type][0],PAYS[type][1])+' · '+fmt(amt)+' · '+L('qoldi ','остаток ')+fmt(Math.max(P.tot-amt,0)):'')}; render();
+ setTimeout(function(){ if(S.ok&&S.ok.title===title){ S.ok=null; render(true) } },1600);
+ if(steps.length) qpush({id:String(P.g[0].id),steps:steps,fail:function(){ P.g.forEach(function(it){ var o=preFind(it.id); if(o) o.part=prev[it.id] }); if(!S.ok) render(true) }}) }
 function preClick(d){
  if(d.pre){ preOpen(d.pre); return true }
  if(d.prenext){ var P=S.pre, n=+P.v||0; if(!(n>0&&n<=P.tot)) return true; P.step='type'; render(true); return true }
