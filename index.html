@@ -992,9 +992,27 @@ function staffRes(){
  if(!Ls.length) return h+'<div class="empty">'+L('Bu yerda hozircha hech narsa yo‘q','Здесь пока пусто')+'</div>';
  if(tab==='open') return h+gGroup(Ls.slice(0,400)).map(function(e){return e.g?gCard(e.g):sCard(e.o,tab)}).join('');
  if(tab==='debt') return h+dGroups(Ls).map(dCard).join('');
- return h+Ls.slice(0,400).map(function(o){return sCard(o,tab)}).join('') }
+ return h+dnGroup(Ls.slice(0,400)).map(function(e){return e.g?dnCard(e.g):sCard(e.o,tab)}).join('') }
+/* Bajarilgan: bitta zayavka (savat, /1 /2 ...) bitta kartada; qarzda qolgan qismi ham ko'rinadi */
+function dnBase(o){ var s=String(o.id); return s.indexOf('/')>0?s.split('/')[0]:'' }
+function dnGroup(Ls){ var by={}, out=[], seen={}, dbt=(SF.list&&SF.list.debt)||[];
+ Ls.forEach(function(o){ var b=dnBase(o); if(b) (by[b]=by[b]||[]).push(o) });
+ Ls.forEach(function(o){ var b=dnBase(o); if(!b){ out.push({o:o}); return } if(seen[b]) return; seen[b]=1;
+  var ex=dbt.filter(function(x){ return dnBase(x)===b&&!by[b].some(function(y){return String(y.id)===String(x.id)}) }).map(function(x){ return Object.assign({},x,{_dbt:1}) });
+  var os=by[b].concat(ex); os.sort(function(a,c){ return (parseInt(String(a.id).split('/')[1],10)||0)-(parseInt(String(c.id).split('/')[1],10)||0) });
+  if(os.length>1) out.push({g:os}); else out.push({o:o}) });
+ return out }
+function dnCard(os){ var o0=os.filter(function(o){return !o._dbt})[0]||os[0], tot=0, dl=0;
+ os.forEach(function(o){ var a=Math.round(o._dbt?(+o.full||+o.amount||0):(+o.sum||0)); tot+=a; if(o._dbt) dl+=Math.max(Math.round(+o.amount||0)-Math.round(+o.part||0),0) });
+ var h='<div class="oc gcard"><div class="tp2"><span style="flex:1;min-width:0"><span class="sm">№'+esc(dnBase(o0))+' · '+esc(o0.date)+'</span><br><b>'+L('Savat · ','Корзина · ')+os.length+L(' ta tovar',' тов.')+'</b></span><span class="ch '+(dl?'debt':'done')+'">'+(dl?L('Qisman qarzda','Частично в долг'):L('To‘landi','Оплачен'))+'</span></div><div class="gls">';
+ os.forEach(function(o){ var wp=o._dbt?o.photo:o.wp;
+  h+='<div class="gl">'+thumbHtml(o.pic||'',wp||'','№'+o.id,engKind(o)==='no')+'<span style="flex:1;min-width:0"><b>'+esc(o.name)+' · '+esc(o.qty)+L(' dona',' шт.')+'</b><span class="sm">№'+esc(o.id)+' · '+num(o._dbt?(o.full||o.amount):o.sum)+'</span><span style="display:block">'+(o._dbt?'<span class="paytag" style="color:#FF7154">'+L('Qarzda','В долге')+(o.part>0?' · '+L('to‘langan ','оплачено ')+num(o.part):'')+'</span>':payTag(o.pay))+'</span></span></div>' });
+ h+='</div><div class="gtot"><span>'+L('Jami','Итого')+'</span><b>'+fmt(tot)+'</b></div>'+(dl?'<div class="sm" style="margin-top:6px;color:#FF7154">'+L('Qarzga yozilgan: ','Записано в долг: ')+fmt(dl)+'</div>':'');
+ var c=contactInfo(o0), ph=fmtPhone(c.tel||o0.phone);
+ h+='<div class="cl2"><span style="flex:1;min-width:0"><b>'+esc(o0.cust||'—')+(o0.company&&String(o0.cust||'').indexOf(o0.company)<0?' · '+esc(o0.company):'')+'</b>'+(c.tel?'<button class="sm phl" data-tel="'+esc(c.tel)+'">'+esc(ph)+'</button>':'')+'</span>'+(c.tg?'<button class="cbtn tg" data-tgo="'+esc(c.tg)+'" aria-label="Telegram">'+ICON.tg+'</button>':'')+(c.tel?'<button class="cbtn ph" data-tel="'+esc(c.tel)+'" aria-label="'+L('Qo‘ng‘iroq','Позвонить')+'">'+ICON.phone+'</button>':'')+'</div>';
+ return h+'</div>' }
 /* hisoblagich: ekrandagi kartalar soni (savat = 1 zayavka, qarz = 1 mijoz) */
-function cardsN(tab,L){ try{ if(tab==='open') return gGroup(L).length; if(tab==='debt'){ var keep=DG, n=dGroups(L).length; DG=keep; return n } }catch(e){} return L.length }
+function cardsN(tab,L){ try{ if(tab==='open') return gGroup(L).length; if(tab==='debt'){ var keep=DG, n=dGroups(L).length; DG=keep; return n } if(tab==='done') return dnGroup(L).length }catch(e){} return L.length }
 function stCnt(tab){ var r=SF.list||{}, L=r[tab]||[]; return cardsN(tab,L) }
 function vStaff(){
  if(!isStaff()) { S.v='home'; return vHome() }
