@@ -497,6 +497,7 @@ body.kbd .qsbar{display:none}
 @keyframes hbnPop{from{transform:translateY(-8px);opacity:0}}
 @media (prefers-reduced-motion:reduce){.hbn,.hbn *{animation:none!important}}
 .card .ph{height:auto;aspect-ratio:3/4;min-height:0;background:#0B1016}.card .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.rdyb{margin-top:10px;border-radius:11px;padding:8px 11px;background:rgba(61,240,47,.10);border:1px solid rgba(61,240,47,.45);color:var(--accent);font:600 13px var(--f-body)}
 .zfr{display:flex;align-items:center;gap:8px;margin-top:10px}.zfb{height:36px;padding:0 12px;border-radius:11px;border:1px solid rgba(106,179,243,.35);background:rgba(106,179,243,.10);color:#9cc7ef;font:600 13.5px var(--f-body)}.zfb.add{margin-left:auto;border-style:dashed;background:transparent;color:var(--ink)}
 .zfls{display:flex;flex-direction:column;gap:8px;margin-top:10px;max-height:46vh;overflow-y:auto}.zfi{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:var(--ink);font:500 14px var(--f-body)}.zfx{flex:none;min-width:40px;height:40px;border-radius:50%;background:#2f6ea5;color:#fff;font:800 11px var(--f-body);display:flex;align-items:center;justify-content:center}
 .prebtn{width:100%;margin-top:8px;height:42px;border-radius:12px;border:1px dashed rgba(255,255,255,.22);background:transparent;color:var(--ink);font:600 14px var(--f-body)}
@@ -938,10 +939,12 @@ function vMy(){
  else if(ME.avans>0) h+='<div class="bigdebt avn"><small>'+L('Avans (oldindan to‘lov)','Аванс (предоплата)')+'</small><b>+'+fmt(ME.avans)+'</b></div>';
  h+='<div class="seg" style="margin-top:12px"><button data-tab="a" class="'+(S.tab!=='r'?'on':'')+'">'+L('Faol','Активные')+' · '+M2.a.length+'</button><button data-tab="r" class="'+(S.tab==='r'?'on':'')+'">'+L('Arxiv','Архив')+'</button></div>';
  if(!Ls.length) h+='<div class="empty">'+(S.tab==='r'?L('Arxiv hozircha bo‘sh','В архиве пока пусто'):L('Hozircha buyurtmalar yo‘q','Заказов пока нет'))+'</div>';
- var zSeen={}; Ls.forEach(function(o){
+ var zSeen={}; myRdyLoad(); Ls.forEach(function(o){ var myr=o.st==='new'&&MYRDY&&MYRDY[zBase(o.id)];
   var ch={'new':['new',L('Qabul qilindi','Принят')],debt:['debt',L('Qarz','В долг')],book:['book',L('Bron','Бронь')],done:['done',o.pd?L('Bajarildi · To‘landi','Выполнен · Оплачен'):L('Bajarildi','Выполнен')],cx:['cx',L('Bekor qilingan','Отменён')]}[o.st]||['new',''];
+  if(myr) ch=['done','✅ '+L('Tayyor','Готов')];
   var step=o.st==='new'?1:(o.st==='debt'||(o.st==='done'&&!o.pd))?2:0;
   h+='<div class="oc'+(o.st==='cx'?' dim':'')+'"><div class="tp2">'+thumbHtml(picOf(o.name),o.wp,'№'+o.id,engKind(o)==='no')+'<span style="flex:1;min-width:0"><span class="sm">№'+esc(o.id)+' · '+esc(o.date)+'</span><br><b>'+esc(o.name)+'</b><br><span class="sm">'+esc(o.qty)+L(' dona',' шт.')+(o.engr?' · '+esc(engLbl(o.engr)):'')+(o.sum?' · '+fmt(o.sum):'')+'</span>'+(o.by&&!o.mine?'<span class="sm" style="display:block">👤 '+esc(o.by)+'</span>':'')+(o.wp?'<span class="wpl" data-zimg="'+esc(o.wp)+'">'+L('Tayyor ish rasmi · bosib ko‘ring','Фото работы · нажмите')+'</span>':(o.ew&&o.st==='new'?'<span class="sm" style="display:block;margin-top:3px">⏳ '+L('Ish rasmi tayyor bo‘lganda shu yerda chiqadi','Фото работы появится здесь')+'</span>':''))+'</span><span class="ch '+ch[0]+'">'+ch[1]+'</span></div>';
+  if(myr) h+='<div class="rdyb">✅ '+L('Buyurtmangiz tayyor — olib ketishingiz mumkin','Ваш заказ готов — можно забирать')+'</div>';
   if(step) h+='<div class="steps">'+[L('Qabul qilindi','Принят'),L('Bajarildi','Выполнен'),L('To‘landi','Оплачен')].map(function(t,i){return '<div class="'+(i<step?'on':'')+'"><i></i>'+t+'</div>'}).join('')+'</div>';
   if(o.st==='new'&&o.pre>0) h+='<div class="prebx" style="cursor:default"><span style="flex:1;min-width:0">💵 '+L('Oldindan to‘langan: ','Предоплата: ')+'<b>'+fmt(o.pre)+'</b>'+(o.sum?'<br><span class="sm">'+L('Qoldi: ','Осталось: ')+fmt(Math.max(o.sum-o.pre,0))+'</span>':'')+'</span></div>';
   if(o.st==='new'&&o.mine&&zOk(o.id)&&(engKind(o)==='yes'||engKind(o)==='no')&&!zSeen[zBase(o.id)]){ zSeen[zBase(o.id)]=1; h+=addzBtn(o.id,'') }
@@ -949,6 +952,8 @@ function vMy(){
   h+='</div>' });
  return h+'</div>'+nav() }
 
+var MYRDY=null, MYRDY_T=0;
+function myRdyLoad(){ if(!ME||!INIT()||Date.now()-MYRDY_T<30000) return; MYRDY_T=Date.now(); var ids=(ME.orders||[]).filter(function(o){return o.st==='new'}).map(function(o){return o.id}); if(!ids.length) return; api({act:'rdyq',d:INIT(),ids:JSON.stringify(ids)},function(r){ if(r&&r.ok){ var was=JSON.stringify(MYRDY||{}); MYRDY=r.m||{}; if(S.v==='my'&&was!==JSON.stringify(MYRDY)) render(true) } },true) }
 /* ===== Panel ===== */
 var SF={list:lsGet('lp_sl')}, DL=lsGet('lp_dl');
 function refreshStaff(quiet){ if(!isStaff()||!INIT()) return; zfLoad(); if(Q.length||QRUN) return; var my=SF.seq=(SF.seq||0)+1;
@@ -978,7 +983,8 @@ function sCard(o,tab){
 function staffRes(){
  var tab=S.stab, r=SF.list||{open:[],debt:[]}, q=(S.sq||'').trim().toLowerCase(), qd=q.replace(/\D/g,'');
  var Ls=tab==='open'?(r.open||[]):tab==='debt'?(r.debt||[]):(DL&&DL.list)||[];
- if(tab==='open'&&S.sf!=='all') Ls=Ls.filter(function(o){return engKind(o)===S.sf||(S.sf==='no'&&engKind(o)==='')});
+ if(tab==='open'&&S.sf==='rdy') Ls=Ls.filter(function(o){return !!(SF.zfr&&SF.zfr[zBase(o.id)])});
+ else if(tab==='open'&&S.sf!=='all') Ls=Ls.filter(function(o){return engKind(o)===S.sf||(S.sf==='no'&&engKind(o)==='')});
  if(q) Ls=Ls.filter(function(o){return sMatch(o,q,qd)});
  var h=q?'<div class="sm" style="margin:8px 2px 0">«'+esc(S.sq)+'» — '+cardsN(tab,Ls)+L(' ta',' шт.')+'</div>':'';
  if(tab==='done'&&!DL) return h+'<div class="load" style="min-height:160px"><span class="spin2"></span></div>';
@@ -997,10 +1003,10 @@ function staffRes(){
  return h+dnGroup(Ls.slice(0,400)).map(function(e){return zfWrap(e.g?dnCard(e.g):sCard(e.o,tab),e.g?e.g[0]:e.o,1)}).join('') }
 /* ===== 📎 Zayavka fayllari (yopiq kanal; faqat xodimlar) ===== */
 var ZF_T=0;
-function zfLoad(force){ if(!isStaff()) return; if(!force&&Date.now()-ZF_T<20000) return; ZF_T=Date.now(); post({act:'zfc'},function(r){ if(r&&r.ok){ SF.zf=r.m||{}; SF.zfch=!!r.ch; if(S.v==='staff') softRender() } },true) }
-function zfWrap(html,o,ro){ if(!SF.zfch||!o) return html; var b=zBase(o.id), n=(SF.zf&&SF.zf[b])||0; if(ro&&!n) return html;
+function zfLoad(force){ if(!isStaff()) return; if(!force&&Date.now()-ZF_T<20000) return; ZF_T=Date.now(); post({act:'zfc'},function(r){ if(r&&r.ok){ SF.zf=r.m||{}; SF.zfr=r.r||{}; SF.zfch=!!r.ch; if(S.v==='staff') softRender() } },true) }
+function zfWrap(html,o,ro){ if(!o) return html; var b=zBase(o.id), rd=!ro&&SF.zfr&&SF.zfr[b], rdh=rd?'<div class="rdyb">✅ '+L('Lazerda tayyor','Готово (лазер)')+' · '+esc(rd.w)+' · '+esc(rd.d)+'</div>':''; if(!SF.zfch){ if(!rdh) return html; var j=html.lastIndexOf('</div>'); return html.slice(0,j)+rdh+html.slice(j) } var n=(SF.zf&&SF.zf[b])||0; if(ro&&!n) return html;
  var row='<div class="zfr">'+(n?'<button class="zfb" data-zfo="'+esc(b)+'">📎 '+n+L(' ta fayl',' файл.')+'</button>':'<span class="sm" style="flex:1">📎 '+L('fayl yo‘q','файлов нет')+'</span>')+(ro?'':'<button class="zfb add" data-zfa="'+esc(b)+'">＋ '+L('Fayl','Файл')+'</button>')+'</div>';
- var i=html.lastIndexOf('</div>'); return i<0?html+row:html.slice(0,i)+row+html.slice(i) }
+ row=rdh+row; var i=html.lastIndexOf('</div>'); return i<0?html+row:html.slice(0,i)+row+html.slice(i) }
 function zfOpen(b){ S.zfl={z:b,load:1}; S.sheet='zf'; render(true); post({act:'zfl',zid:b},function(r){ if(S.sheet!=='zf') return; S.zfl=(r&&r.ok)?r:{z:b,err:(r&&r.msg)||L('Aloqa xatosi','Ошибка связи')}; render(true) },true) }
 function zfSheet(){ var Z=S.zfl||{}, h='<h3>📎 №'+esc(Z.z||'')+' · '+L('fayllar','файлы')+'</h3>';
  if(Z.load) h+='<div class="load" style="min-height:90px"><span class="spin2"></span></div>';
@@ -1046,7 +1052,7 @@ function vStaff(){
  h+='<div class="stats"><button data-stab="open" class="'+(tab==='open'?'on':'')+'"><span class="sm">'+L('Ochiq','Открытые')+'</span><b>'+(r?stCnt('open'):'…')+'</b>'+(r?'<span class="stsub">'+L('zayavka · ','заявок · ')+r.open.length+L(' tovar',' тов.')+'</span>':'')+'</button><button data-stab="debt" class="'+(tab==='debt'?'on':'')+'"><span class="sm">'+L('To‘lanmagan','Не оплачено')+'</span><b style="color:var(--sale)">'+(r?stCnt('debt'):'…')+'</b>'+(r?'<span class="stsub">'+L('mijoz · ','клиентов · ')+r.debt.length+L(' tovar',' тов.')+'</span>':'')+'</button><button data-stab="done" class="'+(tab==='done'?'on':'')+'"><span class="sm">'+L('Bajarilgan','Выполнено')+'</span><b style="color:var(--good);height:33px;display:flex;align-items:center">'+ICON.folder+'</b></button></div>';
  if(tab==='debt'&&isAdm()&&r) h+='<div class="bigdebt"><small>'+L('Umumiy qarzdorlik','Общая задолженность')+'</small><b>'+fmt(r.total||0)+'</b></div>';
  h+=srch('sq',S.sq,L('Qidirish: №, tovar, mijoz, telefon','Поиск: №, товар, клиент, телефон'),0,' style="margin-top:12px"');
- if(tab==='open') h+='<div class="chips">'+[['all',L('Hammasi','Все')],['yes',L('Gravirovka','Гравировка')],['no',L('Gravirovkasiz','Без гравировки')],['book',L('Bron','Бронь')],['gift','LP gift']].map(function(c){return '<button data-sf="'+c[0]+'" class="'+(S.sf===c[0]?'on':'')+'">'+c[1]+'</button>'}).join('')+'</div>';
+ if(tab==='open') h+='<div class="chips">'+[['all',L('Hammasi','Все')],['yes',L('Gravirovka','Гравировка')],['no',L('Gravirovkasiz','Без гравировки')],['book',L('Bron','Бронь')],['gift','LP gift'],['rdy','✅ '+L('Tayyor','Готово')]].map(function(c){return '<button data-sf="'+c[0]+'" class="'+(S.sf===c[0]?'on':'')+'">'+c[1]+'</button>'}).join('')+'</div>';
  if(!r) h+='<div class="load"><span class="spin2"></span></div>'; else h+='<div id="res">'+staffRes()+'</div>';
  return h+'</div>'+nav() }
 function findO(id,tab){ var r=SF.list||{}; var L0=tab==='debt'?r.debt:tab==='done'?(DL&&DL.list):r.open; return (L0||[]).filter(function(x){return String(x.id)===String(id)})[0] }
