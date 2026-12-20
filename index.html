@@ -497,6 +497,8 @@ body.kbd .qsbar{display:none}
 @keyframes hbnPop{from{transform:translateY(-8px);opacity:0}}
 @media (prefers-reduced-motion:reduce){.hbn,.hbn *{animation:none!important}}
 .card .ph{height:auto;aspect-ratio:3/4;min-height:0;background:#0B1016}.card .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.zfr{display:flex;align-items:center;gap:8px;margin-top:10px}.zfb{height:36px;padding:0 12px;border-radius:11px;border:1px solid rgba(106,179,243,.35);background:rgba(106,179,243,.10);color:#9cc7ef;font:600 13.5px var(--f-body)}.zfb.add{margin-left:auto;border-style:dashed;background:transparent;color:var(--ink)}
+.zfls{display:flex;flex-direction:column;gap:8px;margin-top:10px;max-height:46vh;overflow-y:auto}.zfi{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:var(--ink);font:500 14px var(--f-body)}.zfx{flex:none;min-width:40px;height:40px;border-radius:50%;background:#2f6ea5;color:#fff;font:800 11px var(--f-body);display:flex;align-items:center;justify-content:center}
 .prebtn{width:100%;margin-top:8px;height:42px;border-radius:12px;border:1px dashed rgba(255,255,255,.22);background:transparent;color:var(--ink);font:600 14px var(--f-body)}
 .prebx{display:flex;align-items:center;gap:6px;width:100%;margin-top:8px;border-radius:12px;background:rgba(61,240,47,.08);border:1px solid rgba(61,240,47,.35);padding:10px 12px;font:500 13.5px var(--f-body);color:var(--ink);text-align:left}
 .prebx b{color:var(--accent)}.prebx .prepen{margin-left:auto;opacity:.6;display:inline-flex}.prebx .prepen svg{width:16px;height:16px}
@@ -949,7 +951,7 @@ function vMy(){
 
 /* ===== Panel ===== */
 var SF={list:lsGet('lp_sl')}, DL=lsGet('lp_dl');
-function refreshStaff(quiet){ if(!isStaff()||!INIT()) return; if(Q.length||QRUN) return; var my=SF.seq=(SF.seq||0)+1;
+function refreshStaff(quiet){ if(!isStaff()||!INIT()) return; zfLoad(); if(Q.length||QRUN) return; var my=SF.seq=(SF.seq||0)+1;
  sapi('sl',{},function(r){ if(my!==SF.seq||Q.length||QRUN) return; if(r&&r.ok){ var cl=SF.cl||{}, nw=Date.now(); if(r.open) r.open=r.open.filter(function(x){ return !(cl[x.id]&&nw-cl[x.id]<120000) }); SF.list=r; lsSet('lp_sl',r); if(S.v==='staff'&&!S.ok&&!S.cx&&!S.cxa) softRender() } },quiet!==false) }
 function loadDone(force){ if(!isStaff()||!INIT()) return; if(DL&&!force&&DL._t&&Date.now()-DL._t<60000) return;
  sapi('dl',{},function(r){ if(r&&r.ok){ DL={list:r.list,_t:Date.now()}; lsSet('lp_dl',DL); if(S.v==='staff'&&S.stab==='done') softRender() } },true) }
@@ -990,9 +992,32 @@ function staffRes(){
   h+='<button class="crumb" data-dmo="">'+ICON.back+'<span>'+S.dy+'</span><b>'+monN(+S.dmo)+'</b><em>'+Ls.length+L(' ta',' шт.')+'</em></button>';
  }
  if(!Ls.length) return h+'<div class="empty">'+L('Bu yerda hozircha hech narsa yo‘q','Здесь пока пусто')+'</div>';
- if(tab==='open') return h+gGroup(Ls.slice(0,400)).map(function(e){return e.g?gCard(e.g):sCard(e.o,tab)}).join('');
+ if(tab==='open') return h+gGroup(Ls.slice(0,400)).map(function(e){return zfWrap(e.g?gCard(e.g):sCard(e.o,tab),e.g?e.g[0]:e.o)}).join('');
  if(tab==='debt') return h+dGroups(Ls).map(dCard).join('');
- return h+dnGroup(Ls.slice(0,400)).map(function(e){return e.g?dnCard(e.g):sCard(e.o,tab)}).join('') }
+ return h+dnGroup(Ls.slice(0,400)).map(function(e){return zfWrap(e.g?dnCard(e.g):sCard(e.o,tab),e.g?e.g[0]:e.o,1)}).join('') }
+/* ===== 📎 Zayavka fayllari (yopiq kanal; faqat xodimlar) ===== */
+var ZF_T=0;
+function zfLoad(force){ if(!isStaff()) return; if(!force&&Date.now()-ZF_T<20000) return; ZF_T=Date.now(); post({act:'zfc'},function(r){ if(r&&r.ok){ SF.zf=r.m||{}; SF.zfch=!!r.ch; if(S.v==='staff') softRender() } },true) }
+function zfWrap(html,o,ro){ if(!SF.zfch||!o) return html; var b=zBase(o.id), n=(SF.zf&&SF.zf[b])||0; if(ro&&!n) return html;
+ var row='<div class="zfr">'+(n?'<button class="zfb" data-zfo="'+esc(b)+'">📎 '+n+L(' ta fayl',' файл.')+'</button>':'<span class="sm" style="flex:1">📎 '+L('fayl yo‘q','файлов нет')+'</span>')+(ro?'':'<button class="zfb add" data-zfa="'+esc(b)+'">＋ '+L('Fayl','Файл')+'</button>')+'</div>';
+ var i=html.lastIndexOf('</div>'); return i<0?html+row:html.slice(0,i)+row+html.slice(i) }
+function zfOpen(b){ S.zfl={z:b,load:1}; S.sheet='zf'; render(true); post({act:'zfl',zid:b},function(r){ if(S.sheet!=='zf') return; S.zfl=(r&&r.ok)?r:{z:b,err:(r&&r.msg)||L('Aloqa xatosi','Ошибка связи')}; render(true) },true) }
+function zfSheet(){ var Z=S.zfl||{}, h='<h3>📎 №'+esc(Z.z||'')+' · '+L('fayllar','файлы')+'</h3>';
+ if(Z.load) h+='<div class="load" style="min-height:90px"><span class="spin2"></span></div>';
+ else if(Z.err) h+='<div class="msg err">'+esc(Z.err)+'</div>';
+ else { var F=Z.files||[]; h+=F.length?'<div class="zfls">'+F.map(function(f,i){ var ext=(String(f.n).split('.').pop()||'').slice(0,4).toUpperCase(); return '<button class="zfi" data-zfu="'+i+'"><span class="zfx">'+esc(ext||'FAYL')+'</span><span style="flex:1;min-width:0;text-align:left"><b>'+esc(f.n)+'</b><span class="sm" style="display:block">'+esc([f.s,f.w,f.d].filter(Boolean).join(' · '))+'</span></span><span class="sm">↗</span></button>' }).join('')+'</div>':'<div class="sm" style="text-align:center;margin:14px 0">'+L('Hali fayl yo‘q','Файлов пока нет')+'</div>';
+  if(Z.head) h+='<button class="cta" style="width:100%;flex:none;margin-top:12px" data-zfh="1">📂 '+L('Kanalda ochish','Открыть в канале')+'</button>' }
+ h+='<button class="cancel" data-zfa="'+esc(Z.z||'')+'">＋ '+L('Fayl qo‘shish','Добавить файл')+'</button><button class="cancel" data-close="1">'+L('Yopish','Закрыть')+'</button>';
+ return '<div class="sheet" data-close="1"><div class="qssh">'+h+'</div></div>' }
+function zfPick(b){ var inp=document.createElement('input'); inp.type='file'; inp.style.display='none'; document.body.appendChild(inp);
+ inp.onchange=function(){ var f=inp.files&&inp.files[0]; try{ document.body.removeChild(inp) }catch(e){} if(!f) return;
+  if(f.size>30*1048576){ toast(L('30 MB dan katta — botga tashlang','Больше 30 МБ — отправьте боту'),1); return }
+  var rd=new FileReader(); rd.onload=function(){ toast(L('Yuklanmoqda… ','Загрузка… ')+esc(f.name));
+   post({act:'zfu',zid:b,name:f.name,mime:f.type||'application/octet-stream',b64:String(rd.result)},function(r){
+    if(r&&r.ok){ SF.zf=SF.zf||{}; SF.zf[b]=(r.files||[]).length; toast('✅ '+L('Kanalga yuklandi','Загружено в канал')); if(S.sheet==='zf') S.zfl=r; render(true) }
+    else toast((r&&r.msg)||L('Yuklanmadi','Не загружено'),1) }) };
+  rd.readAsDataURL(f) };
+ inp.click() }
 /* Bajarilgan: bitta zayavka (savat, /1 /2 ...) bitta kartada; qarzda qolgan qismi ham ko'rinadi */
 function dnBase(o){ var s=String(o.id); return s.indexOf('/')>0?s.split('/')[0]:'' }
 function dnGroup(Ls){ var by={}, out=[], seen={}, dbt=(SF.list&&SF.list.debt)||[];
@@ -2089,7 +2114,7 @@ function cxv(){
  if(S.cx){ var c=S.cx, o=c.o; return '<div class="sheet c"><div class="cbox"><span class="cxi">'+ICON.x+'</span><b>№'+esc(o.id)+(c.who==='client'?L(' bronni bekor qilasizmi?',' — отменить бронь?'):L(' bekor qilinsinmi?',' — отменить заказ?'))+'</b><span class="sm">'+esc(o.name)+' · '+esc(o.qty)+L(' dona',' шт.')+'<br>'+L('Soni omborga qaytadi','Количество вернётся на склад')+(c.who==='staff'?L(', buyurtma jadvaldan o‘chadi.',', заказ удалится из таблицы.'):'.')+'</span><button class="cyes" data-cxy="1">'+L('Ha, bekor qilish','Да, отменить')+'</button><button class="cno" data-cxn="1">'+L('Yo‘q, orqaga','Нет, назад')+'</button></div></div>' }
  if(S.cxa) return '<div class="okv cxa"><svg width="120" height="120" viewBox="0 0 120 120"><circle class="okc" cx="60" cy="60" r="52" fill="none" stroke="#FF7154" stroke-width="6" stroke-linecap="round"/><path class="xl1" d="M42 42l36 36" fill="none" stroke="#FF7154" stroke-width="8" stroke-linecap="round"/><path class="xl2" d="M78 42 42 78" fill="none" stroke="#FF7154" stroke-width="8" stroke-linecap="round"/></svg><b>'+L('Bekor qilindi','Отменено')+'</b><span>№'+esc(S.cxa.o.id)+L(' · soni omborga qaytdi',' · количество вернулось на склад')+'</span></div>';
  return '' }
-function sheetv(){ if(S.sheet==='ar') return arSheet(); if(S.sheet==='qs') return qsSheet(); if(S.sheet==='pre') return preSheet(); if(S.sheet==='dk') return dkSheet(); if(S.sheet!=='call') return '';
+function sheetv(){ if(S.sheet==='zf') return zfSheet(); if(S.sheet==='ar') return arSheet(); if(S.sheet==='qs') return qsSheet(); if(S.sheet==='pre') return preSheet(); if(S.sheet==='dk') return dkSheet(); if(S.sheet!=='call') return '';
  return '<div class="sheet" data-close="1"><div><h3>'+L('Menejerga qo‘ng‘iroq','Позвонить менеджеру')+'</h3><div class="sm">'+L('Raqamni tanlang','Выберите номер')+'</div>'+[['+998 99 989 88 82','998999898882'],['+998 33 998 88 82','998339988882']].map(function(n){return '<button class="tel" style="width:100%;border:0" data-tel="'+n[1]+'"><span class="ti">'+ICON.phone+'</span><span style="flex:1;text-align:left"><b>'+n[0]+'</b><br><span class="sm">Laser Point · '+L('menejer','менеджер')+'</span></span><span class="go2">'+L('Qo‘ng‘iroq','Позвонить')+'</span></button>'}).join('')+'<button class="cancel" data-close="1">'+L('Bekor qilish','Отмена')+'</button></div></div>' }
 var FCS={id:'',t:0}; document.addEventListener('focusout',function(e){ var x=e.target; if(x&&x.tagName==='INPUT'&&x.id){ FCS={id:x.id,t:Date.now()} } },true);
 function toast(t,err){ S.toast=t; S.toastErr=err?1:0; var el=$('toast'); if(!el){ el=document.createElement('div'); el.id='toast'; document.body.appendChild(el) } el.className='toast'+(err?' err':'')+(S.v==='prod'?' bt':''); el.innerHTML='<span style="color:'+(err?'#fff':'var(--accent)')+'">'+(err?'!':'✓')+'</span><span>'+esc(t)+'</span>'; el.style.display='flex'; clearTimeout(toast.t); toast.t=setTimeout(function(){ el.style.display='none' },err?4000:2400) }
@@ -2429,6 +2454,10 @@ document.addEventListener('click',function(e){
  if(d.bed){ var obe=findO(d.bed,'open'); if(obe) edStart(obe,false,true); return }
  if(d.sbk){ var ob=findO(d.sbk,'open'); if(ob) edStart(ob,true); return }
  if(d.gbk){ gbkConfirm(d.gbk); return }
+ if(d.zfo){ zfOpen(d.zfo); return }
+ if(d.zfa!==undefined){ zfPick(d.zfa); return }
+ if(d.zfu!==undefined){ var zf=S.zfl&&S.zfl.files&&S.zfl.files[+d.zfu]; if(zf) openTg(zf.url); return }
+ if(d.zfh){ if(S.zfl&&S.zfl.head) openTg(S.zfl.head); return }
  if(d.scx){ var ox=findO(d.scx,'open'); if(ox){ S.cx={who:'staff',o:ox}; render(true) } return }
  if(d.cxn){ S.cx=null; render(true); return }
  if(d.cxy){ cxYes(); return }
@@ -2509,6 +2538,7 @@ var START_DONE=false;
 function startOpen(fromCache){ if(START_DONE||!DATA) return; var sp=''; try{ sp=String((tg&&tg.initDataUnsafe&&tg.initDataUnsafe.start_param)||'') }catch(e){} if(!sp){ try{ var qs=new URLSearchParams(location.search), hs=new URLSearchParams(String(location.hash||'').replace(/^#/,'')); sp=qs.get('tgWebAppStartParam')||hs.get('tgWebAppStartParam')||qs.get('startapp')||'' }catch(e){} }
  if(sp==='new'){ START_DONE=true; openNewArr(); return }
  if(sp==='umq'){ START_DONE=true; umqOpen(); return }
+ var zm=sp.match(/^z([\w-]+)$/); if(zm){ START_DONE=true; S.v='staff'; S.stab='open'; S.dy=''; S.dmo=''; S.sq=zm[1]; try{ refreshStaff(true) }catch(e){} render(); return }
  if(sp==='my'){ START_DONE=true; S.v=isStaff()?'staff':'my'; S.tab='a'; render(); return }
  var pm=sp.match(/^pre(\w+)$/); if(pm){ START_DONE=true; PRE_WAIT=0; preDeep(pm[1]); return }
  var gm=sp.match(/^g([pk])(\d+)$/); if(gm){ START_DONE=true; gStart(gm[1]+gm[2]); return }
