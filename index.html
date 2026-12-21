@@ -2189,13 +2189,13 @@ function stRestore(n){ var t0=Date.now(), y=S.stY, A=S.stA;
   if(A){ var bs=n.querySelectorAll('['+A.a+']'); for(var i=0;i<bs.length;i++){ if(bs[i].getAttribute(A.a)===A.v){ el=bs[i]; break } } }
   if(el) n.scrollTop+=el.getBoundingClientRect().top-n.getBoundingClientRect().top-A.off; else n.scrollTop=y }
  fix(); try{ requestAnimationFrame(fix) }catch(e){} setTimeout(fix,120); setTimeout(fix,350); setTimeout(fix,700) }
-function render(keep){ var sc=document.querySelector('#app .scr'), y=keep&&sc?sc.scrollTop:0, ae=document.activeElement, keepId=ae&&ae.tagName==='INPUT'&&ae.type!=='file'&&ae.id?ae.id:'';
+function render(keep){ var sc=document.querySelector('#app .scr'), same=render._v==='staff'&&S.v==='staff', y=(keep||same)&&sc?sc.scrollTop:0, ae=document.activeElement, keepId=ae&&ae.tagName==='INPUT'&&ae.type!=='file'&&ae.id?ae.id:'';
  var pv=render._v; if(pv==='staff'&&S.v!=='staff'&&sc) stSave(sc);
  if(!VIEWS[S.v]) S.v='home';
  var pool=imgPool($('app'));
  $('app').innerHTML=VIEWS[S.v]()+okv()+cxv()+sheetv();
  imgReuse($('app'),pool);
- var n=document.querySelector('#app .scr'); if(n) n.scrollTop=keep?y:0;
+ var n=document.querySelector('#app .scr'); if(n) n.scrollTop=(keep||same)?y:0; // Panel ichida qayta chizilganda joy saqlanadi
  if(n&&S.v==='staff'&&STV[pv]&&S.stY!=null) stRestore(n); render._v=S.v;
  bgSync();
  if(S.v==='prod'||S.v==='gprod') bindGallery();
