@@ -1994,21 +1994,21 @@ function gpOk(){ var P=S.gp; if(!P) return; var a=+P.amt||0; var miss=gpSel().fi
 /* ----- Panel: savat guruhi ----- */
 function gList(cg){ var r=SF.list||{}; return (r.open||[]).filter(function(o){return o.cg===cg&&engKind(o)!=='book'}) }
 function gCard(os){
- var o0=os[0], tot=0; os.forEach(function(o){ tot+=Math.max((+o.full||+o.amount||0),0) });
- var h='<div class="oc gcard"><div class="tp2"><span style="flex:1;min-width:0"><span class="sm">№'+esc(gNo(os))+' · '+esc(o0.date)+'</span><br><b>'+(engKind(o0)==='book'?'🕐 '+L('Bron · savat · ','Бронь · корзина · '):L('Savat · ','Корзина · '))+os.length+L(' ta tovar',' тов.')+'</b></span><span class="ch gch">'+ICON.bag+'</span></div><div class="gls">';
- os.forEach(function(o){ h+='<div class="gl">'+thumbHtml(o.pic||'','','')+'<span style="flex:1;min-width:0"><b>'+esc(o.name)+' · '+esc(o.qty)+L(' dona',' шт.')+'</b><span class="sm" style="white-space:nowrap">'+esc(engLbl(o.engr)||'—')+' · '+qxs(o.qty,o.full||o.amount)+'</span></span>'+(engKind(o)==='book'?'<button class="sq s" aria-label="'+L('Tasdiqlash','Подтвердить')+'" data-sbk="'+esc(o.id)+'">'+ICON.pen+'</button>':o.ed?'<button class="sq s" aria-label="'+L('O‘zgartirish','Изменить')+'" data-sed="'+esc(o.id)+'">'+ICON.pen+'</button>':'')+'<button class="sq s r" aria-label="'+L('Bekor qilish','Отменить')+'" data-scx="'+esc(o.id)+'">'+ICON.x+'</button></div>' });
+ var o0=os[0], tot=0, nb=os.filter(function(o){return engKind(o)==='book'}).length; os.forEach(function(o){ tot+=Math.max((+o.full||+o.amount||0),0) });
+ var h='<div class="oc gcard"><div class="tp2"><span style="flex:1;min-width:0"><span class="sm">№'+esc(gNo(os))+' · '+esc(o0.date)+'</span><br><b>'+(nb===os.length?'🕐 '+L('Bron · savat · ','Бронь · корзина · '):L('Savat · ','Корзина · '))+os.length+L(' ta tovar',' тов.')+'</b>'+(nb&&nb<os.length?'<span class="sm" style="display:block">🕐 '+nb+L(' ta tovar hali bronda',' тов. ещё в брони')+'</span>':'')+'</span><span class="ch gch">'+ICON.bag+'</span></div><div class="gls">';
+ os.forEach(function(o){ h+='<div class="gl">'+thumbHtml(o.pic||'','','')+'<span style="flex:1;min-width:0"><b>'+esc(o.name)+' · '+esc(o.qty)+L(' dona',' шт.')+'</b><span class="sm">'+esc(engLbl(o.engr)||'—')+'<br>'+qxs(o.qty,o.full||o.amount)+'</span></span>'+(engKind(o)==='book'?'<button class="sq s" aria-label="'+L('Tasdiqlash','Подтвердить')+'" data-sbk="'+esc(o.id)+'">'+ICON.pen+'</button>':o.ed?'<button class="sq s" aria-label="'+L('O‘zgartirish','Изменить')+'" data-sed="'+esc(o.id)+'">'+ICON.pen+'</button>':'')+'<button class="sq s r" aria-label="'+L('Bekor qilish','Отменить')+'" data-scx="'+esc(o.id)+'">'+ICON.x+'</button></div>' });
  h+='</div><div class="gtot"><span>'+L('Jami','Итого')+'</span><b>'+fmt(tot)+'</b></div>'+gPreRow(os,tot);
  var c=contactInfo(o0), ph=fmtPhone(c.tel||o0.phone);
  h+='<div class="cl2"><span style="flex:1;min-width:0"><b>'+esc(o0.cust||'—')+(o0.company&&String(o0.cust||'').indexOf(o0.company)<0?' · '+esc(o0.company):'')+'</b>'+(c.tel?'<button class="sm phl" data-tel="'+esc(c.tel)+'">'+esc(ph)+'</button>':'')+'</span>'+(c.tg?'<button class="cbtn tg" data-tgo="'+esc(c.tg)+'" aria-label="Telegram">'+ICON.tg+'</button>':'')+(c.tel?'<button class="cbtn ph" data-tel="'+esc(c.tel)+'" aria-label="'+L('Qo‘ng‘iroq','Позвонить')+'">'+ICON.phone+'</button>':'')+'</div>';
  var zid=os.map(function(o){return o.id}).filter(zOk)[0];
- if(engKind(o0)==='book') return h+'<div class="acts"><button class="go" data-gbk="'+esc(o0.cg)+'">'+L('Bronni tasdiqlash · ','Подтвердить бронь · ')+os.length+L(' ta',' шт.')+'</button></div></div>';
+ if(nb) return h+'<div class="acts"><button class="go" data-gbk="'+esc(o0.cg)+'">'+L('Bronni tasdiqlash · ','Подтвердить бронь · ')+nb+L(' ta',' шт.')+'</button></div></div>';
  return h+'<div class="acts"><button class="go" data-gdone="'+esc(o0.cg)+'">'+L('Hammasini yopish','Закрыть все')+'</button></div>'+(zid&&os.some(function(o){var k=engKind(o);return k==='yes'||k==='no'})?addzBtn(zid,o0.cust):'')+'</div>' }
 // savatdagi oldindan to'lov: qaysi qatorda bo'lsa o'sha (odatda asosiy zayavka), qoldiq — butun savat bo'yicha
 function gPreRow(os,tot){ var pp=0, ho=null; os.forEach(function(o){ var p=Math.round(+o.part||0); if(p>0){ pp+=p; if(!ho) ho=o } });
  var base=ho||os.filter(function(o){return String(o.id).indexOf('/')<0})[0]||os[0];
  if(pp>0) return '<button class="prebx" data-pre="'+esc(base.id)+'" style="margin-top:10px"><span style="flex:1;min-width:0">💵 '+L('Oldindan to‘lov: ','Предоплата: ')+'<b>'+fmt(pp)+'</b><br><span class="sm">'+L('Savat bo‘yicha qoldi: ','Остаток по корзине: ')+fmt(Math.max(tot-pp,0))+'</span></span><span class="prepen">'+ICON.pen+'</span></button>';
  return '<button class="prebtn" data-pre="'+esc(base.id)+'" style="margin-top:10px">💵 '+L('Oldindan to‘lov','Предоплата')+'</button>' }
-function gKey(o){ return o.cg?o.cg+(engKind(o)==='book'?'|b':''):'' }
+function gKey(o){ return o.cg?String(o.cg):'' } // savat bron bo'lsa ham, qisman tasdiqlansa ham bitta kartada qoladi
 function gGroup(Ls){ var seen={}, cnt={}, out=[]; Ls.forEach(function(o){ var k=gKey(o); if(k) cnt[k]=(cnt[k]||0)+1 });
  Ls.forEach(function(o){ var k=gKey(o); if(k&&cnt[k]>1){ if(seen[k]) return; seen[k]=1; out.push({g:Ls.filter(function(x){return gKey(x)===k})}) } else out.push({o:o}) });
  return out }
