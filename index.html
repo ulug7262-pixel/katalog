@@ -544,7 +544,7 @@ body.kbd .cartbar{display:none}
 .stp2 button{width:36px;height:36px;border:0;background:transparent;color:var(--ink);font:700 20px var(--f-head)}
 .stp2 b{min-width:26px;text-align:center;font:700 15px var(--f-head)}
 .addzb{display:flex;align-items:center;gap:8px;margin:10px 0 4px;padding:10px 12px;border-radius:12px;background:rgba(61,240,47,.10);border:1px solid rgba(61,240,47,.4);font:500 13.5px var(--f-body);color:var(--ink)}.addzb span{flex:1;min-width:0}.addzb button{border:0;background:transparent;color:var(--muted);font-weight:600;text-decoration:underline;padding:4px}
-.addzt{width:100%;margin-top:10px;height:44px;border-radius:12px;border:1.5px dashed var(--good,#3df02f);background:transparent;color:var(--good,#3df02f);font-weight:700;font-size:14px}
+.addzr{display:flex;gap:8px}.addzr .addzt{flex:1;min-width:0}.addzt{width:100%;margin-top:10px;height:44px;border-radius:12px;border:1.5px dashed var(--good,#3df02f);background:transparent;color:var(--good,#3df02f);font-weight:700;font-size:14px}
 .copt{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}.copt button{border:1.5px solid var(--line);background:transparent;border-radius:12px;padding:9px 4px;font-weight:700;font-size:13px;color:var(--ink)}.copt button i{display:block;font-style:normal;font-size:19px;margin-bottom:2px}.copt button.on{border-color:var(--accent);background:rgba(61,240,47,.1);color:var(--accent)}
 .ptag{display:inline-block;font-size:11px;font-weight:700;border-radius:8px;padding:1px 8px;margin-left:6px;background:rgba(61,240,47,.12);color:#3df02f;vertical-align:1px}.ptag.k{background:rgba(59,130,246,.15);color:#7fb0ff}.ptag.p{background:rgba(240,180,41,.15);color:#f0b429}
 .co2{display:grid;grid-template-columns:1.55fr 1fr;gap:8px;margin-top:12px}.co2 .bigdebt{margin:0;text-align:left;border:0;width:100%;color:#fff;font-family:inherit}.co2 .bigdebt.off{opacity:.55}.co2 .bigdebt b{font-size:24px}
@@ -832,7 +832,7 @@ var ADDZ=null;
 function zBase(id){ return String(id||'').trim().replace(/\/\d+$/,'') }
 function zOk(id){ return /^\d+-\d\d(\/\d+)?$/.test(String(id||'').trim()) }
 function addzBar(){ if(!ADDZ||S.ok) return ''; return '<div class="addzb">➕<span><b>№'+esc(ADDZ.base)+'</b> '+L('ga qo‘shilyapti','— добавление в заказ')+(ADDZ.nm?' · '+esc(ADDZ.nm):'')+'</span><button data-addzx="1">'+L('bekor','отмена')+'</button></div>' }
-function addzBtn(id,nm){ return '<button class="addzt" data-addz="'+esc(zBase(id))+'" data-addn="'+esc(nm||'')+'">➕ '+L('Tovar qo‘shish','Добавить товар')+'</button>' }
+function addzBtn(id,nm){ var b='<button class="addzt" data-addz="'+esc(zBase(id))+'" data-addn="'+esc(nm||'')+'">➕ '+L('Tovar qo‘shish','Добавить товар')+'</button>'; if(!isStaff()) return b; return '<div class="addzr">'+b+'<button class="addzt" data-addsv="'+esc(zBase(id))+'" data-addn="'+esc(nm||'')+'">➕ '+L('Xizmat qo‘shish','Добавить услугу')+'</button></div>' }
 function orderStart(x,cart){
  S.o={x:x,cart:cart?1:0,step:'load',qty:'',g:null,who:null,nonce:String(Date.now())+Math.random().toString(36).slice(2,8),addz:(ADDZ&&!x.gift&&!cart)?ADDZ:null}; S.v='order'; if(x.gift&&x.min>1) S.o.qty=String(x.min);
  if(!INIT()){ S.o.step='err'; S.o.err=L('Buyurtma berish uchun botda bir marta ro‘yxatdan o‘ting.','Чтобы заказать, зарегистрируйтесь в боте.'); S.o.bot=1; render(); return }
@@ -904,21 +904,21 @@ function fwDone(){ var P=pkCtx().pk, v=(P.fw||'').trim(); if(!v) return; var ph=
 /* ===== Xizmat buyurtmasi ===== */
 function vSvc(){ var s=S.sv;
  if(s.step==='who') return picker();
- var st={type:1,qty:2,price:3,who:4,sum:5}[s.step];
- var h='<div class="scr nonav">'+hdr(L('Xizmat buyurtmasi','Заказ услуги'),L('Mijoz o‘z tovarini olib keldi','Клиент принёс свой товар'),st,5,'svb');
+ var az=s.addz, st=(az?{type:1,qty:2,price:3,sum:4}:{type:1,qty:2,price:3,who:4,sum:5})[s.step];
+ var h='<div class="scr nonav">'+hdr(L('Xizmat buyurtmasi','Заказ услуги'),az?L('№'+esc(az.base)+' ga qo‘shiladi','Добавится в №'+esc(az.base)):L('Mijoz o‘z tovarini olib keldi','Клиент принёс свой товар'),st,az?4:5,'svb');
  if(s.step==='type') return h+'<div class="tcards">'+[['Гравировка',L('Gravirovka','Гравировка')],['UF печать',L('UF pechat','UF печать')]].map(function(t){return '<button class="tcard'+(s.type===t[0]?' on':'')+'" data-svt="'+t[0]+'"><span class="tic">'+ICON.wrench+'</span><span style="flex:1;text-align:left"><b>'+t[1]+'</b></span></button>'}).join('')+'</div></div>';
  if(s.step==='qty'||s.step==='price'){ var k=s.step, v=s[k]||'';
-  return h+'<h4>'+(k==='qty'?L('Nechta dona?','Сколько штук?'):L('1 dona narxi (so‘m)','Цена за 1 шт. (сум)'))+'</h4><div class="qrow"><label class="qbox"><input id="svn" class="qin2" style="width:220px" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" placeholder="0" value="'+esc(v)+'"></label></div><button class="cta cta3" id="svnext" style="margin-top:14px" data-svs="'+(k==='qty'?'price':'who')+'" '+(+v>0?'':'disabled')+'>'+L('Keyingi →','Далее →')+'</button></div>' }
+  return h+'<h4>'+(k==='qty'?L('Nechta dona?','Сколько штук?'):L('1 dona narxi (so‘m)','Цена за 1 шт. (сум)'))+'</h4><div class="qrow"><label class="qbox"><input id="svn" class="qin2" style="width:220px" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" placeholder="0" value="'+esc(v)+'"></label></div><button class="cta cta3" id="svnext" style="margin-top:14px" data-svs="'+(k==='qty'?'price':(az?'sum':'who'))+'" '+(+v>0?'':'disabled')+'>'+L('Keyingi →','Далее →')+'</button></div>' }
  var tot=(+s.qty)*(+s.price);
- h+='<div class="rcpt"><button class="rr" data-svs="type"><span>'+L('Xizmat','Услуга')+'</span><b>'+(s.type==='UF печать'?'UF':L('Gravirovka','Гравировка'))+'</b><em>›</em></button><button class="rr" data-svs="qty"><span>'+L('Soni','Кол-во')+'</span><b>'+s.qty+'</b><em>›</em></button><button class="rr" data-svs="price"><span>'+L('Narxi','Цена')+'</span><b>'+fmt(s.price)+'</b><em>›</em></button><button class="rr" data-svs="who"><span>'+L('Mijoz','Клиент')+'</span><b>'+esc(s.who&&s.who.nm||'—')+'</b><em>›</em></button><div class="rr tot"><span>'+L('Jami','Итого')+'</span><b>'+fmt(tot)+'</b></div></div>';
+ h+='<div class="rcpt"><button class="rr" data-svs="type"><span>'+L('Xizmat','Услуга')+'</span><b>'+(s.type==='UF печать'?'UF':L('Gravirovka','Гравировка'))+'</b><em>›</em></button><button class="rr" data-svs="qty"><span>'+L('Soni','Кол-во')+'</span><b>'+s.qty+'</b><em>›</em></button><button class="rr" data-svs="price"><span>'+L('Narxi','Цена')+'</span><b>'+fmt(s.price)+'</b><em>›</em></button>'+(az?'<div class="rr"><span>'+L('Zayavka','Заявка')+'</span><b>№'+esc(az.base)+(az.nm?' · '+esc(az.nm):'')+'</b></div>':'<button class="rr" data-svs="who"><span>'+L('Mijoz','Клиент')+'</span><b>'+esc(s.who&&s.who.nm||'—')+'</b><em>›</em></button>')+'<div class="rr tot"><span>'+L('Jami','Итого')+'</span><b>'+fmt(tot)+'</b></div></div>';
  if(s.err) h+='<div class="msg err">'+esc(s.err)+'</div>';
  return h+'<button class="cta cta3" style="margin-top:14px" data-svok="1">'+L('Tasdiqlash','Подтвердить')+'</button></div>' }
-function svcConfirm(){ var s=S.sv, saved=s, title=L('Xizmat qo‘shildi','Услуга добавлена');
+function svcConfirm(){ var s=S.sv, saved=s, az=s.addz, title=az?L('№'+az.base+' ga qo‘shildi','Добавлено в №'+az.base):L('Xizmat qo‘shildi','Услуга добавлена'); if(az) ADDZ=null;
  try{ tg&&tg.HapticFeedback&&tg.HapticFeedback.notificationOccurred('success') }catch(e){}
  S.ok={title:title,sub:esc(s.type||'')+' · '+esc(s.qty||'')+L(' dona',' шт.')+(s.who&&s.who.nm?' · '+esc(s.who.nm):'')}; render();
  setTimeout(function(){ if(S.ok&&S.ok.title===title) S.ok=null; S.sv=null; if(S.v==='svc'){ S.v='staff'; S.stab='open' } render() },1300);
  ORDN++; try{ tg&&tg.enableClosingConfirmation&&tg.enableClosingConfirmation() }catch(e){}
- api({act:'svc',d:INIT(),ty:s.type,q:s.qty,p:s.price,w:s.who&&s.who.text||'',wu:s.who&&s.who.uid||'',n:s.nonce},function(r){
+ api({act:'svc',d:INIT(),ty:s.type,q:s.qty,p:s.price,w:az?'':(s.who&&s.who.text||''),wu:az?'':(s.who&&s.who.uid||''),to:az?az.base:'',n:s.nonce},function(r){
   ORDN=Math.max(0,ORDN-1); try{ if(!ORDN&&!Q.length&&!QRUN) tg&&tg.disableClosingConfirmation&&tg.disableClosingConfirmation() }catch(e){}
   if(r&&r.ok){ refreshStaff(true); return }
   toast(L('Xizmat saqlanmadi: ','Услуга не сохранена: ')+((r&&r.msg)||L('aloqa xatosi','ошибка связи')),1);
@@ -2408,7 +2408,7 @@ document.addEventListener('click',function(e){
  if(d.usncolrm!==undefined){ var cl=S.usn&&S.usn.colors; if(cl&&cl[+d.usncolrm]){ var rm=cl.splice(+d.usncolrm,1)[0]; if(!cl.length) S.usn.imgs=rm.imgs||[]; render(true) } return }
  if(d.usncrm!==undefined){ var q2=d.usncrm.split('|'), c2=S.usn&&S.usn.colors&&S.usn.colors[+q2[0]]; if(c2){ c2.imgs.splice(+q2[1],1); render(true) } return }
  if(d.usnsk!==undefined){ if(!S.usn)S.usn={imgs:[]}; S.usn.sk=d.usnsk; S.usn.cat=''; S.usnCatOpen=false; S.usnCatNew=false; usnLoadCats(d.usnsk); render(); return } if(d.usnback!==undefined){ if(S.usn)S.usn.sk=''; S.usnCatOpen=false; S.usnCatNew=false; render(); return } if(d.usncatopen!==undefined){ S.usnCatOpen=true; S.usnCatNew=false; if(S.usn&&S.usn.sk&&!(S.usnCats&&S.usnCats[S.usn.sk])) usnLoadCats(S.usn.sk); render(true); return } if(d.usncatclose!==undefined){ S.usnCatOpen=false; S.usnCatNew=false; render(true); return } if(d.usncatnew!==undefined){ S.usnCatNew=true; render(true); setTimeout(function(){ var x=document.getElementById('un_newcat'); if(x)x.focus() },60); return } if(d.usncatadd!==undefined){ var nm=String((S.usn&&S.usn.newcat)||'').trim(); if(!nm){ uAlert(L('Nomini yozing','Введите название')); return } var ic0=S.usn.newic||'gift'; post({act:'gcatadd',name:nm,sk:S.usn.sk,ic:S.usn.sk==='gift'?ic0:''},function(r){ if(r&&r.ok){ if(S.usn.sk==='gift'){ if(!S.usnIco) S.usnIco={}; S.usnIco[nm]=ic0; GIFTS=null; try{ loadGifts() }catch(e){} } if(!S.usnCats)S.usnCats={}; S.usnCats[S.usn.sk]=r.cats||[]; S.usn.cat=nm; S.usn.newcat=''; S.usnCatNew=false; S.usnCatOpen=false; render(true) } else uAlert((r&&r.msg)||L('Xatolik','Ошибка')) }); return } if(d.usncat!==undefined){ if(S.usn)S.usn.cat=d.usncat; S.usnCatOpen=false; S.usnCatNew=false; render(true); return } if(d.usnrmimg!==undefined){ if(S.usn&&S.usn.imgs){S.usn.imgs.splice(+d.usnrmimg,1);render(true);} return } if(d.usnsave!==undefined){ usnSubmit(); return } if(d.lang){ lang=lang==='uz'?'ru':'uz'; lsSet('lp_lang',lang); try{localStorage.setItem('lp_lang',lang)}catch(x){} render(true); return }
- if(d.go){ if(d.go==='home'){ S.cat=null; S.q=''; S.o=null } if(d.go==='my'){ loadMe() } if(d.go==='staff'){ refreshStaff(true); if(S.stab==='done') loadDone() } if(d.go==='svc'){ S.sv={step:'type',qty:'',price:'',who:null,nonce:String(Date.now())} } if(d.go==='co') coLoad(); if(d.go==='akl') akLoad(); if(d.go==='stats') stLoad(); go(d.go); return }
+ if(d.go){ if(d.go==='home'){ S.cat=null; S.q=''; S.o=null } if(d.go==='my'){ loadMe() } if(d.go==='staff'){ refreshStaff(true); if(S.stab==='done') loadDone() } if(d.go==='svc'){ S.sv={step:'type',qty:'',price:'',who:null,addz:ADDZ?{base:ADDZ.base,nm:ADDZ.nm}:null,nonce:String(Date.now())} } if(d.go==='co') coLoad(); if(d.go==='akl') akLoad(); if(d.go==='stats') stLoad(); go(d.go); return }
  if(d.gohome!==undefined){ go('home'); return }
  if(d.gcat!==undefined){ S.gcat=d.gcat; go('gfolder'); try{ loadGifts() }catch(e){} return }
  if(d.gip!==undefined){ var gx=gItems().filter(function(x){return x.id===d.gip})[0]; if(gx) gOpen(gx,S.v); return }
@@ -2439,6 +2439,7 @@ document.addEventListener('click',function(e){
  if(d.zimg){ zoomOpen([{t:'img',u:String(d.zimg).replace('sz=w800','sz=w1600')}],0); return }
  if(d.addz){ ADDZ={base:d.addz,nm:d.addn||''}; S.q=''; S.cat=null; go('home'); toast(L('Katalogdan tovar tanlang','Выберите товар в каталоге')); return }
  if(d.addzx){ ADDZ=null; render(true); return }
+ if(d.addsv){ S.sv={step:'type',qty:'',price:'',who:null,addz:{base:d.addsv,nm:d.addn||''},nonce:String(Date.now())}; go('svc'); return }
  if(d.order){ orderStart(S.prod); return }
  if(d.ob){ orderBack(); return }
  if(d.botgo){ try{ var url='https://t.me/'+((DATA&&DATA.bot)||'laserpointzakazbot')+'?start='+encodeURIComponent(S.o.x.id); openTg(url) }catch(x){} return }
@@ -2451,7 +2452,7 @@ document.addEventListener('click',function(e){
  if(d.pm){ var ctx=pkCtx(); if(d.pm==='brak'){ ctx.who={brak:1,nm:'Brak',text:'Brak',uid:''}; ctx.pk={mode:null}; ctx.step='qty'; render(); return } if(d.pm==='skip'){ pickDone({text:'',uid:'',nm:'—',sub:''}); return } ctx.pk.mode=d.pm; render(); if(d.pm==='list'&&!USERS) loadUsers(function(){ updRes() }); return }
  if(d.fwok){ fwDone(); return }
  if(d.cl){ var u=(USERS||[]).filter(function(x){return String(x.id)===d.cl})[0]; if(u) pickDone({text:[u.name,u.company,u.phone].filter(Boolean).join(', '),uid:u.id,nm:u.name+(u.company?' · '+u.company:''),sub:u.phone||(u.username?'@'+u.username:'')}); return }
- if(d.svb){ var s=S.sv; if(s.step==='who'&&s.pk&&s.pk.mode){ s.pk.mode=null; render(); return } var ord=['type','qty','price','who','sum'], i=ord.indexOf(s.step); if(i>0){ s.step=ord[i-1]; s.err=''; render(); return } S.sv=null; go('home'); return }
+ if(d.svb){ var s=S.sv; if(s.step==='who'&&s.pk&&s.pk.mode){ s.pk.mode=null; render(); return } var ord=s.addz?['type','qty','price','sum']:['type','qty','price','who','sum'], i=ord.indexOf(s.step); if(i>0){ s.step=ord[i-1]; s.err=''; render(); return } S.sv=null; go('home'); return }
  if(d.svt){ S.sv.type=d.svt; S.sv.step='qty'; render(); return }
  if(d.svs){ S.sv.step=d.svs; S.sv.err=''; if(d.svs==='who') S.sv.pk={mode:null}; render(); return }
  if(d.svok){ svcConfirm(); return }
