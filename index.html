@@ -79,7 +79,7 @@ h1{margin:0;font:700 22px var(--f-head)}
 .bk button,.xbtn{border:1px solid #F2B8AA;background:var(--surface);color:var(--sale);border-radius:10px;padding:0 12px;font-weight:600;font-size:13px;min-height:44px}
 .wp{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
 .wp i{width:52px;height:52px;border-radius:10px;background:var(--chip)}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}.stats button{min-width:0;padding:9px 9px!important}.stats .sm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stats button{text-align:left;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column}
 .stats button.on{border:2px solid var(--ink);padding:9px 11px}
 .stats b{font:700 22px var(--f-head)}
@@ -984,11 +984,11 @@ function sCard(o,tab){
  return h+'</div>' }
 function staffRes(){
  var tab=S.stab, r=SF.list||{open:[],debt:[]}, q=(S.sq||'').trim().toLowerCase(), qd=q.replace(/\D/g,'');
- var Ls=tab==='open'?(r.open||[]):tab==='debt'?(r.debt||[]):(DL&&DL.list)||[];
+ var Ls=(tab==='open'||tab==='book')?(q?(r.open||[]):openL(r,tab==='book')):tab==='debt'?(r.debt||[]):(DL&&DL.list)||[];
  if(tab==='open'&&S.sf==='rdy') Ls=Ls.filter(function(o){return !!(SF.zfr&&SF.zfr[zBase(o.id)])});
- else if(tab==='open'&&S.sf!=='all') Ls=Ls.filter(function(o){return engKind(o)===S.sf||(S.sf==='no'&&engKind(o)==='')});
+ else if(tab==='open'&&S.sf!=='all'&&!q) Ls=Ls.filter(function(o){return engKind(o)===S.sf||(S.sf==='no'&&engKind(o)==='')});
  if(q) Ls=Ls.filter(function(o){return sMatch(o,q,qd)});
- var h=q?'<div class="sm" style="margin:8px 2px 0">«'+esc(S.sq)+'» — '+cardsN(tab,Ls)+L(' ta',' шт.')+'</div>':'';
+ var h=q?'<div class="sm" style="margin:8px 2px 0">«'+esc(S.sq)+'» — '+cardsN(tab==='book'?'open':tab,Ls)+L(' ta',' шт.')+'</div>':'';
  if(tab==='done'&&!DL) return h+'<div class="load" style="min-height:160px"><span class="spin2"></span></div>';
  if(tab==='done'&&!q){
   var Ym=function(o){var a=ymd(o.date);return a?[String(a[0]),('0'+a[1]).slice(-2)]:['',''];};
@@ -1000,7 +1000,8 @@ function staffRes(){
   h+='<button class="crumb" data-dmo="">'+ICON.back+'<span>'+S.dy+'</span><b>'+monN(+S.dmo)+'</b><em>'+Ls.length+L(' ta',' шт.')+'</em></button>';
  }
  if(!Ls.length) return h+'<div class="empty">'+L('Bu yerda hozircha hech narsa yo‘q','Здесь пока пусто')+'</div>';
- if(tab==='open') return h+gGroup(Ls.slice(0,400)).map(function(e){return zfWrap(e.g?gCard(e.g):sCard(e.o,tab),e.g?e.g[0]:e.o)}).join('');
+ if(tab==='book'&&!Ls.length) return h+'<div class="empty">'+L('Bron yo‘q','Броней нет')+'</div>';
+ if(tab==='open'||tab==='book') return h+gGroup(Ls.slice(0,400)).map(function(e){return zfWrap(e.g?gCard(e.g):sCard(e.o,tab),e.g?e.g[0]:e.o)}).join('');
  if(tab==='debt') return h+dGroups(Ls).map(dCard).join('');
  return h+dnGroup(Ls.slice(0,400)).map(function(e){return zfWrap(e.g?dnCard(e.g):sCard(e.o,tab),e.g?e.g[0]:e.o,1)}).join('') }
 /* ===== 📎 Zayavka fayllari (yopiq kanal; faqat xodimlar) ===== */
@@ -1048,15 +1049,18 @@ function dnCard(os){ var o0=os.filter(function(o){return !o._dbt})[0]||os[0], to
  return h+'</div>' }
 /* hisoblagich: ekrandagi kartalar soni (savat = 1 zayavka, qarz = 1 mijoz) */
 function cardsN(tab,L){ try{ if(tab==='open') return gGroup(L).length; if(tab==='debt'){ var keep=DG, n=dGroups(L).length; DG=keep; return n } if(tab==='done') return dnGroup(L).length }catch(e){} return L.length }
-function stCnt(tab){ var r=SF.list||{}, L=r[tab]||[]; return cardsN(tab,L) }
+function isBk(o){ return engKind(o)==='book' }
+function openL(r,bk){ return ((r&&r.open)||[]).filter(function(o){ return bk?isBk(o):!isBk(o) }) }
+function stCnt(tab){ var r=SF.list||{}, L=tab==='open'?openL(r,0):tab==='book'?openL(r,1):(r[tab]||[]); return cardsN(tab==='book'?'open':tab,L) }
 function vStaff(){
  if(!isStaff()) { S.v='home'; return vHome() }
  var r=SF.list, tab=S.stab;
  var h='<div class="scr"><div class="row"><span style="flex:1"><h1 style="font-size:24px">'+L('Panel','Панель')+'</h1><span class="sm">'+esc(USERNAME)+' · '+(isAdm()?L('admin','админ'):L('menejer','менеджер'))+'</span></span>'+langBtn()+'</div>';
- h+='<div class="stats"><button data-stab="open" class="'+(tab==='open'?'on':'')+'"><span class="sm">'+L('Ochiq','Открытые')+'</span><b>'+(r?stCnt('open'):'…')+'</b>'+(r?'<span class="stsub">'+L('zayavka · ','заявок · ')+r.open.length+L(' tovar',' тов.')+'</span>':'')+'</button><button data-stab="debt" class="'+(tab==='debt'?'on':'')+'"><span class="sm">'+L('To‘lanmagan','Не оплачено')+'</span><b style="color:var(--sale)">'+(r?stCnt('debt'):'…')+'</b>'+(r?'<span class="stsub">'+L('mijoz · ','клиентов · ')+r.debt.length+L(' tovar',' тов.')+'</span>':'')+'</button><button data-stab="done" class="'+(tab==='done'?'on':'')+'"><span class="sm">'+L('Bajarilgan','Выполнено')+'</span><b style="color:var(--good);height:33px;display:flex;align-items:center">'+ICON.folder+'</b></button></div>';
+ var hasBk=!!(r&&openL(r,1).length); if(r&&!hasBk&&tab==='book'){ tab=S.stab='open' }
+ h+='<div class="stats" style="grid-template-columns:repeat('+(hasBk?4:3)+',1fr)"><button data-stab="open" class="'+(tab==='open'?'on':'')+'"><span class="sm">'+L('Ochiq','Открытые')+'</span><b>'+(r?stCnt('open'):'…')+'</b>'+(r?'<span class="stsub">'+openL(r,0).length+L(' tovar',' тов.')+'</span>':'')+'</button>'+(hasBk?'<button data-stab="book" class="'+(tab==='book'?'on':'')+'"><span class="sm">'+L('Bron','Бронь')+'</span><b style="color:#f5b83d">'+stCnt('book')+'</b><span class="stsub">'+openL(r,1).length+L(' tovar',' тов.')+'</span></button>':'')+'<button data-stab="debt" class="'+(tab==='debt'?'on':'')+'"><span class="sm">'+(hasBk?L('Qarz','Долг'):L('To‘lanmagan','Не оплачено'))+'</span><b style="color:var(--sale)">'+(r?stCnt('debt'):'…')+'</b>'+(r?'<span class="stsub">'+r.debt.length+L(' tovar',' тов.')+'</span>':'')+'</button><button data-stab="done" class="'+(tab==='done'?'on':'')+'"><span class="sm">'+L('Bajarilgan','Выполнено')+'</span><b style="color:var(--good);height:33px;display:flex;align-items:center">'+ICON.folder+'</b></button></div>';
  if(tab==='debt'&&isAdm()&&r) h+='<div class="bigdebt"><small>'+L('Umumiy qarzdorlik','Общая задолженность')+'</small><b>'+fmt(r.total||0)+'</b></div>';
  h+=srch('sq',S.sq,L('Qidirish: №, tovar, mijoz, telefon','Поиск: №, товар, клиент, телефон'),0,' style="margin-top:12px"');
- if(tab==='open') h+='<div class="chips">'+[['all',L('Hammasi','Все')],['yes',L('Gravirovka','Гравировка')],['no',L('Gravirovkasiz','Без гравировки')],['book',L('Bron','Бронь')],['gift','LP gift'],['rdy','✅ '+L('Tayyor','Готово')]].map(function(c){return '<button data-sf="'+c[0]+'" class="'+(S.sf===c[0]?'on':'')+'">'+c[1]+'</button>'}).join('')+'</div>';
+ if(tab==='open') h+='<div class="chips">'+[['all',L('Hammasi','Все')],['yes',L('Gravirovka','Гравировка')],['no',L('Gravirovkasiz','Без гравировки')],['gift','LP gift'],['rdy','✅ '+L('Tayyor','Готово')]].map(function(c){return '<button data-sf="'+c[0]+'" class="'+(S.sf===c[0]?'on':'')+'">'+c[1]+'</button>'}).join('')+'</div>';
  if(!r) h+='<div class="load"><span class="spin2"></span></div>'; else h+='<div id="res">'+staffRes()+'</div>';
  return h+'</div>'+nav() }
 function findO(id,tab){ var r=SF.list||{}; var L0=tab==='debt'?r.debt:tab==='done'?(DL&&DL.list):r.open; return (L0||[]).filter(function(x){return String(x.id)===String(id)})[0] }
