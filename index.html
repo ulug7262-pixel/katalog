@@ -820,6 +820,7 @@ function vOrder(){ var o=S.o;
  if(o.step==='type'){ var n2=parseInt(o.qty,10)||0;
   var h2='<div class="scr nonav">'+oHdr(L('Qaysi tur?','Какой вариант?'))+whoChip()+'<div class="sm" style="margin:12px 2px 0">'+n2+L(' dona uchun · birini tanlang',' шт. · выберите вариант')+'</div><div class="tcards">';
   (o.cart||o.addz?['yes','no']:['yes','no','book']).forEach(function(g){ var u=priceOf(g); h2+='<button class="tcard'+(o.g===g?' on':'')+'" data-og="'+g+'"><span class="tic">'+(g==='yes'?ICON.pen:g==='no'?ICON.cup(14):ICON.clock)+'</span><span style="flex:1;text-align:left"><b>'+tLabel(g).replace(' · 48 soat','').replace(' · 48 часов','')+'</b><span class="sm">'+(g==='book'?L('Tovar 48 soat ushlab turiladi','Товар держим 48 часов'):fmt(u)+' / '+L('dona','шт.'))+'</span></span><span class="tsum">'+(g!=='book'?num(u*n2):'')+'</span></button>' });
+  if(o.g==='book') h2+='<div class="sm" style="margin:14px 2px 6px">'+L('Bron qanday bo‘ladi?','Бронь какая?')+'</div><div class="pick"><button data-obe="yes" class="'+(o.be!=='no'?'on':'')+'">🖋 '+L('Gravirovka bilan','С гравировкой')+'<br><span style="white-space:nowrap;font-weight:500">'+num(priceOf('yes'))+L(' / dona',' / шт.')+'</span></button><button data-obe="no" class="'+(o.be==='no'?'on':'')+'">'+L('Gravirovkasiz','Без гравировки')+'<br><span style="white-space:nowrap;font-weight:500">'+num(priceOf('no'))+L(' / dona',' / шт.')+'</span></button></div>';
   return h2+'</div>'+(o.g?(o.cart?'<button class="cta cta3 nxt" data-cadd="1">'+L('Savatga qo‘shish','Добавить в корзину')+'</button>':'<button class="cta cta3 nxt" data-ostep="sum">'+L('Keyingi →','Далее →')+'</button>'):'')+'</div>' }
  // sum
  var n3=parseInt(o.qty,10)||0, br=o.who&&o.who.brak, g3=br?'no':o.g, u3=priceOf(g3);
@@ -865,7 +866,7 @@ function orderConfirm(){ var o=S.o, n=parseInt(o.qty,10)||0, br=!!(o.who&&o.who.
  var back=az?(st||isStaff()?'staff':'my'):gf?'gprod':S.from==='folder'&&S.cat?'folder':'home', saved=o; if(az) ADDZ=null;
  setTimeout(function(){ if(S.ok&&S.ok.title===title) S.ok=null; S.o=null; if(S.v==='order') S.v=back; render() },1300);
  ORDN++; try{ tg&&tg.enableClosingConfirmation&&tg.enableClosingConfirmation() }catch(e){}
- api(az?{act:'ordadd',d:INIT(),to:az.base,id:o.x.id,q:n,g:g,n:o.nonce}:{act:'ord',d:INIT(),id:o.x.id,q:n,g:g,n:o.nonce,w:(o.who&&!br?o.who.text:''),wu:(o.who&&!br?o.who.uid||'':''),co:(o.who&&!br&&o.who.co?o.who.co:''),br:br?1:''},function(r){
+ api(az?{act:'ordadd',d:INIT(),to:az.base,id:o.x.id,q:n,g:g,n:o.nonce}:{act:'ord',d:INIT(),id:o.x.id,q:n,g:g,be:(g==='book'?(o.be==='no'?'no':'yes'):''),n:o.nonce,w:(o.who&&!br?o.who.text:''),wu:(o.who&&!br?o.who.uid||'':''),co:(o.who&&!br&&o.who.co?o.who.co:''),br:br?1:''},function(r){
   ORDN=Math.max(0,ORDN-1); try{ if(!ORDN&&!Q.length&&!QRUN) tg&&tg.disableClosingConfirmation&&tg.disableClosingConfirmation() }catch(e){}
   if(r&&r.ok&&r.done){ if(st||(az&&isStaff())){ if(br) DL=null; refreshStaff(true); if(br) loadDone(true) } else loadMe(); setTimeout(load,500); return }
   try{ var p2=DATA.products.filter(function(x){return x.id===saved.x.id})[0]; if(p2) p2.qty+=n }catch(e){}
@@ -2444,6 +2445,7 @@ document.addEventListener('click',function(e){
  if(d.regok){ wAsk(); var o=S.o, r=o.reg, vals={}, ok=true; r.fields.forEach(function(f,i){ var v=($('rf'+i).value||'').trim(); if(!v) ok=false; vals[f.k]=v }); if(!ok){ o.err=r.bad||L('Hammasini to‘ldiring','Заполните все поля'); render(true); return }
   api({act:'reg',d:INIT(),id:o.x.id,f:JSON.stringify(vals)},function(z){ if(z&&z.ok){ orderStart(o.x,o.cart) } else { o.err=(z&&z.msg)||L('Aloqa xatosi','Ошибка связи'); render(true) } }); return }
  if(d.ostep){ S.o.step=d.ostep; S.o.err=''; if(d.ostep==='who') S.o.pk={mode:null}; render(); return }
+ if(d.obe){ S.o.be=d.obe; render(true); return }
  if(d.og){ S.o.g=d.og; render(true); var nb=document.querySelector('.nxt'); if(nb) nb.scrollIntoView({block:'nearest',behavior:'smooth'}); return }
  if(d.oconf){ orderConfirm(); return }
  if(d.pm){ var ctx=pkCtx(); if(d.pm==='brak'){ ctx.who={brak:1,nm:'Brak',text:'Brak',uid:''}; ctx.pk={mode:null}; ctx.step='qty'; render(); return } if(d.pm==='skip'){ pickDone({text:'',uid:'',nm:'—',sub:''}); return } ctx.pk.mode=d.pm; render(); if(d.pm==='list'&&!USERS) loadUsers(function(){ updRes() }); return }
