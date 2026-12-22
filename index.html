@@ -959,7 +959,7 @@ var SF={list:lsGet('lp_sl')}, DL=lsGet('lp_dl');
 function refreshStaff(quiet){ if(!isStaff()||!INIT()) return; zfLoad(); if(Q.length||QRUN) return; var my=SF.seq=(SF.seq||0)+1;
  sapi('sl',{},function(r){ if(my!==SF.seq||Q.length||QRUN) return; if(r&&r.ok){ var cl=SF.cl||{}, nw=Date.now(); if(r.open) r.open=r.open.filter(function(x){ return !(cl[x.id]&&nw-cl[x.id]<120000) }); SF.list=r; lsSet('lp_sl',r); if(S.v==='staff'&&!S.ok&&!S.cx&&!S.cxa) softRender() } },quiet!==false) }
 function loadDone(force){ if(!isStaff()||!INIT()) return; if(DL&&!force&&DL._t&&Date.now()-DL._t<60000) return;
- sapi('dl',{},function(r){ if(r&&r.ok){ DL={list:r.list,_t:Date.now()}; lsSet('lp_dl',DL); if(S.v==='staff'&&S.stab==='done') softRender() } },true) }
+ sapi('dl',{},function(r){ if(r&&r.ok){ var nw=Date.now(), cl=SF.cl||{}, keep=((DL&&DL.list)||[]).filter(function(x){ return cl[x.id]&&nw-cl[x.id]<300000&&!(r.list||[]).some(function(y){return String(y.id)===String(x.id)}) }); DL={list:keep.concat(r.list||[]),_t:nw}; /* hozirgina yopilganlar server yozib ulgurguncha ro'yxatda qoladi */ lsSet('lp_dl',DL); if(S.v==='staff'&&S.stab==='done') softRender() } },true) }
 function softRender(){ var a=document.activeElement; if(a&&a.tagName==='INPUT') { updRes(); return } render(true) }
 function dropLocal(o,which){ var r=SF.list; if(!r) return; ['open','debt'].forEach(function(k){ if(which!=='both'&&which!==k) return; r[k]=(r[k]||[]).filter(function(x){return String(x.id)!==String(o.id)}) }); r.total=(r.debt||[]).reduce(function(a,x){return a+(+x.amount||0)},0); lsSet('lp_sl',r) }
 var PAYS={cash:['Naqd','Наличные','cash'],card:['Karta','Карта','card'],transfer:['O‘tkazma','Перечисление','bank'],later:['Qarzga','В долг','debt']};
