@@ -1060,7 +1060,7 @@ function staffRes(){
  }
  if(!Ls.length) return h+'<div class="empty">'+L('Bu yerda hozircha hech narsa yo‘q','Здесь пока пусто')+'</div>';
  if(tab==='book'&&!Ls.length) return h+'<div class="empty">'+L('Bron yo‘q','Броней нет')+'</div>';
- if(tab==='open'||tab==='book') return h+gGroup(Ls.slice(0,400)).map(function(e){return zfWrap(e.g?gCard(e.g):sCard(e.o,tab),e.g?e.g[0]:e.o)}).join('');
+ if(tab==='open'||tab==='book') return h+gGroup(Ls.slice(0,400)).map(function(e){return zfWrap(e.g?gCard(e.g):sCard(e.o,'open'),e.g?e.g[0]:e.o)}).join('');
  if(tab==='debt') return h+dGroups(Ls).map(dCard).join('');
  return h+dnGroup(Ls.slice(0,400)).map(function(e){return zfWrap(e.g?dnCard(e.g):sCard(e.o,tab),e.g?e.g[0]:e.o,1)}).join('') }
 /* ===== 📎 Zayavka fayllari (yopiq kanal; faqat xodimlar) ===== */
