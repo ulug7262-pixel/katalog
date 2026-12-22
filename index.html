@@ -865,7 +865,7 @@ function orderConfirm(){ var o=S.o, n=parseInt(o.qty,10)||0, br=!!(o.who&&o.who.
  var back=az?(st||isStaff()?'staff':'my'):gf?'gprod':S.from==='folder'&&S.cat?'folder':'home', saved=o; if(az) ADDZ=null;
  setTimeout(function(){ if(S.ok&&S.ok.title===title) S.ok=null; S.o=null; if(S.v==='order') S.v=back; render() },1300);
  ORDN++; try{ tg&&tg.enableClosingConfirmation&&tg.enableClosingConfirmation() }catch(e){}
- api(az?{act:'ordadd',d:INIT(),to:az.base,id:o.x.id,q:n,g:g,n:o.nonce}:{act:'ord',d:INIT(),id:o.x.id,q:n,g:g,n:o.nonce,w:(o.who&&!br?o.who.text:''),wu:(o.who&&!br?o.who.uid||'':''),br:br?1:''},function(r){
+ api(az?{act:'ordadd',d:INIT(),to:az.base,id:o.x.id,q:n,g:g,n:o.nonce}:{act:'ord',d:INIT(),id:o.x.id,q:n,g:g,n:o.nonce,w:(o.who&&!br?o.who.text:''),wu:(o.who&&!br?o.who.uid||'':''),co:(o.who&&!br&&o.who.co?o.who.co:''),br:br?1:''},function(r){
   ORDN=Math.max(0,ORDN-1); try{ if(!ORDN&&!Q.length&&!QRUN) tg&&tg.disableClosingConfirmation&&tg.disableClosingConfirmation() }catch(e){}
   if(r&&r.ok&&r.done){ if(st||(az&&isStaff())){ if(br) DL=null; refreshStaff(true); if(br) loadDone(true) } else loadMe(); setTimeout(load,500); return }
   try{ var p2=DATA.products.filter(function(x){return x.id===saved.x.id})[0]; if(p2) p2.qty+=n }catch(e){}
@@ -893,12 +893,13 @@ function picker(){ var ctx=pkCtx(), P=ctx.pk||(ctx.pk={mode:null}), svc=S.v==='s
   return h+'</div>' }
  if(P.mode==='free'){
   h+='<label class="search fre" style="margin-top:14px"><input id="fw" type="text" enterkeyhint="done" autocomplete="off" placeholder="'+L('Ismi, telefoni yoki @username','Имя, телефон или @username')+'" value="'+esc(P.fw||'')+'"><button class="sqx" data-clr="fw"'+(P.fw?'':' hidden')+'>✕</button></label>';
+  h+='<label class="search fre" style="margin-top:10px"><input id="fwc" type="text" enterkeyhint="done" autocomplete="off" placeholder="'+L('Kompaniya nomi (ixtiyoriy)','Название компании (необязательно)')+'" value="'+esc(P.fwc||'')+'"></label>';
   h+='<div class="sm" style="margin:8px 2px 0">'+L('Yozib bo‘lgach klaviaturadagi ✓ ni bosing. Qo‘lda yozilgan mijozga bot xabar yubormaydi.','Допишите и нажмите ✓ на клавиатуре. Вписанному вручную клиенту бот не пишет.')+'</div>';
   return h+'<button class="cta" id="fwok" style="width:100%;margin-top:14px;height:52px" data-fwok="1" '+((P.fw||'').trim()?'':'disabled')+'>✓ '+L('Tayyor','Готово')+'</button></div>' }
  h+=srch('cq',P.cq,L('Qidirish: ism, kompaniya, telefon','Поиск: имя, компания, телефон'))+'<div id="res">'+pickerRes()+'</div>';
  return h+'</div>' }
 function pickDone(w){ var ctx=pkCtx(); if(ctx.cartco){ CWHO=w; S.o=null; S.v='cart'; render(); return } ctx.who=w; ctx.pk={mode:null}; if(S.v==='svc'){ ctx.step='sum' } else { ctx.step='qty' } render() }
-function fwDone(){ var P=pkCtx().pk, v=(P.fw||'').trim(); if(!v) return; var ph=(v.match(/\+?\d[\d\s-]{6,}\d/)||[''])[0].trim(), nm=v.replace(ph,'').trim()||ph; pickDone({text:v,uid:'',nm:nm,sub:ph||L('qo‘lda yozilgan','вписан вручную'),manual:1}) }
+function fwDone(){ var P=pkCtx().pk, v=(P.fw||'').trim(); if(!v) return; var ph=(v.match(/\+?\d[\d\s-]{6,}\d/)||[''])[0].trim(), nm=v.replace(ph,'').trim()||ph; var co=(P.fwc||'').trim(); pickDone({text:v,uid:'',nm:nm+(co?' · '+co:''),co:co,sub:ph||L('qo‘lda yozilgan','вписан вручную'),manual:1}) }
 /* ===== Xizmat buyurtmasi ===== */
 function vSvc(){ var s=S.sv;
  if(s.step==='who') return picker();
@@ -1936,7 +1937,7 @@ function cartConfirm(){
  var failed=[], k=0, fin=function(){ ORDN=Math.max(0,ORDN-1); try{ if(!ORDN&&!Q.length&&!QRUN) tg&&tg.disableClosingConfirmation&&tg.disableClosingConfirmation() }catch(e){}
    if(failed.length){ failed.forEach(function(f){ var p=cartProd(f); if(p) p.qty+=f.q; CART.push(f) }); cartSave(); if(st) CWHO=who; toast(L('Saqlanmadi: ','Не сохранено: ')+failed.map(function(f){return f.name}).join(', ')+' — '+L('savatda qoldi','остались в корзине'),1) }
    if(st) refreshStaff(true); else loadMe(); setTimeout(load,500); render(true) };
- api({act:'ordc',d:INIT(),items:JSON.stringify(items.map(function(it){return {id:it.id,q:it.q,g:bk?'book':it.g,be:it.g}})),n:n0,w:(who?who.text:''),wu:(who?who.uid||'':''),cg:cg},function(r){
+ api({act:'ordc',d:INIT(),items:JSON.stringify(items.map(function(it){return {id:it.id,q:it.q,g:bk?'book':it.g,be:it.g}})),n:n0,w:(who?who.text:''),wu:(who?who.uid||'':''),co:(who&&who.co?who.co:''),cg:cg},function(r){
   var R=(r&&r.res)||[], okI=[]; items.forEach(function(it,i){ var x=R[i]; if(!(x&&x.ok)){ it.err=(x&&x.msg)||(r&&r.msg)||''; failed.push(it) } else okI.push(it) }); fin(); try{ cartCollage(okI,cg) }catch(e){} },true) }
 function cartWho(){ S.o={x:{name:L('Savat','Корзина'),id:''},cartco:1,step:'who',c:{staff:true,rules:{}},pk:{mode:null},who:null}; S.v='order'; render(); if(isStaff()) loadUsers(function(){}) }
 
@@ -2199,7 +2200,7 @@ function render(keep){ var sc=document.querySelector('#app .scr'), same=render._
  if(n&&S.v==='staff'&&STV[pv]&&S.stY!=null) stRestore(n); render._v=S.v;
  bgSync();
  if(S.v==='prod'||S.v==='gprod') bindGallery();
- var f=S.v==='edit'&&S.ed&&!S.ed.load?'en':S.v==='order'&&S.o&&S.o.step==='qty'?'qn':S.v==='svc'&&S.sv&&(S.sv.step==='qty'||S.sv.step==='price')?'svn':(S.v==='order'||S.v==='svc')&&pkCtx()&&pkCtx().pk&&pkCtx().pk.mode==='free'?'fw':'';
+ var f=S.v==='edit'&&S.ed&&!S.ed.load?'en':S.v==='order'&&S.o&&S.o.step==='qty'?'qn':S.v==='svc'&&S.sv&&(S.sv.step==='qty'||S.sv.step==='price')?'svn':(S.v==='order'||S.v==='svc')&&pkCtx()&&pkCtx().pk&&pkCtx().pk.mode==='free'?(keepId==='fwc'?'fwc':'fw'):'';
  if(!f&&keepId&&!S.ok&&$(keepId)) f=keepId; // yozib turgan maydon qayta chizilsa — klaviatura yopilmasin
  if(f&&!S.ok){ var el=$(f); if(el){ try{ el.focus({preventScroll:true}); var v=el.value; el.setSelectionRange(v.length,v.length) }catch(e){} } }
 }
@@ -2371,6 +2372,7 @@ document.addEventListener('input',function(e){ var el=e.target, id=el.id, v=el.v
  if(id==='coq'){ S.coq=v; clrBtn('coq',v); updRes(); return }
  if(id==='cq'){ pkCtx().pk.cq=v; clrBtn('cq',v); updRes(); return }
  if(id==='fw'){ pkCtx().pk.fw=v; clrBtn('fw',v); var b=$('fwok'); if(b) b.disabled=!v.trim(); return }
+ if(id==='fwc'){ pkCtx().pk.fwc=v; return }
  if(id==='qn'){ var d=v.replace(/\D/g,'').slice(0,6); if(d!==v) el.value=d; S.o.qty=d; var n=parseInt(d,10)||0, er=qtyErr(n), m=$('qmsg'); if(m){ m.textContent=er||(S.o.x&&S.o.x.gift?gQHint(S.o.x,n):L('Sonini yozing','Введите количество')); m.className='qmsg'+(er?' bad':'') } var bx=$('qbx'); if(bx) bx.className='qbox'+(er?' bad':''); var nx=$('qnext'); if(nx) nx.disabled=!(n>0&&!er); return }
  if(id==='svn'){ var d2=v.replace(/\D/g,'').slice(0,9); if(d2!==v) el.value=d2; S.sv[S.sv.step]=d2; var nb=$('svnext'); if(nb) nb.disabled=!(+d2>0); return }
  if(id==='en'){ var d3=v.replace(/\D/g,'').slice(0,6); if(d3!==v) el.value=d3; S.ed.qty=d3; edUpd(); return }
@@ -2385,7 +2387,8 @@ document.addEventListener('input',function(e){ var el=e.target, id=el.id, v=el.v
  if(id==='avl'&&S.avn){ S.avn.l=v; if(v!==S.avn.kl){ S.avn.k=''; S.avn.kl='' } var hh=document.getElementById('avlh'); if(hh) hh.innerHTML=avnHint(v); var sg=document.getElementById('avsug'); if(sg) sg.innerHTML=avnSug(v); return }
 });
 document.addEventListener('keydown',function(e){ if(e.key!=='Enter') return; var el=e.target, id=el.id; if(!id||el.tagName!=='INPUT') return;
- if(id==='fw'){ e.preventDefault(); fwDone(); return }
+ if(id==='fw'){ e.preventDefault(); var fc=$('fwc'); if(fc){ try{ fc.focus() }catch(e2){} } else fwDone(); return }
+ if(id==='fwc'){ e.preventDefault(); fwDone(); return }
  if(id==='prein'){ e.preventDefault(); var pb=$('prenx'); if(pb&&!pb.disabled) pb.click(); return }
  if(id==='qn'){ e.preventDefault(); var b=$('qnext'); if(b&&!b.disabled) b.click(); else el.blur(); return }
  if(id==='svn'){ e.preventDefault(); var b2=$('svnext'); if(b2&&!b2.disabled) b2.click(); else el.blur(); return }
