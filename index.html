@@ -1127,7 +1127,7 @@ function vStaff(){
  if(tab==='debt'&&isAdm()&&r) h+='<div class="bigdebt"><small>'+L('Umumiy qarzdorlik','Общая задолженность')+'</small><b>'+fmt(r.total||0)+'</b></div>';
  h+=srch('sq',S.sq,L('Qidirish: №, tovar, mijoz, telefon','Поиск: №, товар, клиент, телефон'),0,' style="margin-top:12px"');
  if(tab==='open') h+='<div class="chips">'+[['all',L('Hammasi','Все')],['yes',L('Gravirovka','Гравировка')],['no',L('Gravirovkasiz','Без гравировки')],['dl','⏰ '+L('Muddati','По сроку')],['gift','LP gift']].map(function(c){return '<button data-sf="'+c[0]+'" class="'+(S.sf===c[0]?'on':'')+'">'+c[1]+'</button>'}).join('')+'</div>';
- if(r&&tab==='open') h+=dlStrip(openL(r,0));
+ if(r&&tab==='open'&&S.sf==='dl') h+=dlStrip(openL(r,0));
  if(!r) h+='<div class="load"><span class="spin2"></span></div>'; else h+='<div id="res">'+staffRes()+'</div>';
  return h+'</div>'+nav() }
 function findO(id,tab){ var r=SF.list||{}; var L0=tab==='debt'?r.debt:tab==='done'?(DL&&DL.list):r.open; return (L0||[]).filter(function(x){return String(x.id)===String(id)})[0] }
