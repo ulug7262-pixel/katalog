@@ -21,7 +21,7 @@ h1{margin:0;font:700 22px var(--f-head)}
 .search input{border:0;outline:0;flex:1;font:15px var(--f-body);background:transparent;color:var(--ink);min-width:0}
 .active{margin-top:12px;padding:12px 14px;border-radius:16px;background:var(--solid);color:#fff;display:flex;align-items:center;gap:12px;border:0;width:100%;text-align:left}
 .active .ic{width:40px;height:40px;border-radius:12px;background:#2A3644;display:grid;place-items:center;flex-shrink:0}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:14px 0 4px;scrollbar-width:none}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:14px 0 4px;scrollbar-width:none;user-select:none;-webkit-user-select:none}
 .chips button{flex-shrink:0;height:38px;padding:0 14px;border-radius:19px;border:1px solid var(--line);background:var(--surface);font-weight:600;font-size:14px;display:flex;gap:6px;align-items:center}
 .chips button span{font-weight:500;font-size:12px;color:var(--muted)}
 .chips button.on{background:var(--solid);color:#fff;border-color:var(--solid)}
@@ -2388,6 +2388,16 @@ function usnReadResize(file, cb){
   r.onerror=function(){cb('')}; r.readAsDataURL(file);
  }catch(e){cb('')}
 }
+/* kompyuter (Telegram Desktop): maydon bosilganda kalendar o'zi ochilsin */
+document.addEventListener('click',function(e){ var f=e.target.closest&&e.target.closest('.dlf'); if(!f||e.target.closest('[data-dlclr]')) return; var i=f.querySelector('input[type="datetime-local"]'); if(!i) return; try{ if(i.showPicker){ i.focus(); i.showPicker() } }catch(x){} },true);
+/* filtr qatorini sichqoncha bilan surish (+ g'ildirak) */
+(function(){ var dr=null, moved=false;
+ document.addEventListener('mousedown',function(e){ var c=e.target.closest&&e.target.closest('.chips'); if(!c||e.button!==0) return; dr={c:c,x:e.clientX,l:c.scrollLeft}; moved=false });
+ document.addEventListener('mousemove',function(e){ if(!dr) return; var dx=e.clientX-dr.x; if(Math.abs(dx)>4){ moved=true; dr.c.scrollLeft=dr.l-dx; e.preventDefault() } });
+ document.addEventListener('mouseup',function(){ if(dr&&moved){ var c=dr.c; setTimeout(function(){ moved=false },0); } dr=null });
+ document.addEventListener('click',function(e){ if(moved&&e.target.closest&&e.target.closest('.chips')){ e.stopPropagation(); e.preventDefault(); moved=false } },true);
+ document.addEventListener('wheel',function(e){ var c=e.target.closest&&e.target.closest('.chips'); if(!c||c.scrollWidth<=c.clientWidth) return; if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){ c.scrollLeft+=e.deltaY; e.preventDefault() } },{passive:false});
+})();
 document.addEventListener('change',function(e){ var de=e.target; if(de&&de.dataset&&de.dataset.dlk){ var ms=dlParse(de.value); dlSetKey(de.dataset.dlk,ms); dlUpd(de,de.dataset.dlk,ms); return } });
 document.addEventListener('input',function(e){ var de=e.target; if(de&&de.dataset&&de.dataset.dlk){ var ms=dlParse(de.value); dlSetKey(de.dataset.dlk,ms); dlUpd(de,de.dataset.dlk,ms) } });
 document.addEventListener('change',function(e){
