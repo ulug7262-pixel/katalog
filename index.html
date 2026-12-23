@@ -2269,9 +2269,11 @@ function stRestore(n){ var t0=Date.now(), y=S.stY, A=S.stA;
 function render(keep){ var sc=document.querySelector('#app .scr'), same=render._v==='staff'&&S.v==='staff', y=(keep||same)&&sc?sc.scrollTop:0, ae=document.activeElement, keepId=ae&&ae.tagName==='INPUT'&&ae.type!=='file'&&ae.id?ae.id:'';
  var pv=render._v; if(pv==='staff'&&S.v!=='staff'&&sc) stSave(sc);
  if(!VIEWS[S.v]) S.v='home';
+ var chX=[]; Array.prototype.forEach.call(document.querySelectorAll('#app .chips'),function(c){ chX.push(c.scrollLeft) }); // filtr qatori surilgan joyida qolsin
  var pool=imgPool($('app'));
  $('app').innerHTML=VIEWS[S.v]()+okv()+cxv()+sheetv();
  imgReuse($('app'),pool);
+ if(S.v===pv) Array.prototype.forEach.call(document.querySelectorAll('#app .chips'),function(c,i){ if(chX[i]) c.scrollLeft=chX[i] });
  var n=document.querySelector('#app .scr'); if(n) n.scrollTop=(keep||same)?y:0; // Panel ichida qayta chizilganda joy saqlanadi
  if(n&&S.v==='staff'&&STV[pv]&&S.stY!=null) stRestore(n); render._v=S.v;
  bgSync();
