@@ -587,7 +587,7 @@ var tg=window.Telegram&&window.Telegram.WebApp, lang='uz', USERNAME='', DATA=nul
 try{ var sv=localStorage.getItem('lp_lang'); if(sv) lang=sv; else if(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.language_code==='ru') lang='ru' }catch(e){}
 try{ if(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user) USERNAME=tg.initDataUnsafe.user.first_name||'' }catch(e){}
 /* o'zini yangilash: yangi versiya chiqsa Mini App o'zi qayta yuklanadi (Telegram keshida eski qolmasin) */
-var BUILD='1798035124';
+var BUILD='1798035292';
 function selfUpd(){ try{ fetch(location.pathname+'?_u='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){ var m=t.match(/var BUILD='(\d+)'/); if(m&&m[1]!==BUILD&&!S.sheet&&!(S.rt&&S.rt.busy)&&['staff','home','my'].indexOf(S.v)>=0&&!(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))){ location.reload() } }).catch(function(){}) }catch(e){} }
 setTimeout(selfUpd,4000); setInterval(selfUpd,180000);
 try{ if(tg){ tg.ready(); tg.expand(); try{ if(tg.disableVerticalSwipes) tg.disableVerticalSwipes() }catch(e){} try{ tg.setHeaderColor&&tg.setHeaderColor('#0B1016'); tg.setBackgroundColor&&tg.setBackgroundColor('#0F151C'); tg.setBottomBarColor&&tg.setBottomBarColor('#18212B') }catch(e){} } }catch(e){}
@@ -1094,7 +1094,7 @@ function zfSend(b,f,its){ toast(L('Yuklanmoqda… ','Загрузка… ')+esc(
   if(r&&r.ok){ SF.zf=SF.zf||{}; SF.zf[b]=(r.files||[]).length; (its||[]).forEach(function(x){ SF.zfq=SF.zfq||{}; SF.zfq[x.i]=(+SF.zfq[x.i]||0)+(+x.q) }); toast('✅ '+L('Kanalga yuklandi','Загружено в канал')); if(S.sheet==='zf') S.zfl=r; render(true); ZF_T=0; zfLoad(true) }
   else toast((r&&r.msg)||L('Yuklanmadi','Не загружено'),1) }) }
 function zfqSel(){ var Q=S.zfq; return Q.items.filter(function(x){ return Q.sel[x.id]!=null }) }
-function zfqBtn(){ var L0=zfqSel(); if(!L0.length) return L('Tovarni tanlang','Выберите товар'); return L('Yuborish','Отправить')+' · '+L0.map(function(x){ return esc(x.name)+' × '+(S.zfq.sel[x.id]||'?') }).join(', ') }
+function zfqBtn(){ var L0=zfqSel(); if(!L0.length) return L('Tovarni tanlang','Выберите товар'); return L('Yuborish','Отправить')+(L0.length>1?' · '+L0.length+L(' ta tovar',' тов.'):'') }
 function zfqSheet(){ var Q=S.zfq; if(!Q) return ''; var h='<h3>📎 '+esc(Q.f.name)+'</h3><div class="sm">№'+esc(Q.b)+'</div>';
  h+='<div class="lbl2">'+(Q.items.length>1?L('Bu fayl qaysi tovarlar uchun? (bir nechtasini tanlash mumkin)','Для каких товаров файл? (можно несколько)'):L('Nechta dona uchun?','На сколько штук?'))+'</div>';
  h+=Q.items.map(function(x,k){ var on=Q.sel[x.id]!=null; return '<div class="zfqi'+(on?' on':'')+'"><button class="zfqt" data-zfqs="'+esc(x.id)+'"><span class="ck">'+(on?'✓':'')+'</span><span style="flex:1;text-align:left;min-width:0"><b>'+esc(x.name)+'</b><span class="sm" style="display:block">'+L('jami ','всего ')+x.tot+(x.mk?' · '+L('maket bor: ','макет есть: ')+x.mk:'')+'</span></span></button>'+(on?'<span class="zfqq"><input id="zfqn_'+k+'" data-zfqk="'+esc(x.id)+'" type="text" inputmode="numeric" pattern="[0-9]*" value="'+esc(Q.sel[x.id])+'"><button data-zfqa="'+esc(x.id)+'">'+L('Hammasi','Все')+'</button></span>':'')+'</div>' }).join('');
