@@ -2259,7 +2259,7 @@ function gStart(s){ if(!GIFTS||!GIFTS.items){ GPEND=s; return } GPEND=''; var x=
  if(s.charAt(0)==='k'){ S.gcat=x.cat; S.v='gfolder'; render(); return } gOpen(x,'home') }
 var VIEWS={newarr:vNewarr,gpay:vGpay,gfolder:vGfolder,gprod:vGprod,kp:vKp,home:vHome,folder:vFolder,prod:vProd,order:vOrder,my:vMy,staff:vStaff,dflow:vDflow,cart:vCart,gflow:vGflow,edit:vEdit,svc:vSvc,rt:vRet,dlv:vDlv,co:vCo,codet:vCoDet,avn:vAvn,umq:vUmq,akl:vAkl,stats:vStats,usnadd:vUsnAdd};
 /* Panel ro'yxatida joyni saqlash: zayavka ichidan (o'zgartirish, yopish, to'lov) qaytganda ro'yxat o'sha joyda tursin */
-var STT=0, STV={edit:1,dflow:1,gflow:1,gpay:1}; document.addEventListener('touchstart',function(){ STT=Date.now() },{passive:true,capture:true});
+var STT=0, STV={edit:1,dflow:1,gflow:1,gpay:1,dlv:1,rt:1,svc:1}; document.addEventListener('touchstart',function(){ STT=Date.now() },{passive:true,capture:true});
 function stSave(sc){ S.stY=sc.scrollTop; S.stA=null; var b=LASTB; if(b&&Date.now()-LASTBT<3000&&sc.contains(b)){ for(var i=0;i<b.attributes.length;i++){ var a=b.attributes[i]; if(a.name.indexOf('data-')===0){ S.stA={a:a.name,v:a.value,off:b.getBoundingClientRect().top-sc.getBoundingClientRect().top}; break } } } }
 function stRestore(n){ var t0=Date.now(), y=S.stY, A=S.stA;
  function fix(){ if(S.v!=='staff'||document.querySelector('#app .scr')!==n||STT>t0) return; var el=null;
