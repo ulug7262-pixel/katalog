@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="uz"><head><meta charset="utf-8">
+<html lang="uz"><head><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <title>Laser Point</title>
@@ -586,6 +586,10 @@ var API='https://script.google.com/macros/s/AKfycbweHcoeu85aKccylwbtPehd_NENjnoN
 var tg=window.Telegram&&window.Telegram.WebApp, lang='uz', USERNAME='', DATA=null, ME=null, RAND=[];
 try{ var sv=localStorage.getItem('lp_lang'); if(sv) lang=sv; else if(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.language_code==='ru') lang='ru' }catch(e){}
 try{ if(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user) USERNAME=tg.initDataUnsafe.user.first_name||'' }catch(e){}
+/* o'zini yangilash: yangi versiya chiqsa Mini App o'zi qayta yuklanadi (Telegram keshida eski qolmasin) */
+var BUILD='1798035124';
+function selfUpd(){ try{ fetch(location.pathname+'?_u='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){ var m=t.match(/var BUILD='(\d+)'/); if(m&&m[1]!==BUILD&&!S.sheet&&!(S.rt&&S.rt.busy)&&['staff','home','my'].indexOf(S.v)>=0&&!(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))){ location.reload() } }).catch(function(){}) }catch(e){} }
+setTimeout(selfUpd,4000); setInterval(selfUpd,180000);
 try{ if(tg){ tg.ready(); tg.expand(); try{ if(tg.disableVerticalSwipes) tg.disableVerticalSwipes() }catch(e){} try{ tg.setHeaderColor&&tg.setHeaderColor('#0B1016'); tg.setBackgroundColor&&tg.setBackgroundColor('#0F151C'); tg.setBottomBarColor&&tg.setBottomBarColor('#18212B') }catch(e){} } }catch(e){}
 document.documentElement.setAttribute('data-theme','dark');
 var $=function(i){return document.getElementById(i)};
