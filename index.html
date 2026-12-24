@@ -587,7 +587,7 @@ var tg=window.Telegram&&window.Telegram.WebApp, lang='uz', USERNAME='', DATA=nul
 try{ var sv=localStorage.getItem('lp_lang'); if(sv) lang=sv; else if(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.language_code==='ru') lang='ru' }catch(e){}
 try{ if(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user) USERNAME=tg.initDataUnsafe.user.first_name||'' }catch(e){}
 /* o'zini yangilash: yangi versiya chiqsa Mini App o'zi qayta yuklanadi (Telegram keshida eski qolmasin) */
-var BUILD='1798035292';
+var BUILD='1798087465';
 function selfUpd(){ try{ fetch(location.pathname+'?_u='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){ var m=t.match(/var BUILD='(\d+)'/); if(m&&m[1]!==BUILD&&!S.sheet&&!(S.rt&&S.rt.busy)&&['staff','home','my'].indexOf(S.v)>=0&&!(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))){ location.reload() } }).catch(function(){}) }catch(e){} }
 setTimeout(selfUpd,4000); setInterval(selfUpd,180000);
 try{ if(tg){ tg.ready(); tg.expand(); try{ if(tg.disableVerticalSwipes) tg.disableVerticalSwipes() }catch(e){} try{ tg.setHeaderColor&&tg.setHeaderColor('#0B1016'); tg.setBackgroundColor&&tg.setBackgroundColor('#0F151C'); tg.setBottomBarColor&&tg.setBottomBarColor('#18212B') }catch(e){} } }catch(e){}
@@ -815,6 +815,7 @@ function qtyErr(v){ var o=S.o, c=o.c, r=c.rules||{};
 function vOrder(){ var o=S.o;
  if(o.step==='load') return '<div class="scr nonav">'+hdr(L('Buyurtma','Заказ'),esc(o.x.name))+'<div class="load"><span class="spin2"></span></div></div>';
  if(o.step==='err') return '<div class="scr nonav">'+hdr(L('Buyurtma','Заказ'),esc(o.x.name))+'<div class="msg err">'+esc(o.err||'')+'</div>'+(o.bot?'<button class="cta" style="width:100%;margin-top:14px;height:52px" data-botgo="1">'+L('Botni ochish','Открыть бота')+'</button>':'')+'<button class="sec2" data-ob="1">'+L('Orqaga','Назад')+'</button></div>';
+ if(o.step==='rgdone') return '<div class="scr nonav">'+hdr(L('Ro‘yxatdan o‘tish','Регистрация'),'')+'<div class="msg">✅ '+L('Tayyor! Endi botga qayting va «Оформить заказ» tugmasini bosing — savatingiz saqlangan.','Готово! Вернитесь в бот и нажмите «Оформить заказ» — корзина сохранена.')+'</div><button class="cta" style="width:100%;margin-top:14px;height:52px" data-rgclose="1">'+L('Botga qaytish','Вернуться в бот')+'</button></div>';
  if(o.step==='reg'){ var r=o.reg, h='<div class="scr nonav">'+hdr(L('Ro‘yxatdan o‘tish','Регистрация'),'')+'<div class="msg">'+esc(r.intro||L('Buyurtma berish uchun bir marta ro‘yxatdan o‘ting.','Чтобы заказать, один раз зарегистрируйтесь.'))+'</div>';
   r.fields.forEach(function(f,i){ h+='<h4>'+esc(f.title||f.text)+'</h4><input class="fi" id="rf'+i+'" type="'+(f.t===6?'tel':'text')+'" inputmode="'+(f.t===6?'tel':f.t===3?'decimal':'text')+'" enterkeyhint="next" placeholder="'+esc(f.t===6?'+998 90 123 45 67':f.t===4?'dd.MM.yyyy':'')+'" autocomplete="off">' });
   return h+(o.err?'<div class="msg err">'+esc(o.err)+'</div>':'')+'<button class="cta" style="width:100%;margin-top:14px;height:52px" data-regok="1">'+L('Tasdiqlash','Подтвердить')+'</button></div>' }
@@ -851,6 +852,9 @@ function orderStart(x,cart){
   orderGot(c) },true);
  if(isStaff()) loadUsers(function(){});
 }
+function regOnly(){ S.o={x:{id:'',name:''},cart:0,step:'load',rgo:1,nonce:String(Date.now())}; S.v='order'; render();
+ if(!INIT()){ S.o.step='err'; S.o.err=L('Telegram orqali oching.','Откройте через Telegram.'); render(); return }
+ api({act:'regf',d:INIT()},function(c){ if(!S.o||!S.o.rgo) return; if(c&&c.ok){ S.o.step='rgdone' } else if(c&&c.code==='reg'&&c.fields&&c.fields.length){ S.o.step='reg'; S.o.reg=c } else { S.o.step='err'; S.o.err=(c&&c.msg)||L('Aloqa xatosi','Ошибка связи') } render() },true) }
 function orderGot(c){ var o=S.o;
  if(!c||!c.ok){ if(c&&c.code==='reg'&&c.fields&&c.fields.length){ o.step='reg'; o.reg=c; render(); return } o.step='err'; o.err=(c&&(c.code==='reg'||c.code==='admin'||c.code==='auth'))?L('Buyurtma berish uchun botda bir marta ro‘yxatdan o‘ting.','Чтобы заказать, один раз зарегистрируйтесь в боте.'):((c&&c.msg)||L('Aloqa xatosi','Ошибка связи')); o.bot=c&&(c.code==='reg'||c.code==='admin'||c.code==='auth'); render(); return }
  o.c=c; o.step=(c.staff&&!o.cart&&!o.addz)?'who':'qty'; o.pk={mode:null}; render() }
@@ -2568,8 +2572,9 @@ document.addEventListener('click',function(e){
  if(d.order){ orderStart(S.prod); return }
  if(d.ob){ orderBack(); return }
  if(d.botgo){ try{ var url='https://t.me/'+((DATA&&DATA.bot)||'laserpointzakazbot')+'?start='+encodeURIComponent(S.o.x.id); openTg(url) }catch(x){} return }
+ if(d.rgclose){ try{ tg.close() }catch(x){} return }
  if(d.regok){ wAsk(); var o=S.o, r=o.reg, vals={}, ok=true; r.fields.forEach(function(f,i){ var v=($('rf'+i).value||'').trim(); if(!v) ok=false; vals[f.k]=v }); if(!ok){ o.err=r.bad||L('Hammasini to‘ldiring','Заполните все поля'); render(true); return }
-  api({act:'reg',d:INIT(),id:o.x.id,f:JSON.stringify(vals)},function(z){ if(z&&z.ok){ orderStart(o.x,o.cart) } else { o.err=(z&&z.msg)||L('Aloqa xatosi','Ошибка связи'); render(true) } }); return }
+  api({act:'reg',d:INIT(),id:o.x.id,f:JSON.stringify(vals)},function(z){ if(z&&z.ok&&o.rgo){ o.step='rgdone'; render(); return } if(z&&z.ok){ orderStart(o.x,o.cart) } else { o.err=(z&&z.msg)||L('Aloqa xatosi','Ошибка связи'); render(true) } }); return }
  if(d.ostep){ S.o.step=d.ostep; S.o.err=''; if(d.ostep==='who') S.o.pk={mode:null}; render(); return }
  if(d.obe){ S.o.be=d.obe; render(true); return }
  if(d.og){ S.o.g=d.og; render(true); var nb=document.querySelector('.nxt'); if(nb) nb.scrollIntoView({block:'nearest',behavior:'smooth'}); return }
@@ -2676,6 +2681,7 @@ function loadMe(){ if(!INIT()) return;
 var START_DONE=false;
 function startOpen(fromCache){ if(START_DONE||!DATA) return; var sp=''; try{ sp=String((tg&&tg.initDataUnsafe&&tg.initDataUnsafe.start_param)||'') }catch(e){} if(!sp){ try{ var qs=new URLSearchParams(location.search), hs=new URLSearchParams(String(location.hash||'').replace(/^#/,'')); sp=qs.get('tgWebAppStartParam')||hs.get('tgWebAppStartParam')||qs.get('startapp')||'' }catch(e){} }
  if(sp==='new'){ START_DONE=true; openNewArr(); return }
+ if(sp==='reg'){ START_DONE=true; regOnly(); return }
  if(sp==='umq'){ START_DONE=true; umqOpen(); return }
  var dm=sp.match(/^dl(\d+-\d\d)$/); if(dm){ START_DONE=true; S.dlv={base:dm[1],v:0,old:0,os:[],back:'my'}; S.v='dlv'; render(); return }
  var zm=sp.match(/^z([\w-]+)$/); if(zm){ START_DONE=true; S.v='staff'; S.stab='open'; S.dy=''; S.dmo=''; S.sq=zm[1]; try{ refreshStaff(true) }catch(e){} render(); return }
