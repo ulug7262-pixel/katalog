@@ -1264,7 +1264,7 @@ function edSave(){ var E=S.ed, o=E.o, c=edCalc(), n=c.n;
   S.ed=null; S.v='staff'; S.ok={title:L('Bron tasdiqlandi','Бронь подтверждена'),sub:'№'+esc(o.id)+' · '+n+L(' dona',' шт.')}; render(); setTimeout(function(){S.ok=null;render(true)},1600); return }
  var st={act:'sc',id:o.id,row:o.row,q:n,g:E.ty}; if(c.u!==c.cur||E.price!=='') st.pr=c.u; qpush({id:o.id,steps:[st]});
  o.qty=n; if(!E.bk&&o.engr!=='LP gift') o.engr=E.ty==='yes'?'С гравировкой':'Без гравировки'; o.full=n*c.u; o.amount=o.full; lsSet('lp_sl',SF.list);
- S.ed=null; S.v='staff'; render(true); toast('№'+o.id+' '+L('o‘zgartirildi · ','изменён · ')+n+L(' dona × ',' шт. × ')+num(c.u)) }
+ S.ed=null; S.v='staff'; if(S.edBack){ var eb=S.edBack, cr=COD[eb.key]; S.edBack=null; if(cr&&cr.orders){ cr.orders.forEach(function(x){ if(String(x.id)===String(o.id)){ var df=(o.full||0)-(+x.amount||0); x.qty=n; x.full=o.full; x.amount=o.full; cr.debt=(+cr.debt||0)+df; cr.bal=(+cr.bal||0)+df } }); lsSet('lp_cod',COD) } S.cod={key:eb.key,label:eb.label,r:cr||null}; S.v='codet'; render(true) } else render(true); toast('№'+o.id+' '+L('o‘zgartirildi · ','изменён · ')+n+L(' dona × ',' шт. × ')+num(c.u)) }
 
 /* ===== Bekor qilish ===== */
 function cxYes(){ var c=S.cx; S.cx=null; S.cxa=c; render(true);
@@ -1379,7 +1379,7 @@ function vCoDet(){ var c=S.cod, r=c.r, h='<div class="scr">'+hdr(esc(c.label),L(
  h+=dkBtns({bal:r.bal,arc:r.arc},'d')+(r.nl?'<div class="sm" style="text-align:center;margin-top:6px">🔔 '+L('Oxirgi eslatma: ','Последнее напоминание: ')+esc(r.nl)+'</div>':'');
  if(r.canPay) h+='<div class="box"><b style="font:700 16px var(--f-head)">'+L('To‘lovni qabul qilish','Принять оплату')+'</b><input class="fi" id="coa" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" placeholder="'+L('Summa','Сумма')+'" value="'+esc(c.amt||'')+'"><input class="fi" id="con" type="text" enterkeyhint="done" autocomplete="off" placeholder="'+L('Izoh (ixtiyoriy)','Комментарий (необязательно)')+'" value="'+esc(c.note||'')+'"><div class="sm" style="margin:12px 2px 6px">'+L('Qanday to‘landi?','Как оплачено?')+'</div><div class="copt">'+[['naxt','💵',L('Naqd','Наличные')],['karta','💳',L('Karta','Карта')],['perch','🏦',L('O‘tkazma','Перечисл.')]].map(function(x){return '<button data-copt="'+x[0]+'" class="'+(c.pt===x[0]?'on':'')+'"><i>'+x[1]+'</i>'+x[2]+'</button>'}).join('')+'</div><div class="pick"><button data-cofull="1">'+L('To‘liq qoldiq','Весь остаток')+'</button><button data-copay="1" style="background:var(--accent);color:var(--accent-ink);border:0'+(c.pt?'':';opacity:.4')+'">'+L('Qabul qilish','Принять')+'</button></div>'+(c.pt?'':'<div class="sm" style="text-align:center;margin-top:6px">'+L('To‘lov turini tanlang','Выберите способ оплаты')+'</div>')+'</div>';
  if(r.pays&&r.pays.length){ h+='<div class="lbl">'+L('To‘lovlar','Оплаты')+'</div>'; r.pays.forEach(function(p){ h+='<div class="strow"><span style="min-width:0"><b>'+esc(p.date)+'</b>'+(p.pt?'<span class="ptag '+(PTC[p.pt]||'')+'">'+esc(ptName(p.pt))+'</span>':'')+'<span class="sm" style="display:block">'+esc(p.who)+(p.note?' · '+esc(p.note):'')+'</span></span><span class="r">'+fmt(p.amount)+'</span></div>' }) }
- h+='<div class="lbl">'+L('Qarzga olingan buyurtmalar','Заказы в долг')+'</div>'; (r.orders||[]).forEach(function(o){ h+='<div class="strow"><span style="min-width:0"><b>'+esc(o.name)+'</b><span class="sm" style="display:block">№'+esc(o.id)+' · '+(parseFloat(o.qty)>1?qxs(o.qty,o.full||o.amount):esc(o.qty)+L(' dona',' шт.'))+' · '+esc(o.date)+(o.by?' · '+esc(o.by):'')+'</span></span><span class="r">'+fmt(o.amount)+'</span></div>' });
+ h+='<div class="lbl">'+L('Qarzga olingan buyurtmalar','Заказы в долг')+'</div>'; (r.orders||[]).forEach(function(o){ h+='<div class="strow"><span style="min-width:0"><b>'+esc(o.name)+'</b><span class="sm" style="display:block">№'+esc(o.id)+' · '+(parseFloat(o.qty)>1?qxs(o.qty,o.full||o.amount):esc(o.qty)+L(' dona',' шт.'))+' · '+esc(o.date)+(o.by?' · '+esc(o.by):'')+'</span></span><span class="r">'+fmt(o.amount)+'</span>'+(isAdm()&&(findO(o.id,'debt')||findO(o.id,'open'))?'<button class="sq" style="margin-left:8px;flex:none" aria-label="'+L('Sonini o‘zgartirish','Изменить количество')+'" data-cosed="'+esc(o.id)+'">'+ICON.pen+'</button>':'')+'</div>' });
  return h+'</div>'+nav() }
 function coDet(c){ var k=c.key; S.cod={key:k,label:c.label,r:COD[k]||null}; S.v='codet'; render();
  if(coBusy()||COD[k]) return;
@@ -2635,6 +2635,7 @@ document.addEventListener('click',function(e){
  if(d.done){ var od=findO(d.done,'open'); if(od) dfStart(od,false); return }
  if(d.dpay){ var op=findO(d.dpay,'debt'); if(op) dfStart(op,true); return }
  if(d.sed){ var oe=findO(d.sed,'open'); if(oe) edStart(oe,false); return }
+ if(d.cosed){ var oc=findO(d.cosed,'debt')||findO(d.cosed,'open'); if(oc){ S.edBack=S.cod?{key:S.cod.key,label:S.cod.label}:null; edStart(oc,false) } return }
  if(d.bed){ var obe=findO(d.bed,'open'); if(obe) edStart(obe,false,true); return }
  if(d.sbk){ var ob=findO(d.sbk,'open'); if(ob) edStart(ob,true); return }
  if(d.gbk){ gbkConfirm(d.gbk); return }
@@ -2660,7 +2661,7 @@ document.addEventListener('click',function(e){
  if(d.dfn){ S.df.step=d.dfn; render(); return }
  if(d.dfin){ dfFinish(); return }
  if(d.dfav){ dfAvTake(); return }
- if(d.edb){ S.ed=null; go('staff'); return }
+ if(d.edb){ S.ed=null; if(S.edBack){ var eb=S.edBack; S.edBack=null; S.cod={key:eb.key,label:eb.label,r:COD[eb.key]||null}; S.v='codet'; render(); return } go('staff'); return }
  if(d.ety){ S.ed.ty=d.ety; S.ed.price=''; render(true); return }
  if(d.esave){ edSave(); return }
  if(d.co){ coDet(SF.co.list[+d.co]); return }
