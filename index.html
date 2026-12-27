@@ -1108,7 +1108,7 @@ function zfqSheet(){ var Q=S.zfq; if(!Q) return ''; var h='<h3>📎 '+esc(Q.f.na
  return '<div class="sheet"><div class="qssh">'+h+'</div></div>' }
 function zfPick(b){ var inp=document.createElement('input'); inp.type='file'; inp.style.display='none'; document.body.appendChild(inp);
  inp.onchange=function(){ var f=inp.files&&inp.files[0]; try{ document.body.removeChild(inp) }catch(e){} if(!f) return;
-  if(f.size>30*1048576){ toast(L('30 MB dan katta — botga tashlang','Больше 30 МБ — отправьте боту'),1); return }
+  if(f.size>50*1048576){ toast(L('50 MB dan katta — botga tashlang','Больше 50 МБ — отправьте боту'),1); return }
   var rd=new FileReader(); rd.onload=function(){ var F={name:f.name,mime:f.type||'application/octet-stream',b64:String(rd.result)}, it=zfItems(b);
    if(!it.length){ zfSend(b,F,[]); return }
    var first=it.filter(function(x){return x.mk<x.tot})[0]||it[0];
