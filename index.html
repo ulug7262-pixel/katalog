@@ -1014,29 +1014,31 @@ function dlSave(){ var D=S.dlv; if(!D||D.busy) return; D.busy=1; D.err=''; rende
   D.busy=0; D.err=(r&&r.msg)||L('Aloqa xatosi','Ошибка связи'); render() },true) }
 function dlStrip(L0){ var o=0,t=0,m=0,seen={}; L0.forEach(function(x){ var b=dlB(x.id); if(!x.dl||seen[b]) return; seen[b]=1; if(dlRdy(b)) return; if(+x.dl<Date.now()) o++; else { var k=dlDay(x.dl); if(k===0) t++; else if(k===1) m++ } }); if(!(o||t||m)) return '';
  return '<button class="dlst" data-sf="dl"><span><small>'+L('Kechikkan','Просрочено')+'</small><b style="color:#ff6a55">'+o+'</b></span><span><small>'+L('Bugun','Сегодня')+'</small><b style="color:#ffb44d">'+t+'</b></span><span><small>'+L('Ertaga','Завтра')+'</small><b>'+m+'</b></span></button>' }
-/* ===== ↩️ Vozvrat / bekor (faqat gravirovkasiz, bajarilgan) ===== */
+/* ===== ↩️ Vozvrat / bekor (bajarilgan; gravirovkasiz: xodim, qolgani: faqat admin) ===== */
 function retLeft(o){ return Math.max(parseFloat(o.qty)||0,0) }   // qaytganda soni jadvalda o'zi kamayadi
-function retOk(o){ return isStaff()&&engKind(o)==='no'&&!o.rb&&(parseFloat(o.qty)||0)>0&&retLeft(o)>0&&String(o.pay||'')!=='Brak' }
+function retSvc(o){ var e=String(o.engr||'').trim(); return e==='Гравировка'||e==='UF печать' }
+function retOk(o){ var k=engKind(o); return isStaff()&&(k==='no'||(isAdm()&&k!=='gift'&&k!=='book'))&&!o.rb&&(parseFloat(o.qty)||0)>0&&retLeft(o)>0&&String(o.pay||'')!=='Brak' }
 function retNote(o){ if(o.rb||(parseFloat(o.qty)||0)<0) return '<span class="retn">↩️ '+L('Vozvrat','Возврат')+(o.rb?' · №'+esc(o.rb):'')+'</span>'; if(+o.ret>0) return '<span class="retn">↩️ '+o.ret+L(' dona qaytgan',' шт. возвращено')+'</span>'; return '' }
 function retBtn(o,tab,sm){ return retOk(o)?'<button class="rett'+(sm?' sm2b':'')+'" data-ret="'+esc(o.id)+'" data-rtab="'+tab+'">↩️ '+(sm?L('Qaytarish','Возврат'):L('Qaytarish / Bekor qilish','Возврат / Отмена'))+'</button>':'' }
 function retUnit(o){ var q=parseFloat(o.qty)||1; return Math.round((o.sum!=null&&o.sum!==''?+o.sum:(+o.full||+o.amount||0))/q) }
 function retStart(id,tab){ var o=findO(id,tab)||findO(id,tab==='done'?'debt':'done'); if(!o){ toast(L('Topilmadi, ro‘yxatni yangilang','Не найдено, обновите список'),1); return } var dolg=tab==='debt'||String(o.pay||'')==='dolg';
- S.rt={o:o,dolg:dolg,q:String(retLeft(o)===1?1:''),w:'ret',m:dolg?'debt':'cash',n:String(Date.now())+Math.random().toString(36).slice(2,7)}; S.v='rt'; render() }
+ S.rt={o:o,dolg:dolg,k:retSvc(o)?'svc':engKind(o)==='no'?'stock':'',q:String(retLeft(o)===1?1:''),w:'ret',m:dolg?'debt':'cash',n:String(Date.now())+Math.random().toString(36).slice(2,7)}; S.v='rt'; render() }
 function rtRcpt(){ var R0=S.rt, o=R0.o, u=retUnit(o), q=parseInt(R0.q,10)||0, full=Math.round(u*(parseFloat(o.qty)||0)), back=u*q;
- return '<div class="rr"><span>'+L('Qaytgan tovar','Возврат')+'</span><b>'+(q?qxs(q,back,1):'—')+'</b></div><div class="rr"><span>'+L('Qaytariladigan summa','Сумма возврата')+'</span><b style="color:var(--sale)">'+(q?'− '+num(back):'—')+'</b></div><div class="rr"><span>'+L('Zayavka summasi','Сумма заявки')+'</span><b>'+(q?'<s style="color:var(--muted)">'+num(full)+'</s> → ':'')+num(full-back)+'</b></div><div class="rr"><span>'+L('Puli','Деньги')+'</span><b>'+(R0.m==='cash'?L('naqd qaytariladi','возврат наличными'):R0.dolg?L('qarzidan ayiriladi','списывается с долга'):L('avansga o‘tadi','уходит в аванс'))+'</b></div><div class="rr tot"><span>'+L('Skladga','На склад')+'</span><b style="color:var(--good)">'+esc(o.name)+' +'+q+'</b></div>' }
+ return '<div class="rr"><span>'+L('Qaytgan tovar','Возврат')+'</span><b>'+(q?qxs(q,back,1):'—')+'</b></div><div class="rr"><span>'+L('Qaytariladigan summa','Сумма возврата')+'</span><b style="color:var(--sale)">'+(q?'− '+num(back):'—')+'</b></div><div class="rr"><span>'+L('Zayavka summasi','Сумма заявки')+'</span><b>'+(q?'<s style="color:var(--muted)">'+num(full)+'</s> → ':'')+num(full-back)+'</b></div><div class="rr"><span>'+L('Puli','Деньги')+'</span><b>'+(R0.m==='cash'?L('naqd qaytariladi','возврат наличными'):R0.dolg?L('qarzidan ayiriladi','списывается с долга'):L('avansga o‘tadi','уходит в аванс'))+'</b></div><div class="rr tot"><span>'+(R0.k==='brak'?L('Brak (zarar)','Брак (убыток)'):R0.k==='svc'?L('Sklad','Склад'):L('Skladga','На склад'))+'</span><b style="color:var(--'+(R0.k==='brak'?'sale':'good')+')">'+(R0.k==='svc'?L('xizmat, o‘zgarmaydi','услуга, без изменений'):!R0.k?'—':esc(o.name)+(R0.k==='brak'?' ':' +')+q)+'</b></div>' }
 function vRet(){ var R0=S.rt; if(!R0){ S.v='staff'; return vStaff() } var o=R0.o, mx=retLeft(o), q=parseInt(R0.q,10)||0;
  var h='<div class="scr nonav">'+hdr('↩️ №'+esc(o.id),esc(o.name)+' · '+esc(o.cust||''),0,0,'rtb');
  h+='<div class="sm" style="margin:2px 2px 0">'+L('Berilgan: ','Выдано: ')+esc(o.qty)+L(' dona',' шт.')+(+o.ret>0?' · '+L('oldin qaytgan: ','уже возвращено: ')+o.ret:'')+'</div>';
  h+='<h4>'+L('Nechta qaytdi?','Сколько вернули?')+'</h4><div class="rtq"><button data-rtq="-1">−</button><input id="rtn" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="0" value="'+esc(R0.q)+'"><button data-rtq="1">+</button><button class="all" data-rtall="1">'+L('Hammasi','Все')+' · '+mx+'</button></div>';
+ if(isAdm()&&R0.k!=='svc'){ h+='<h4>'+L('Tovar nima bo‘ladi?','Что с товаром?')+'</h4><div class="chips rtc"><button data-rtk="stock" class="'+(R0.k==='stock'?'on':'')+'">📦 '+L('Skladga','На склад')+'</button><button data-rtk="brak" class="'+(R0.k==='brak'?'on':'')+'">🗑 '+L('Brak','Брак')+'</button></div><div class="sm" style="margin:6px 2px 0">'+(R0.k==='brak'?L('Skladga qaytmaydi, tannarxi zarar bo‘lib yoziladi.','На склад не вернётся, себестоимость уйдёт в убыток.'):R0.k==='stock'?L('Qoldiq oshadi, yana sotish mumkin.','Остаток увеличится, можно продать снова.'):L('Tanlang: yana sotsa bo‘ladimi yoki yo‘q?','Выберите: можно ли продать снова?'))+'</div>' }
  h+='<h4>'+L('Sabab','Причина')+'</h4><div class="chips rtc"><button data-rtw="ret" class="'+(R0.w==='ret'?'on':'')+'">↩️ '+L('Vozvrat','Возврат')+'</button><button data-rtw="cancel" class="'+(R0.w==='cancel'?'on':'')+'">❌ '+L('Bekor bo‘ldi','Отменён')+'</button></div>';
  h+='<h4>'+L('Puli nima bo‘ladi?','Что с деньгами?')+'</h4><div class="chips rtc">'+(R0.dolg?'<button class="on">'+L('Qarzidan ayiriladi','Списать с долга')+'</button>':'<button data-rtm="cash" class="'+(R0.m==='cash'?'on':'')+'">💵 '+L('Naqd qaytarildi','Вернули наличными')+'</button><button data-rtm="debt" class="'+(R0.m==='debt'?'on':'')+'">'+L('Avansga','В аванс')+'</button>')+'</div>';
  if(R0.dolg) h+='<div class="sm" style="margin:6px 2px 0">'+L('Tovar qarzga olingan — pul qaytmaydi, qarzi kamayadi.','Товар взят в долг — долг уменьшится.')+'</div>';
  h+='<div class="rcpt" id="rtr" style="margin-top:14px">'+rtRcpt()+'</div>';
  if(R0.err) h+='<div class="msg err">'+esc(R0.err)+'</div>';
- return h+'<button class="cta cta3" id="rtok" style="margin-top:14px;background:#ff9a5c;color:#1b0d03" data-rtok="1" '+(q>0&&q<=mx&&!R0.busy?'':'disabled')+'>'+(R0.busy?L('Yozilmoqda…','Сохраняется…'):L('Qaytarishni tasdiqlash','Подтвердить возврат'))+'</button></div>' }
-function rtSend(){ var R0=S.rt, o=R0.o, q=parseInt(R0.q,10)||0; if(!(q>0)||q>retLeft(o)||R0.busy) return; R0.busy=1; R0.err=''; render();
- api({act:'rt',d:INIT(),id:o.id,row:o.row,q:q,w:R0.w,m:R0.m,n:R0.n},function(r){ if(!S.rt) return;
-  if(r&&r.ok){ var t=L('Qaytarish yozildi','Возврат записан'); S.rt=null; S.v='staff'; S.ok={title:t,sub:'№'+esc(r.id)+' · '+esc(o.name)+' −'+q+' · '+L('skladga qaytdi','вернулось на склад')+(r.bal!=null?' · '+(r.bal<0?L('avans: ','аванс: ')+fmt(-r.bal):L('qarz: ','долг: ')+fmt(r.bal)):'')}; render();
+ return h+'<button class="cta cta3" id="rtok" style="margin-top:14px;background:#ff9a5c;color:#1b0d03" data-rtok="1" '+(q>0&&q<=mx&&R0.k&&!R0.busy?'':'disabled')+'>'+(R0.busy?L('Yozilmoqda…','Сохраняется…'):L('Qaytarishni tasdiqlash','Подтвердить возврат'))+'</button></div>' }
+function rtSend(){ var R0=S.rt, o=R0.o, q=parseInt(R0.q,10)||0; if(!(q>0)||q>retLeft(o)||!R0.k||R0.busy) return; R0.busy=1; R0.err=''; render();
+ api({act:'rt',d:INIT(),id:o.id,row:o.row,q:q,w:R0.w,m:R0.m,k:R0.k,n:R0.n},function(r){ if(!S.rt) return;
+  if(r&&r.ok){ var t=L('Qaytarish yozildi','Возврат записан'); S.rt=null; S.v='staff'; S.ok={title:t,sub:'№'+esc(r.id)+' · '+esc(o.name)+' −'+q+' · '+(r.brak?L('brakka yozildi','записано в брак'):r.svc?L('xizmat','услуга'):L('skladga qaytdi','вернулось на склад'))+(r.bal!=null?' · '+(r.bal<0?L('avans: ','аванс: ')+fmt(-r.bal):L('qarz: ','долг: ')+fmt(r.bal)):'')}; render();
    setTimeout(function(){ if(S.ok&&S.ok.title===t){ S.ok=null; render() } },2200); DL=null; loadDone(true); refreshStaff(true); try{ setTimeout(load,600) }catch(e){} return }
   R0.busy=0; R0.err=(r&&r.msg)||L('Aloqa xatosi','Ошибка связи'); render() },true) }
 function sCard(o,tab){
@@ -2539,7 +2541,7 @@ function go(v){ S.v=v; S.cx=null; S.sheet=null; render() }
 /* ===== Yozish (input) ===== */
 document.addEventListener('input',function(e){ var el=e.target, id=el.id, v=el.value;
  if(el.dataset&&el.dataset.zfqk&&S.zfq){ var d5=v.replace(/\D/g,'').slice(0,6); if(d5!==v) el.value=d5; S.zfq.sel[el.dataset.zfqk]=d5; var zb=$('zfqok'); if(zb) zb.innerHTML=zfqBtn(); return }
- if(id==='rtn'&&S.rt){ var d3=v.replace(/\D/g,'').slice(0,6); if(d3!==v) el.value=d3; S.rt.q=d3; var rr=$('rtr'); if(rr) rr.innerHTML=rtRcpt(); var ok=$('rtok'), qq=+d3||0; if(ok) ok.disabled=!(qq>0&&qq<=retLeft(S.rt.o)); return }
+ if(id==='rtn'&&S.rt){ var d3=v.replace(/\D/g,'').slice(0,6); if(d3!==v) el.value=d3; S.rt.q=d3; var rr=$('rtr'); if(rr) rr.innerHTML=rtRcpt(); var ok=$('rtok'), qq=+d3||0; if(ok) ok.disabled=!(qq>0&&qq<=retLeft(S.rt.o)&&S.rt.k); return }
  if(id.indexOf('ucn_')===0||id.indexOf('uch_')===0){ var uci=+id.slice(4), ucc=S.usn&&S.usn.colors&&S.usn.colors[uci]; if(ucc){ if(id.charAt(2)==='n') ucc.name=v.slice(0,22); else ucc.hex=v; var e1=document.getElementById('ucd_'+uci), e2=document.getElementById('uct_'+uci); if(e1) e1.innerHTML=gDot(ucc.name,ucc.hex); if(e2) e2.textContent=ucc.name||L('Rangni tanlang','Выберите цвет') } return }
  if(id.indexOf('un_')===0&&id!=='un_files'){ if(!S.usn)S.usn={}; S.usn[id.slice(3)]=v; return } if(id==='q'){ S.q=v; clrBtn('q',v); if(S.v==='home'){ updRes(); return } /* bosh sahifada natija shu yerda: input qayta chizilmaydi, klaviatura harfga qaytmaydi */ if(S.v==='folder'&&!v&&S.cat==='@all'&&!S.catFix){ S.cat=null; S.v='home'; render(); return } updRes(); return }
  if(kpInput(id,v,el)) return;
@@ -2631,6 +2633,7 @@ document.addEventListener('click',function(e){
  if(d.rtq&&S.rt){ var mx=retLeft(S.rt.o), v0=(parseInt(S.rt.q,10)||0)+(+d.rtq); S.rt.q=String(Math.max(1,Math.min(mx,v0))); render(); return }
  if(d.rtall&&S.rt){ S.rt.q=String(retLeft(S.rt.o)); render(); return }
  if(d.rtw&&S.rt){ S.rt.w=d.rtw; render(); return }
+ if(d.rtk&&S.rt){ S.rt.k=d.rtk; render(); return }
  if(d.rtm&&S.rt){ S.rt.m=d.rtm; render(); return }
  if(d.rtok){ rtSend(); return }
  if(d.addsv){ S.sv={step:'type',qty:'',price:'',who:null,addz:{base:d.addsv,nm:d.addn||''},nonce:String(Date.now())}; go('svc'); return }
