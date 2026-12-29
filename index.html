@@ -994,7 +994,9 @@ function dlHM(ms){ var d=new Date(+ms); return p2(d.getHours())+':'+p2(d.getMinu
 function dlTxt(ms){ var d=new Date(+ms), k=dlDay(ms); return (k===0?L('Bugun','Сегодня'):k===1?L('Ertaga','Завтра'):k===-1?L('Kecha','Вчера'):p2(d.getDate())+'.'+p2(d.getMonth()+1))+' '+dlHM(ms) }
 function dlCls(ms){ if(+ms<Date.now()) return 'over'; var k=dlDay(ms); return k<=0?'red':k===1?'org':'gry' }
 function dlRdy(base){ return SF.zfr&&SF.zfr[zBase(base)] }
-function dlBadge(ms,base){ var st=isStaff(), rd=base&&dlRdy(base); if(rd) return ms?'<span class="dlb ok">✅ '+L('Tayyor','Готово')+(rd.d?' '+esc(rd.d):'')+' · '+L('muddat ','срок ')+dlTxt(ms)+'</span>':''; if(!ms) return st&&base?'<button class="dlb add" data-dlset="'+esc(base)+'">⏰ '+L('＋ muddat qo‘yish','＋ указать срок')+'</button>':'';
+/* tayyor bo'lgan vaqt: bugun bo'lsa faqat soat, boshqa kun bo'lsa sanasi bilan */
+function rdyT(d){ var n=new Date(), t=p2(n.getDate())+'.'+p2(n.getMonth()+1); d=String(d||'').trim(); return d.indexOf(t+' ')===0?d.slice(t.length+1):d }
+function dlBadge(ms,base){ var st=isStaff(), rd=base&&dlRdy(base); if(rd) return '<span class="dlb ok">✅ '+L('Tayyor','Готово')+(rd.d?' · '+esc(rdyT(rd.d)):'')+'</span>'; if(!ms) return st&&base?'<button class="dlb add" data-dlset="'+esc(base)+'">⏰ '+L('＋ muddat qo‘yish','＋ указать срок')+'</button>':'';
  var c=dlCls(ms); return '<button class="dlb '+c+'"'+(st&&base?' data-dlset="'+esc(base)+'"':'')+'>'+(c==='over'?'⚠️ '+L('Kechikdi · ','Просрочено · ')+dlLeft(ms)+' ('+dlTxt(ms)+')':'⏰ '+dlTxt(ms)+L(' gacha',' ')+(c==='red'?' · '+dlLeft(ms)+L(' qoldi',' осталось'):''))+'</button>' }
 function dlHint(ms){ if(!ms) return ''; var d=new Date(+ms); return '<div class="dlh">⏰ '+p2(d.getDate())+'.'+p2(d.getMonth()+1)+', '+dlWd(d)+', '+dlHM(ms)+L(' gacha',' ')+' · '+(ms<Date.now()?L('o‘tib ketgan!','уже прошло!'):L('qoldi ','осталось ')+dlLeft(ms))+'</div>' }
 function dlField(key,ms){ return '<div class="lbl2">⏰ '+L('Qachonga tayyor bo‘lsin?','К какому сроку?')+' <span class="sm">('+L('ixtiyoriy','необязательно')+')</span></div><div class="dlf'+(ms?' on':'')+'"><span>📅</span><input type="datetime-local" data-dlk="'+key+'" value="'+dlVal(ms||dlDef())+'"'+(ms?'':' class="emp"')+'><em>'+(ms?'':L('Sana va soatni tanlang','Выберите дату и время'))+'</em><button data-dlclr="'+key+'" aria-label="✕"'+(ms?'':' hidden')+'>✕</button></div><div id="dlh_'+key+'">'+dlHint(ms)+'</div>' }
@@ -1083,9 +1085,9 @@ function staffRes(){
 /* ===== 📎 Zayavka fayllari (yopiq kanal; faqat xodimlar) ===== */
 var ZF_T=0;
 function zfLoad(force){ if(!isStaff()) return; if(!force&&Date.now()-ZF_T<20000) return; ZF_T=Date.now(); post({act:'zfc'},function(r){ if(r&&r.ok){ SF.zf=r.m||{}; SF.zfr=r.r||{}; SF.zfch=!!r.ch; SF.zfq=r.fq||{}; SF.zfd=r.dn||{}; if(S.v==='staff') softRender() } },true) }
-function zfWrap(html,o,ro){ if(!o) return html; var b=zBase(o.id), rd=!ro&&SF.zfr&&SF.zfr[b], rdh=rd?'<div class="rdyb">✅ '+L('Lazerda tayyor','Готово (лазер)')+' · '+esc(rd.w)+' · '+esc(rd.d)+'</div>':''; if(!SF.zfch){ if(!rdh) return html; var j=html.lastIndexOf('</div>'); return html.slice(0,j)+rdh+html.slice(j) } var n=(SF.zf&&SF.zf[b])||0; if(ro&&!n) return html;
+function zfWrap(html,o,ro){ if(!o) return html; var b=zBase(o.id), rd=!ro&&SF.zfr&&SF.zfr[b]; if(!SF.zfch) return html; var n=(SF.zf&&SF.zf[b])||0; if(ro&&!n) return html;
  var row='<div class="zfr">'+(n?'<button class="zfb" data-zfo="'+esc(b)+'">📎 '+n+L(' ta fayl',' файл.')+'</button>':'<span class="sm" style="flex:1">📎 '+L('fayl yo‘q','файлов нет')+'</span>')+(ro?'':'<button class="zfb add" data-zfa="'+esc(b)+'">＋ '+L('Fayl','Файл')+'</button>')+'</div>';
- row=rdh+(rd?'':zfProg(b))+row; var i=html.lastIndexOf('</div>'); return i<0?html+row:html.slice(0,i)+row+html.slice(i) }
+ row=(rd?'':zfProg(b))+row; var i=html.lastIndexOf('</div>'); return i<0?html+row:html.slice(0,i)+row+html.slice(i) }
 function zfOpen(b){ S.zfl={z:b,load:1}; S.sheet='zf'; render(true); post({act:'zfl',zid:b},function(r){ if(S.sheet!=='zf') return; S.zfl=(r&&r.ok)?r:{z:b,err:(r&&r.msg)||L('Aloqa xatosi','Ошибка связи')}; render(true) },true) }
 function zfSheet(){ var Z=S.zfl||{}, h='<h3>📎 №'+esc(Z.z||'')+' · '+L('fayllar','файлы')+'</h3>';
  if(Z.load) h+='<div class="load" style="min-height:90px"><span class="spin2"></span></div>';
