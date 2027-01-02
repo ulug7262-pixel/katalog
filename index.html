@@ -969,7 +969,7 @@ function vMy(){
 var MYRDY=null, MYRDY_T=0;
 function myRdyLoad(){ if(!ME||!INIT()||Date.now()-MYRDY_T<30000) return; MYRDY_T=Date.now(); var ids=(ME.orders||[]).filter(function(o){return o.st==='new'}).map(function(o){return o.id}); if(!ids.length) return; api({act:'rdyq',d:INIT(),ids:JSON.stringify(ids)},function(r){ if(r&&r.ok){ var was=JSON.stringify(MYRDY||{}); MYRDY=r.m||{}; if(S.v==='my'&&was!==JSON.stringify(MYRDY)) render(true) } },true) }
 /* ===== Panel ===== */
-var SF={list:lsGet('lp_sl')}, DL=lsGet('lp_dl');
+var SF={list:lsGet('lp_sl')}, DL=lsGet('lp_dl'); (function(){ var z=lsGet('lp_zf'); if(z&&z.zfr){ SF.zf=z.zf||{}; SF.zfr=z.zfr; SF.zfch=!!z.zfch; SF.zfq=z.zfq||{}; SF.zfd=z.zfd||{} } })();   // «Готово» srazu chiqsin: oxirgi holat telefonda saqlanadi
 function refreshStaff(quiet){ if(!isStaff()||!INIT()) return; zfLoad(); if(Q.length||QRUN) return; var my=SF.seq=(SF.seq||0)+1;
  sapi('sl',{},function(r){ if(my!==SF.seq||Q.length||QRUN) return; if(r&&r.ok){ var cl=SF.cl||{}, nw=Date.now(); if(r.open) r.open=r.open.filter(function(x){ return !(cl[x.id]&&nw-cl[x.id]<120000) }); SF.list=r; lsSet('lp_sl',r); if(S.v==='staff'&&!S.ok&&!S.cx&&!S.cxa) softRender() } },quiet!==false) }
 function loadDone(force){ if(!isStaff()||!INIT()) return; if(DL&&!force&&DL._t&&Date.now()-DL._t<60000) return;
@@ -1084,7 +1084,7 @@ function staffRes(){
  return h+dnGroup(Ls.slice(0,400)).map(function(e){return zfWrap(e.g?dnCard(e.g):sCard(e.o,tab),e.g?e.g[0]:e.o,1)}).join('') }
 /* ===== 📎 Zayavka fayllari (yopiq kanal; faqat xodimlar) ===== */
 var ZF_T=0;
-function zfLoad(force){ if(!isStaff()) return; if(!force&&Date.now()-ZF_T<20000) return; ZF_T=Date.now(); post({act:'zfc'},function(r){ if(r&&r.ok){ SF.zf=r.m||{}; SF.zfr=r.r||{}; SF.zfch=!!r.ch; SF.zfq=r.fq||{}; SF.zfd=r.dn||{}; if(S.v==='staff') softRender() } },true) }
+function zfLoad(force){ if(!isStaff()) return; if(!force&&Date.now()-ZF_T<20000) return; ZF_T=Date.now(); post({act:'zfc'},function(r){ if(r&&r.ok){ SF.zf=r.m||{}; SF.zfr=r.r||{}; SF.zfch=!!r.ch; SF.zfq=r.fq||{}; SF.zfd=r.dn||{}; lsSet('lp_zf',{zf:SF.zf,zfr:SF.zfr,zfch:SF.zfch,zfq:SF.zfq,zfd:SF.zfd}); if(S.v==='staff') softRender() } },true) }
 function zfWrap(html,o,ro){ if(!o) return html; var b=zBase(o.id), rd=!ro&&SF.zfr&&SF.zfr[b]; if(!SF.zfch) return html; var n=(SF.zf&&SF.zf[b])||0; if(ro&&!n) return html;
  var row='<div class="zfr">'+(n?'<button class="zfb" data-zfo="'+esc(b)+'">📎 '+n+L(' ta fayl',' файл.')+'</button>':'<span class="sm" style="flex:1">📎 '+L('fayl yo‘q','файлов нет')+'</span>')+(ro?'':'<button class="zfb add" data-zfa="'+esc(b)+'">＋ '+L('Fayl','Файл')+'</button>')+'</div>';
  row=(rd?'':zfProg(b))+row; var i=html.lastIndexOf('</div>'); return i<0?html+row:html.slice(0,i)+row+html.slice(i) }
@@ -1149,7 +1149,7 @@ function vStaff(){
  if(!isStaff()) { S.v='home'; return vHome() }
  var r=SF.list, tab=S.stab;
  var h='<div class="scr"><div class="row"><span style="flex:1"><h1 style="font-size:24px">'+L('Panel','Панель')+'</h1><span class="sm">'+esc(USERNAME)+' · '+(isAdm()?L('admin','админ'):L('menejer','менеджер'))+'</span></span>'+langBtn()+'</div>';
- var hasBk=!!(r&&openL(r,1).length), hasRd=!!(r&&openL(r,2).length); if(r&&!hasBk&&tab==='book'){ tab=S.stab='open' } if(r&&!hasRd&&tab==='rdy'){ tab=S.stab='open' }
+ var hasBk=!!(r&&openL(r,1).length), hasRd=!!(r&&(SF.zfch||openL(r,2).length)); if(r&&!hasBk&&tab==='book'){ tab=S.stab='open' } if(r&&!hasRd&&tab==='rdy'){ tab=S.stab='open' }
  var showDebt=isAdm(); if(!showDebt&&tab==='debt'){ tab=S.stab='open' } var nT=2+(showDebt?1:0)+(hasBk?1:0)+(hasRd?1:0);
  h+='<div class="stats'+(nT>4?' st5':'')+'" style="grid-template-columns:repeat('+nT+',1fr)"><button data-stab="open" class="'+(tab==='open'?'on':'')+'"><span class="sm">'+L('Ochiq','Открытые')+'</span><b>'+(r?stCnt('open'):'…')+'</b>'+(r?'<span class="stsub">'+openL(r,0).length+L(' tovar',' тов.')+'</span>':'')+'</button>'+(hasRd?'<button data-stab="rdy" class="'+(tab==='rdy'?'on':'')+'"><span class="sm">'+L('Tayyor','Готово')+'</span><b style="color:var(--good)">'+stCnt('rdy')+'</b><span class="stsub">'+openL(r,2).length+L(' tovar',' тов.')+'</span></button>':'')+(hasBk?'<button data-stab="book" class="'+(tab==='book'?'on':'')+'"><span class="sm">'+L('Bron','Бронь')+'</span><b style="color:#f5b83d">'+stCnt('book')+'</b><span class="stsub">'+openL(r,1).length+L(' tovar',' тов.')+'</span></button>':'')+(showDebt?('<button data-stab="debt" class="'+(tab==='debt'?'on':'')+'"><span class="sm">'+(nT>3?L('Qarz','Долг'):L('To‘lanmagan','Не оплачено'))+'</span><b style="color:var(--sale)">'+(r?stCnt('debt'):'…')+'</b>'+(r?'<span class="stsub">'+r.debt.length+L(' tovar',' тов.')+'</span>':'')+'</button>'):'')+'<button data-stab="done" class="'+(tab==='done'?'on':'')+'"><span class="sm">'+L('Bajarilgan','Выполнено')+'</span><b style="color:var(--good);height:33px;display:flex;align-items:center">'+ICON.folder+'</b></button></div>';
  if(tab==='debt'&&isAdm()&&r) h+='<div class="bigdebt"><small>'+L('Umumiy qarzdorlik','Общая задолженность')+'</small><b>'+fmt(r.total||0)+'</b></div>';
